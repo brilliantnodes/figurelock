@@ -90,7 +90,7 @@ code{background:#081122;border:1px solid var(--line);border-radius:4px;padding:0
 
 <section id="results">
 <h2>Results on GenLayer Studio</h2>
-<p class="sub" id="results-sub">Four designs, the same 75 fictional pages, the same cleaned page text, three runs per page, one fresh contract per run.</p>
+<p class="sub" id="results-sub">Four designs, the same fictional pages, the same cleaned page text, three runs per page, one fresh contract per run. FigureLock's runs are the post-audit code on all 83 pages; designs A, B and D (byte-identical throughout) combine their first-evaluation runs with runs on the 8 pages added by the final audit. The first evaluation is kept as a <a href="results-superseded.json">superseded record</a>.</p>
 <div class="legend"><span><i class="sw" style="background:var(--good)"></i>correct</span><span><i class="sw" style="background:var(--crit)"></i>wrong number</span><span><i class="sw" style="background:var(--neutral)"></i>abstained</span><span><i class="sw" style="background:var(--warn)"></i>no consensus</span></div>
 <div class="panel" id="outcomes"></div>
 <h3>All scored runs</h3>
@@ -120,14 +120,15 @@ code{background:#081122;border:1px solid var(--line);border-radius:4px;padding:0
 <h2>Method and honesty notes</h2>
 <div class="panel" id="method-body" style="color:var(--muted);font-size:15px;white-space:normal">
 <p><b style="color:var(--ink)">Designs.</b> A: the model returns the number, GenLayer's non-comparative equivalence. B: the model returns the number, validators accept within 1%. D: the model returns number, scale, currency and sign, code multiplies, validators agree exactly. C: FigureLock. A, B and D receive the full request in words (section, aliases, required and forbidden words, decimal mark, scale, currency, notes).</p>
-<p><b style="color:var(--ink)">Labels.</b> <code>labels.json</code> was frozen before any Studio run (commit b13ab91, SHA-256 <span id="sha1"></span>). An independent check agreed with 66 of 75; its corrections are applied for scoring in <code>labels-v2.json</code>: where FigureLock v1 abstains on a page a careful human can answer, the abstention counts as <b style="color:var(--ink)">coverage lost</b>; two pages are excluded (t41 under-specified; t50's red-only minus had no CSS rule during the run); t53's truth is null; t38 and t49 are left out of the error-size chart.</p>
+<p><b style="color:var(--ink)">Labels.</b> <code>labels-v1.json</code> was frozen before the first Studio run (commit b13ab91, SHA-256 <span id="sha1"></span>). An independent check agreed with 66 of 75; its corrections are applied for scoring (<code>labels-v2.json</code>): where FigureLock v1 abstains on a page a careful human can answer, the abstention counts as <b style="color:var(--ink)">coverage lost</b>; t41 and t50 are excluded; t53's truth is null; t38 and t49 are left out of the error-size chart. After the final audit, 8 pages were added and <code>labels-v3.json</code> (83 pages) was frozen before the post-audit runs (commit 7f24eb0, SHA-256 7fb721e6…caa).</p>
+<p><b style="color:var(--ink)">Prior art.</b> Penumbra (featured on the GenLayer portal: 20 consensus primitives including ProvenanceAttestor and CorroborationOracle), FigureQuorum (phu1271997/quorum-oracles: the closest prior work, an exact quantity folded from several pinned reports by model reading plus model audit, where FigureLock has code select and parse a money figure from one live page and validators match an exact tuple), NumberFeed, QuoteCheck (Senjueth), Burningart's consensus primitives, Chainlink's LLM work on corporate actions, FinQA and FAITH. Brilliant Nodes' NAV Desk has a copy-only reader for one fixed line format; FigureLock is new code for general pages and tables.</p>
 <p><b style="color:var(--ink)">Decimal-field asymmetry.</b> When a request fixes the decimal mark, FigureLock's code obeys it; the baselines get the same sentence in their prompt, and may or may not follow it.</p>
 <p><b style="color:var(--ink)">Intervals.</b> Wilson 95% intervals over runs. Runs of the same page are not independent; read the intervals as a guide, not a guarantee.</p>
 <p><b style="color:var(--ink)">Fictional.</b> Every company, page and figure is fictional, made for this demonstration. Test GEN only.</p>
 </div>
 </section>
 </main>
-<footer class="wrap">FigureLock by Brilliant Nodes · <a href="traps/">trap corpus</a> · <a href="traps/labels.json">labels.json</a> · <a href="traps/labels-v2.json">labels-v2.json</a> · <a href="results.json">results.json</a> · <a href="https://github.com/brilliantnodes/figurelock">source</a> · <span id="gen"></span></footer>
+<footer class="wrap">FigureLock by Brilliant Nodes · <a href="traps/">trap corpus</a> · <a href="traps/labels-v1.json">labels-v1.json</a> · <a href="traps/labels-v2.json">labels-v2.json</a> · <a href="traps/labels-v3.json">labels-v3.json</a> · <a href="results.json">results.json</a> · <a href="https://github.com/brilliantnodes/figurelock">source</a> · <span id="gen"></span></footer>
 <div id="tip"></div>
 <script>
 const D = ["A","B","D","C"], COL = {A:"var(--sA)",B:"var(--sB)",D:"var(--sD)",C:"var(--sC)"};
@@ -143,7 +144,7 @@ fetch("results.json").then(r=>r.json()).then(R=>{
   const S=R.summary||{}, measured=R.status==="measured";
   const tiles=document.getElementById("tiles");
   function tile(b,s){const t=el("div",{class:"tile"});t.appendChild(el("b",{},b));t.appendChild(el("span",{},s));tiles.appendChild(t);}
-  if(!measured){tile("75","fictional pages: 55 traps and 20 long controls");tile("4","designs compared, 3 runs each");tile("pending","Studio results are being recorded");
+  if(!measured){tile("83","fictional pages: 63 traps and 20 long controls");tile("4","designs compared, 3 runs each");tile("pending","Studio results are being recorded");
     document.getElementById("results-sub").innerHTML+=' <span class="pending">Studio run pending: the numbers below fill in when it is recorded.</span>';}
   else{
     const c=S.C, base=["A","B","D"].map(d=>S[d]).filter(Boolean);
@@ -168,7 +169,7 @@ fetch("results.json").then(r=>r.json()).then(R=>{
   if(!measured)out.appendChild(el("p",{class:"pending"},"Studio run pending."));
   // summary table
   const T=document.getElementById("summary");
-  const head=["Design","Runs","Coverage","Correct","Wrong","Abstained (warranted / coverage lost)","No consensus","Rotations","Validator agreement","Transactions"];
+  const head=["Design","Runs","Coverage","Correct","Wrong","Abstained (warranted / coverage lost)","No consensus","Runs with a rotation","Validator agreement","Transactions"];
   const tr=el("tr");head.forEach(h=>tr.appendChild(el("th",{},h)));T.appendChild(tr);
   D.forEach(d=>{const s=S[d];if(!s)return;const r=el("tr");
     const c0=el("td");const k=el("i",{class:"key"});k.style.background=COL[d];c0.appendChild(k);c0.appendChild(document.createTextNode(`${d} · ${R.designs[d].name}`));r.appendChild(c0);

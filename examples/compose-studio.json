@@ -1,57 +1,57 @@
 {
  "net": "studio",
- "started": "2026-12-05 10:57:24",
+ "started": "2026-12-05 12:57:59",
  "page": "https://brilliantnodes.github.io/figurelock/traps/t02-thousands-header.html",
  "steps": [
   {
    "step": "deploy FigureLock",
-   "tx": "0x874ddb276df8bec13c221f1bb9c0bbca57f7b605c36ef03e6fdaeaaa7e7307e5",
+   "tx": "0xf05beb25e571cc7669d24b767cf34e9d847f350c602d42ef9bdbf54ab6aee424",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": null,
    "votes": {
-    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
-    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
-    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
-    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
-    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
    },
-   "address": "0xbE684Dc3F29Cf22394632d3475eb9ED2dea3Ab93"
+   "address": "0x115239dbaA4C2AC217a4f9d421BC9ccAdd43a9FF"
   },
   {
    "step": "request (payee, readers=[payee])",
-   "tx": "0xb8da3ec435b2d4ef1dfaa9bbc414c2e5a1adf27b9c7c1890937cde6e310b9c15",
+   "tx": "0x38926a387f48eb95ad8ab00e8676c8f825899491c68cdb391a59a8341331c2c2",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
     "id": 0
    },
    "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
     "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
-    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
-    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
-    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
-    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
    }
   },
   {
    "step": "deploy CovenantGate",
-   "tx": "0x5a336a6b3260ffd47bda8cc45ecdd29fc71e10f339cf8df30b87638f8fee5cf8",
+   "tx": "0x0160323395fa8efe26e19351f2b05c8a2a1ae58f81f3a0b6df5362a80d01411d",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": null,
    "votes": {
-    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
-    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
-    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
-    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
-    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle"
    },
-   "address": "0xC8F0542bf213D3673cFe2346591A311f4D93552B"
+   "address": "0x7cAF7C098D25793339ec35360957A46B035d6562"
   },
   {
    "step": "open gate (1 GEN, threshold EUR 12,000,000.00)",
-   "tx": "0x120c6a6e884255c358607baf5d0f4589f925b7bfd10b8d2139c62c893e3a6fb4",
+   "tx": "0x214223eda275998764cda4242cc638ef49932932da64cf3a022b152470964441",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
@@ -59,15 +59,15 @@
    },
    "votes": {
     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
-    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
-    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
-    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
    }
   },
   {
    "step": "read (validators agree on the integer)",
-   "tx": "0x869a865f668de00d945615a1a34ca7822d21ff83168985be35deaea092b6fa51",
+   "tx": "0xc1274ce3693ee6cd767018d4804afa36e10b355056a99951216c8817113980b5",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
@@ -80,26 +80,29 @@
     "metric": "Revenue",
     "minor_units": "1245000000",
     "period": "2026",
-    "read_at": 1796468299,
+    "read_at": 1796475508,
+    "readers": [
+     "0x4974069c1bfd2cb9947fc5af1457eda5cd7dcd45"
+    ],
     "reason": "",
     "reason_class": "",
-    "requested_by": "0x3efd71b78401bcb120d02975ee69c9ddb4e0def0",
-    "spec_sha256": "8c680c5c0a90d3b443bed6cf7589c89362744e12f36847da3178ca72caebf65d",
+    "requested_by": "0x4974069c1bfd2cb9947fc5af1457eda5cd7dcd45",
+    "spec_sha256": "f9ca0c22aebde0ebbf248211fcd53413c0383139c8252d42053ae7897b894a05",
     "status": "OK",
     "url": "https://brilliantnodes.github.io/figurelock/traps/t02-thousands-header.html",
     "version": 1
    },
    "votes": {
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
-    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
-    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
-    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
     "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
    }
   },
   {
    "step": "settle (cross-contract view of FigureLock)",
-   "tx": "0xc1a7a24a5aecc179a5e17088f0bf7ae64fafed2452a3ca12b5ec8c86c3a0da3d",
+   "tx": "0xa90e665138e544c7ba61d5fd5ab8ccc5a3db33435e2f4d16759a6f20c2a44697",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
@@ -110,23 +113,23 @@
      "currency": "EUR",
      "expires_at": 0,
      "minor_units": "1245000000",
-     "read_at": 1796468299,
+     "read_at": 1796475508,
      "status": "OK",
      "version": 1
     },
-    "to": "0x3efd71b78401bcb120d02975ee69c9ddb4e0def0"
+    "to": "0x4974069c1bfd2cb9947fc5af1457eda5cd7dcd45"
    },
    "votes": {
-    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
-    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
-    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
-    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree",
     "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
    }
   },
   {
    "step": "withdraw (payee)",
-   "tx": "0x9db29da04feae4d6bf38b27801fb27127ec9c2749b2383c6f293887113f1218e",
+   "tx": "0xb2e91042d02d5ca335e250d47fc2a18b2fccc440bef42d89e6d9a54a94a1467c",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
@@ -134,10 +137,10 @@
    },
    "votes": {
     "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
-    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
-    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
-    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
-    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
    }
   }
  ],
@@ -152,11 +155,14 @@
    "metric": "Revenue",
    "minor_units": "1245000000",
    "period": "2026",
-   "read_at": 1796468299,
+   "read_at": 1796475508,
+   "readers": [
+    "0x4974069c1bfd2cb9947fc5af1457eda5cd7dcd45"
+   ],
    "reason": "",
    "reason_class": "",
-   "requested_by": "0x3efd71b78401bcb120d02975ee69c9ddb4e0def0",
-   "spec_sha256": "8c680c5c0a90d3b443bed6cf7589c89362744e12f36847da3178ca72caebf65d",
+   "requested_by": "0x4974069c1bfd2cb9947fc5af1457eda5cd7dcd45",
+   "spec_sha256": "f9ca0c22aebde0ebbf248211fcd53413c0383139c8252d42053ae7897b894a05",
    "status": "OK",
    "url": "https://brilliantnodes.github.io/figurelock/traps/t02-thousands-header.html",
    "version": 1
@@ -167,31 +173,31 @@
     "currency": "EUR",
     "expires_at": 0,
     "minor_units": "1245000000",
-    "read_at": 1796468299,
+    "read_at": 1796475508,
     "status": "OK",
     "version": 1
    },
    "currency": "EUR",
-   "deadline_at": 1796475489,
-   "funder": "0x45b1b85d8ec6e7d582c039e768b7f11772d75614",
+   "deadline_at": 1796482701,
+   "funder": "0x48b24edfb19d8c70d5235da16a02083292b3a732",
    "id": 0,
-   "opened_at": 1796468289,
+   "opened_at": 1796475501,
    "outcome": "PAID",
-   "paid_to": "0x3efd71b78401bcb120d02975ee69c9ddb4e0def0",
-   "payee": "0x3efd71b78401bcb120d02975ee69c9ddb4e0def0",
+   "paid_to": "0x4974069c1bfd2cb9947fc5af1457eda5cd7dcd45",
+   "payee": "0x4974069c1bfd2cb9947fc5af1457eda5cd7dcd45",
    "reading_id": 0,
-   "requested_by": "0x3efd71b78401bcb120d02975ee69c9ddb4e0def0",
-   "settled_at": 1796468314,
-   "spec_sha256": "8c680c5c0a90d3b443bed6cf7589c89362744e12f36847da3178ca72caebf65d",
+   "requested_by": "0x4974069c1bfd2cb9947fc5af1457eda5cd7dcd45",
+   "settled_at": 1796475519,
+   "spec_sha256": "f9ca0c22aebde0ebbf248211fcd53413c0383139c8252d42053ae7897b894a05",
    "state": "SETTLED",
    "threshold_minor": "1200000000",
    "url": "https://brilliantnodes.github.io/figurelock/traps/t02-thousands-header.html"
   },
   "gate_totals": {
    "escrow": "0",
-   "figurelock": "0xbE684Dc3F29Cf22394632d3475eb9ED2dea3Ab93",
+   "figurelock": "0x115239dbaA4C2AC217a4f9d421BC9ccAdd43a9FF",
    "gates": 1
   }
  },
- "finished": "2026-12-05 10:59:03"
+ "finished": "2026-12-05 12:58:53"
 }

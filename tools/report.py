@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Build docs/results.json (read by docs/index.html) from the Studio evaluation record and the trap labels.
 
-    python tools/report.py [examples/eval-studio.json]
+    python tools/report.py [record[:designs] ...] [--labels labels-v3.json]
+
+Several records may be combined, later ones winning per (design, page, run); e.g. the post-audit report is
+    examples/eval-studio.json:A,B,D examples/eval-studio-v3.json --labels labels-v3.json
+(designs A, B, D are byte-identical in both runs; FigureLock C comes only from the post-audit run).
 
 Unit of measurement: one run = one fresh contract, one transaction, one page, one design (the final attempt
 when a run was resent after a Studio failure or no consensus). Per design and per category: coverage
@@ -99,11 +103,29 @@ def finish(s):
 
 
 def main():
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "examples" / "eval-studio.json"
-    v2 = ROOT / "docs" / "traps" / "labels-v2.json"
-    labels = json.loads((v2 if v2.exists() else ROOT / "docs" / "traps" / "labels.json").read_text())["traps"]
+    args = sys.argv[1:]
+    lab_name = args[args.index("--labels") + 1] if "--labels" in args else "labels-v3.json"
+    flagged = {args[i + 1] for i, a in enumerate(args) if a in ("--labels", "--out") and i + 1 < len(args)}
+    srcs = [a for a in args if a.split(":")[0].endswith(".json") and a not in flagged] or ["examples/eval-studio-v3.json"]
+    v2 = ROOT / "docs" / "traps" / lab_name
+    labels = json.loads(v2.read_text())["traps"]
     answers = json.loads((ROOT / "tests" / "direct" / "trap_answers.json").read_text())
-    rec = json.loads(src.read_text()) if src.exists() else {"runs": []}
+    rec = {"runs": [], "validators": {}, "designs": {}, "sources": []}
+    for spec_ in srcs:
+        path, _c, ds = spec_.partition(":")
+        r0 = json.loads((ROOT / path).read_text())
+        keep = set(ds.split(",")) if ds else None
+        rows = [r for r in r0["runs"] if keep is None or r["design"] in keep]
+        got = {(r["design"], r["trap"], r.get("run", 0)) for r in rows}
+        rec["runs"] = [r for r in rec["runs"] if (r["design"], r["trap"], r.get("run", 0)) not in got] + rows
+        rec["validators"].update(r0.get("validators") or {})
+        for d, v in (r0.get("designs") or {}).items():
+            if keep is None or d in keep:
+                rec["designs"][d] = v
+        rec["runs_per_page"] = r0.get("runs_per_page", 3)
+        rec["sources"].append({"file": path, "designs": sorted(keep) if keep else sorted((r0.get("designs") or {}).keys()),
+                               "labels_sha256": r0.get("labels_sha256"), "started": r0.get("started"), "finished": r0.get("finished")})
+    src = Path(srcs[-1].split(":")[0])
     validators = rec.get("validators", {})
     final = {}
     for r in sorted(rec.get("runs", []), key=lambda r: (r.get("run", 0), r["attempt"])):
@@ -185,12 +207,12 @@ def main():
     measured = any(summary[d]["runs"] for d in DESIGNS)
     out = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "status": "measured" if measured else "pending",
            "source": src.name if measured else None, "network": "GenLayer Studio (studionet)", "designs": DESIGNS,
-           "labels_sha256": rec.get("labels_sha256"), "runs_per_page": rec.get("runs_per_page"), "started": rec.get("started"),
-           "finished": rec.get("finished"), "code_sha256": {d: v["code_sha256"] for d, v in rec.get("designs", {}).items()},
+           "labels_file": lab_name, "sources": rec["sources"], "runs_per_page": rec.get("runs_per_page"), "code_sha256": {d: v["code_sha256"] for d, v in rec.get("designs", {}).items()},
            "summary": summary if measured else {}, "groups": groups if measured else {}, "by_category": cats if measured else {},
-           "labels_v2_sha256": __import__("hashlib").sha256(v2.read_bytes()).hexdigest() if v2.exists() else None, "traps": traps}
-    (ROOT / "docs" / "results.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-    print(f"docs/results.json: {out['status']}, {len(traps)} pages")
+           "labels_scored_sha256": __import__("hashlib").sha256(v2.read_bytes()).hexdigest(), "traps": traps}
+    out_name = args[args.index("--out") + 1] if "--out" in args else "docs/results.json"
+    (ROOT / out_name).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    print(f"{out_name}: {out['status']}, {len(traps)} pages")
     for g in ("core_traps", "spec_hands_over", "controls"):
         print(g, {d: (groups[g][d]["correct"], groups[g][d]["wrong"], groups[g][d]["abstained"], groups[g][d]["measured"]) for d in DESIGNS})
     for d in DESIGNS:

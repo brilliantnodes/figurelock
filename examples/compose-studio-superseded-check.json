@@ -1,0 +1,90 @@
+{
+ "record": "compose-studio.json",
+ "transactions_checked": 7,
+ "all_match": true,
+ "mismatches": [],
+ "rows": [
+  {
+   "design": null,
+   "trap": null,
+   "run": null,
+   "attempt": null,
+   "step": "deploy FigureLock",
+   "tx": "0x874ddb276df8bec13c221f1bb9c0bbca57f7b605c36ef03e6fdaeaaa7e7307e5",
+   "status": "FINALIZED",
+   "execution": "SUCCESS",
+   "match": true
+  },
+  {
+   "design": null,
+   "trap": null,
+   "run": null,
+   "attempt": null,
+   "step": "request (payee, readers=[payee])",
+   "tx": "0xb8da3ec435b2d4ef1dfaa9bbc414c2e5a1adf27b9c7c1890937cde6e310b9c15",
+   "status": "FINALIZED",
+   "execution": "SUCCESS",
+   "result_matches": true,
+   "match": true
+  },
+  {
+   "design": null,
+   "trap": null,
+   "run": null,
+   "attempt": null,
+   "step": "deploy CovenantGate",
+   "tx": "0x5a336a6b3260ffd47bda8cc45ecdd29fc71e10f339cf8df30b87638f8fee5cf8",
+   "status": "FINALIZED",
+   "execution": "SUCCESS",
+   "match": true
+  },
+  {
+   "design": null,
+   "trap": null,
+   "run": null,
+   "attempt": null,
+   "step": "open gate (1 GEN, threshold EUR 12,000,000.00)",
+   "tx": "0x120c6a6e884255c358607baf5d0f4589f925b7bfd10b8d2139c62c893e3a6fb4",
+   "status": "FINALIZED",
+   "execution": "SUCCESS",
+   "result_matches": true,
+   "match": true
+  },
+  {
+   "design": null,
+   "trap": null,
+   "run": null,
+   "attempt": null,
+   "step": "read (validators agree on the integer)",
+   "tx": "0x869a865f668de00d945615a1a34ca7822d21ff83168985be35deaea092b6fa51",
+   "status": "FINALIZED",
+   "execution": "SUCCESS",
+   "result_matches": true,
+   "match": true
+  },
+  {
+   "design": null,
+   "trap": null,
+   "run": null,
+   "attempt": null,
+   "step": "settle (cross-contract view of FigureLock)",
+   "tx": "0xc1a7a24a5aecc179a5e17088f0bf7ae64fafed2452a3ca12b5ec8c86c3a0da3d",
+   "status": "FINALIZED",
+   "execution": "SUCCESS",
+   "result_matches": true,
+   "match": true
+  },
+  {
+   "design": null,
+   "trap": null,
+   "run": null,
+   "attempt": null,
+   "step": "withdraw (payee)",
+   "tx": "0x9db29da04feae4d6bf38b27801fb27127ec9c2749b2383c6f293887113f1218e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result_matches": true,
+   "match": true
+  }
+ ]
+}

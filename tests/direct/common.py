@@ -17,7 +17,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACT = os.environ.get("FL_CONTRACT", str(ROOT / "contracts" / "figurelock.py"))
-GATE = str(ROOT / "contracts" / "examples" / "covenant_gate.py")
+GATE = os.environ.get("FL_GATE", str(ROOT / "contracts" / "examples" / "covenant_gate.py"))
 BEGIN = "# ==== figurelock_parse: begin"
 END = "# ==== figurelock_parse: end ===="
 PROMPT_RE = r"(?s).*You point at one figure on a web page.*"

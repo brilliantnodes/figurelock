@@ -19,4 +19,21 @@ The reviewer produced confident wrong integers that passed the leader-evidence c
 
 ## 2. Independent label check, 5 December 2026
 
-Agreed with 66 of 75 labels (all controls). Applied for scoring in `docs/traps/labels-v2.json` without changing the frozen `labels.json`: eight pages classed "answerable, v1 abstains" (FigureLock abstentions there are coverage lost), t50 and t41 excluded, t53 truth null, t38/t49 out of error-size statistics, spec-hands-over pages reported separately. See README, "Evaluation labels".
+Agreed with 66 of 75 labels (all controls). Applied for scoring in `docs/traps/labels-v2.json` without changing the frozen labels (`labels-v1.json`): nine pages classed "answerable, v1 abstains" (FigureLock abstentions there are coverage lost), t50 and t41 excluded, t53 truth null, t38/t49 out of error-size statistics, spec-hands-over pages reported separately. See README, "Evaluation labels".
+
+## 3. Independent final audit, 5 December 2026: SUBMIT AFTER FIXES
+
+Confirmed: 867 tests, 133/133 mutants, the rescoring, and a separate 20-run on-chain sample. Findings and changes:
+
+| Item | Change |
+|---|---|
+| 1 Critical: another row's unit label rescaled the figure ("Shares outstanding (millions)" turned EUR 12,450,000 into 12,450,000,000,000, all validators agreeing) | only the figure's own row, header and note rows (no amounts), the caption and surrounding lines govern scale and currency; data rows' labels speak for themselves; tests, mutants and traps t56, t57 |
+| 2 Model spans not scoped | a model's scale or currency span counts only if it is text of a statement line, otherwise it is ignored (an honest A_CURRENCY_AMBIGUOUS stays so); trap t58 |
+| 3 Prose did not really pick | sentences naming targets, guidance, forecasts, budgets, outlook, quarters, halves, or excluding/adjusted/pro forma/underlying/like-for-like measures abstain (A_PROSE_QUALIFIER) unless asked for; prose limits stated in README and DESIGN; traps t59–t61 |
+| 4 Numbers | README and this file corrected: nine "v1 abstains" pages (27 runs) plus 3 span failures; two UNDETERMINED (A/t15, B/t50), both resent; "Rotations" defined; controls carry section and decimal |
+| 5 Credits | Penumbra credited in README, DESIGN section 9 and the results page; NumberFeed, QuoteCheck, Burningart, Chainlink, FinQA, FAITH in DESIGN section 9 |
+| Optional, done | quarter/half/forecast columns are never candidates unless asked (t42 now answers the full year; trap t63); a part row beside a "Total" row abstains (trap t62); CovenantGate refuses a final never-expiring reading and a payee who cannot read; 12 CovenantGate mutants |
+| Optional, not done | period read from a year-valued data cell (documented limit); rolling read window; empty evidence for non-OK results (page and evidence hashes of non-OK results are informational) |
+| 6 Evaluation | t56–t63 appended; labels-v3 frozen and pushed before runs; FigureLock re-run on all 83 pages, A/B/D on the new pages; the first evaluation kept as the superseded record |
+| Results | FigureLock 0 wrong of 243 scored runs (95% CI 0–1.6%), coverage 76.5%; baselines 17/21/20 wrong; 112-transaction on-chain sample all match; composition re-run on the final code and verified; mutation 151/151; 913 tests |
+| Coordinator, after the audit | FigureQuorum (phu1271997/quorum-oracles, commit 50186f0) read and credited in README, DESIGN section 9 and the results page as the closest prior work: same goal (exact integer agreed by validators, integer arithmetic, verbatim quotes), different mechanism (model-supplied value approved by a second model pass and folded over several pinned reports, against code-selected and code-parsed money figures from one live page with exact tuple agreement). QuoteCheck is Senjueth/genlayer-quotecheck, the portal project |

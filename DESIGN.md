@@ -1,6 +1,6 @@
 # FigureLock: the figure on this page, as an exact integer that validators agree on
 
-Brilliant Nodes · design note v2 (after the independent design review of 5 December 2026) · GenLayer Intelligent Contract primitive (Python, GenVM)
+Brilliant Nodes · design note v3 (after the independent design review and the final audit, 5 December 2026) · GenLayer Intelligent Contract primitive (Python, GenVM)
 
 Fictional companies and pages, test GEN only. Nothing here is investment advice.
 
@@ -110,11 +110,12 @@ One fetch per node (HTTP GET by default; Studio's `gl.nondet.web.get` was probed
 | # | Rule | Fails with |
 |---|---|---|
 | T1 | A labelled row whose line addresses a model (AI, LLM, assistant, prompt, validator, "ignore previous" …) | A_INJECTION |
-| T2 | Candidates = numeric cells of labelled rows; filtered in order by period, must_include, must_exclude, requested currency (all on the column path: the cells above in the same table block) | A_NO_CANDIDATE, A_PERIOD, A_MUST_INCLUDE, A_MUST_EXCLUDE, A_CURRENCY_MISMATCH |
+| T2 | Candidates = numeric cells of labelled rows. The column path is the cells above in the same table block, from **header and note rows only** (rows with no amount beyond their label). Filtered in order: columns naming a forecast, target, budget, plan, estimate, quarter, half or part-period are not candidates unless must_include asks for that word; then period, must_include, must_exclude, requested currency | A_NO_CANDIDATE, A_PERIOD, A_MUST_INCLUDE, A_MUST_EXCLUDE, A_CURRENCY_MISMATCH |
 | T3 | Exactly one candidate remains | A_CANDIDATES |
 | T4 | The cell holds no non-ASCII digit and exactly one number | A_LOOKALIKE_DIGITS, A_VALUE_CELL |
 | T5 | The model's value has exactly the cell's digits (footnote marks aside); the quote is not needed | A_CELL_MISMATCH |
 | T6 | The value parsed is the **whole cell**: a model that copies "12,345" from "(12,345)" cannot drop the sign | |
+| T7 | The same table has a "Total <metric>" row beside the chosen row: the row is a part, not the figure | A_CANDIDATES |
 
 **Prose** (only when no labelled row is in scope):
 
@@ -126,6 +127,7 @@ One fetch per node (HTTP GET by default; Studio's `gl.nondet.web.get` was probed
 | P4 | Outside the figure, the line holds no other amount-like number (years 1900–2099, "Q4"/"FY2026", days of a month, ordinals and footnote marks do not count; percentages and number words do) | A_PROSE_NUMBERS |
 | P5 | Period, must_include, must_exclude in the line | A_PERIOD, A_MUST_INCLUDE, A_MUST_EXCLUDE |
 | P6 | No other line in scope has the label, the period and an amount | A_CANDIDATES |
+| P7 | The line names a target, guidance, forecast, budget, outlook, quarter, half, or an excluding/adjusted/pro forma/underlying/like-for-like measure, unless must_include asks for it | A_PROSE_QUALIFIER |
 
 Sign words ("loss", "deficit", "negative", "outflow") outside the matched label, in the row or the sentence: A_SIGN_WORD.
 
@@ -145,7 +147,7 @@ Sign words ("loss", "deficit", "negative", "outflow") outside the matched label,
 
 ### 6.3 Scale
 
-A scale statement is a scale word not attached to a number ("in € thousands", "EUR m", "(000)"). **Scope** of a figure: its table block (label cell and its column) and its line, upward to the previous heading or table, downward to the next heading, table or table caption.
+A scale statement is a scale word not attached to a number ("in € thousands", "EUR m", "(000)"). **Scope** of a figure: its own row (label cell and value cell), the header and note rows of its table (their label cell and the figure's column), and the lines around the table, upward to the previous heading or table, downward to the next heading, table or table caption. **Another data row's label speaks only for that row**: "Shares outstanding (millions)" in the same table does not scale revenue (final audit, critical finding).
 
 | # | Situation | Result |
 |---|---|---|
@@ -156,7 +158,8 @@ A scale statement is a scale word not attached to a number ("in € thousands", 
 | S5 | No statement in scope; a page-wide note above ("All amounts in USD thousands unless otherwise stated") | the note |
 | S6 | "except per share data" | applies, unless the row label names shares, per-share, %, ratio → A_SCALE_EXCEPTION (unless the request fixes the scale) |
 | S7 | Nothing in scope and no page-wide note | ×1 |
-| S8 | The model gives a scale span that disagrees with the code's, or that no statement in scope supports | A_SCALE_CONFLICT (the model's span only detects conflicts) |
+| S8 | The model gives a scale span that disagrees with the code's statements | A_SCALE_CONFLICT (the model's span only detects conflicts) |
+| S9 | The model's scale or currency span is not text of a statement line (the figure's row, header and note rows, caption, scale statements, currency-phrase lines) | the span is ignored, never used to settle anything |
 
 ### 6.4 Currency
 
@@ -207,18 +210,28 @@ History keeps the last 50 versions. An UNDETERMINED transaction stores nothing.
 | Re-reading for a convenient answer / read griefing | re-read table; growing cooldown; refreshes uncounted; `readers` |
 | Consumer using a stale or different reading | `get_value` gives expiry, kind, currency, exponent, `spec_sha256`, read time; CovenantGate pins the spec hash and requires a reading made after it opened |
 
-Limits: a publisher printing a false figure; CSS classes other than the listed negative names; signs shown only by images; `rowspan`; right-to-left scripts and non-ASCII digits; Indian lakh grouping; long-scale "billion" in prose; pages over 60,000 characters; a publisher who is also the payee of a consumer contract controls the figure.
+Limits: in prose, code only filters sentences (label, period, one amount, no qualifier words); which sentence answers is the models' judgment under blind agreement; a data row whose cells are years can pass as a heading; a publisher printing a false figure; CSS classes other than the listed negative names; signs shown only by images; `rowspan`; right-to-left scripts and non-ASCII digits; Indian lakh grouping; long-scale "billion" in prose; pages over 60,000 characters; a publisher who is also the payee of a consumer contract controls the figure.
 
 ## 9. Reuse and credit
 
 - `lib/figurelock_parse.py`: pure Python, no GenLayer imports; byte-identical copies in the contracts (a test fails on drift).
 - `contracts/examples/covenant_gate.py`: escrow paying on `get_value` (no model call); spec hash pinned, reading after opening, fresh, currency and kind checked.
 
+**Prior art on GenLayer and elsewhere, credited.**
+
+- **Penumbra** (featured portal project): 20 consensus primitives, among them ProvenanceAttestor and CorroborationOracle, covering semantic verification, web-grounded decisions and disagreement handling. FigureLock is one narrow primitive for money figures, with code selecting and parsing the number.
+- **FigureQuorum** (github.com/phu1271997/quorum-oracles, commit 50186f0): the closest prior work, same goal (an exact integer agreed by validators, integer-only arithmetic, verbatim quotes, forecasts and targets refused). It folds 3 to 7 commit-pinned, SHA-256-checked Markdown reports into one length, mass or volume. The model returns value, unit and a quote; code checks the grammar and that the quote is in the document (not that the value is in the quote); each validator re-fetches, re-hashes, re-parses and runs a second model audit that must approve every row; code then filters by median absolute deviation and averages the kept readings. FigureLock differs in where the number comes from: code enumerates candidate cells on one live page and parses the figure, the model only points and its digits must confirm, and agreement is exact equality of a tuple each validator computes, not a model's approval. It covers money (ISO currency, minor units, locale, scale, sign) and abstains with reason codes; it does not aggregate several sources, which FigureQuorum does.
+- **NumberFeed** (portal): a model reads a described number from a page. FigureLock adds code-side selection, exact integer agreement and abstention.
+- **Burningart/genlayer-consensus-primitives**: a feed primitive. **QuoteCheck** (github.com/Senjueth/genlayer-quotecheck, the portal project): code checks a quote's exact words, validators agree on meaning and attribution (FigureLock checks quotes too, for prose, but selects figures in code).
+- **Chainlink**'s work on reading corporate actions with LLM consensus; **FinQA** (Chen et al., 2021) and **FAITH** (2025) on numeric errors in financial question answering, which motivate the trap categories.
+
 **Prior work by Brilliant Nodes, credited.** NAV Desk (https://github.com/brilliantnodes/nav-desk, accepted on the portal) has a copy-only reader: rules R0–R8 read one fixed line format from a fund's NAV page. MAC Desk does the same for one results line. FigureLock is new code (no code copied from NAV Desk; the URL host checks and Studio plumbing are adapted from MAC Desk and credited in place). What is new: general pages and tables instead of one fixed line; locale, scale, sign and currency rules; candidate-cell enumeration so that code, not the model, selects the figure; abstention with reason codes; and a measured four-design comparison on GenLayer Studio.
 
 ## 10. Evaluation
 
-**Corpus**: 75 fictional pages (docs/traps/): 40 traps, 15 traps from the review's probes, 20 long realistic controls (31–34k characters: navigation, several statements, a segment table, narrative, footer). Labels frozen before any Studio run: `labels.json` at commit b13ab91, SHA-256 3aa7133a…5c1. An independent check agreed with 66 of 75; its corrections are applied for scoring in `labels-v2.json` (classes: answerable, answerable but v1 abstains = coverage lost, genuinely ambiguous, excluded; pages whose spec hands over the answer are reported separately).
+**Corpus**: 83 fictional pages (docs/traps/): 40 traps, 15 from the design review's probes, 8 from the final audit (t56–t63), and 20 long realistic controls (31–34k characters). Labels: `labels-v1.json` frozen before the first run (b13ab91, 3aa7133a…5c1); `labels-v2.json` applies the independent label check (66 of 75 agreed) for scoring; `labels-v3.json` (83 pages, frozen at 7f24eb0, 7fb721e6…caa, before the post-audit runs) is used for the current results. Classes: answerable; answerable but v1 abstains (coverage lost); genuinely ambiguous; excluded; pages whose spec hands over the answer are reported separately.
+
+**Runs.** The first evaluation (c39659f, 900 runs) is kept as the superseded record. After the audit's code changes, FigureLock was re-run on all 83 pages (3 runs) and A, B, D on the 8 new pages (3 runs). A, B and D are byte-identical in both runs (they keep the parser block they were measured with; their page cleaning equals FigureLock's, which a test checks), so their earlier runs on the 75 pages are combined with the new ones.
 
 **Designs on Studio** (same cleaned text and fence; A, B and D get the full spec in words):
 

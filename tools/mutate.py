@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Mutation check (adapted from Brilliant Nodes' MAC Desk tools/mutate.py): break
-contracts/figurelock.py on purpose, one change at a time, and confirm that the direct tests
+contracts/figurelock.py (and contracts/examples/covenant_gate.py) on purpose, one change at a time, and confirm that the direct tests
 catch every break.
 
     .venv/bin/python tools/mutate.py [numbers ...] [--jobs 6]
@@ -72,7 +72,6 @@ MUTANTS = [
     ('no currency defaults to EUR', '        return ("", fixed) if fixed else ("A_NO_CURRENCY", "")', '        return ("", fixed or "EUR")'),
     ('entity not checked', '    if find_bounded(page_low, lower(norm_span(sp["entity"]))) < 0:\n        return result_abstain("U_WRONG_PAGE")', '    if False:\n        return result_abstain("U_WRONG_PAGE")'),
     ('found flag not required', '    if found is not True:\n        return result_abstain("A_NOT_FOUND")', '    if False:\n        return result_abstain("A_NOT_FOUND")'),
-    ('other spans need not be on the page', '        if fields[k] and not any(fields[k] in ln for ln in lines):', '        if False:'),
     ('row label by containment', '        if n and n in variants:', '        if n and any(n in v for v in variants):'),
     ('colspan header not inherited', '        if k < len(cs) and cs[k]:\n            return cs[k]\n        k -= 1', '        if k < len(cs) and cs[k]:\n            return cs[k]\n        break'),
     ('conflicting headings allowed', '        if len(gov) > 1:\n            return result_abstain("A_SCALE_CONFLICT")', '        if False:\n            return result_abstain("A_SCALE_CONFLICT")'),
@@ -111,13 +110,13 @@ MUTANTS = [
     ('unknown section allowed', '    if region is None:\n        return result_abstain("A_SECTION")\n    names', '    if region is None:\n        region = []\n    names'),
     ('label by containment', '        if n and n in variants:', '        if n and any(n in v for v in variants):'),
     ('injected rows on labelled lines allowed', '    if any(any(find_bounded(lower(lines[j]), w) >= 0 for w in AI_WORDS) for j in labelled):', '    if False:'),
-    ('period filter off', '        steps = [("A_PERIOD", lambda c: not sp["period"] or find_bounded(lower(" ".join(c[2])), lower(norm_span(sp["period"]))) >= 0)]', '        steps = [("A_PERIOD", lambda c: True)]'),
+    ('period filter off', '                 ("A_PERIOD", lambda c: not sp["period"] or find_bounded(lower(" ".join(c[2])), lower(norm_span(sp["period"]))) >= 0)]', '                 ("A_PERIOD", lambda c: True)]'),
     ('must_include filter off', '            steps.append(("A_MUST_INCLUDE", lambda c, w=w: find_bounded(lower(" ".join(c[2])), lower(norm_span(w))) >= 0))', '            pass'),
     ('must_exclude filter off', '            steps.append(("A_MUST_EXCLUDE", lambda c, w=w: find_bounded(lower(" ".join(c[2])), lower(norm_span(w))) < 0))', '            pass'),
     ('currency filter off', '            steps.append(("A_CURRENCY_MISMATCH", lambda c: all(sp["currency"] in s for x in c[2] for s in currency_sets(x))))', '            pass'),
     ('first candidate taken', '        if len(stage) > 1:\n            return result_abstain("A_CANDIDATES")', '        if False:\n            return result_abstain("A_CANDIDATES")'),
-    ('column path from the wrong column', '                path = [x for x in (cell_at(cells(lines[i]), idx) for i in range(a, j)) if x]', '                path = [x for x in (cell_at(cells(lines[i]), 1) for i in range(a, j)) if x]'),
-    ('column path includes rows below', '                path = [x for x in (cell_at(cells(lines[i]), idx) for i in range(a, j)) if x]', '                path = [x for x in (cell_at(cells(lines[i]), idx) for i in range(a, _b + 1)) if x]'),
+    ('column path from the wrong column', 'for x in (cell_at(cells(lines[i]), idx) for i in range(a, j) if not data_row', 'for x in (cell_at(cells(lines[i]), 1) for i in range(a, j) if not data_row'),
+    ('column path includes rows below', 'for i in range(a, j) if not data_row(lines[i])) if x]', 'for i in range(a, _b + 1) if not data_row(lines[i])) if x]'),
     ('cell with two numbers accepted', '        if len(num_tokens(cell)) != 1:\n            return result_abstain("A_VALUE_CELL")', '        if False:\n            return result_abstain("A_VALUE_CELL")'),
     ('lookalike cell accepted', '        if any(ch.isdigit() and ch not in DIGITS for ch in cell):\n            return result_abstain("A_LOOKALIKE_DIGITS")', '        if False:\n            return result_abstain("A_LOOKALIKE_DIGITS")'),
     ('model need not confirm the cell', '        if "".join(c for c in fields["value"] if c in DIGITS) != "".join(c for c in strip_footnote_marks(cell) if c in DIGITS):', '        if False:'),
@@ -144,7 +143,7 @@ MUTANTS = [
     ("value's own suffix read as a heading", '        ln = blank if j == q else lines[j]', '        ln = lines[j]'),
     ('narrative near the table counted', '            if is_row(lines[j]) or j in gov_lines or (j == a - 1 and len(lines[j]) <= 80) or any(ph in lower(lines[j]) for ph in CURRENCY_PHRASES):', '            if True:'),
     ('caption currency ignored', '            if is_row(lines[j]) or j in gov_lines or (j == a - 1 and len(lines[j]) <= 80) or any(ph in lower(lines[j]) for ph in CURRENCY_PHRASES):', '            if is_row(lines[j]) or j in gov_lines or any(ph in lower(lines[j]) for ph in CURRENCY_PHRASES):'),
-    ('phrase line without a currency stops the search', '            if any(ph in lower(t) for t in ts for ph in CURRENCY_PHRASES) and any(currency_sets(t) for t in ts):', '            if any(ph in lower(t) for t in ts for ph in CURRENCY_PHRASES):'),
+    ('phrase line without a currency stops the search', '        if any(ph in lower(t) for t in ts for ph in CURRENCY_PHRASES) and any(currency_sets(t) for t in ts):', '        if any(ph in lower(t) for t in ts for ph in CURRENCY_PHRASES):'),
     ('plural billions read as 10^9', '        elif lt in ("billions", "trillions") and core_i >= 0 and not before:', '        elif False:'),
     ('colour-only signs parsed', '    if CSS_SIGN in s:\n        r["reason"] = "A_CSS_SIGN"', '    if False:\n        r["reason"] = "A_CSS_SIGN"'),
     ('circled digits glued by NFKC', '    return unicodedata.category(ch) == "No" and d.startswith("<compat>")', '    return False'),
@@ -157,14 +156,37 @@ MUTANTS = [
     ('cooldown does not grow', '        wait = min(MAX_RETRY_SECONDS, RETRY_SECONDS * 2 ** max(0, st["streak"] - 1))', '        wait = RETRY_SECONDS'),
     ('abstentions uncapped', '        if st["reads"] >= MAX_READS:', '        if False:'),
     ('OK refreshes counted', '        if r["status"] == "OK":\n            st["streak"] = 0', '        if r["status"] == "OK":\n            st["reads"] += 1\n            st["streak"] = 0'),
+    ("another data row's label governs scale", '            if j != q and data_row(lines[j]):\n                return []', '            if False:\n                return []'),
+    ('data rows in the column path', 'for i in range(a, j) if not data_row(lines[i])) if x]', 'for i in range(a, j)) if x]'),
+    ('number words make a header a data row', '    return is_row(line) and any(amount_like(c, words=False) > 0 for c in cells(line)[1:])', '    return is_row(line) and any(amount_like(c) > 0 for c in cells(line)[1:])'),
+    ('forecast and quarter columns are candidates', '        steps = [("A_NO_CANDIDATE", lambda c: not qualified(" ".join(c[2]), sp["must_include"])),', '        steps = [("A_NO_CANDIDATE", lambda c: True),'),
+    ('a part row beside a total accepted', '                return result_abstain("A_CANDIDATES")  # this row is a part; the table also has the total', '                pass'),
+    ('prose qualifiers accepted', '            return result_abstain("A_PROSE_QUALIFIER")', '            pass'),
+    ('model spans from any line', '            fields[k] = ""', '            pass'),
+]
+
+GATE = "contracts/examples/covenant_gate.py"
+GATE_MUTANTS = [
+    ('gate pays below the threshold', 'elif _minor(v["minor_units"]) >= int(g["threshold_minor"]):', 'elif _minor(v["minor_units"]) >= int(g["threshold_minor"]) - 1:'),
+    ('gate ignores currency', '        elif v.get("currency") != g["currency"]:\n            problem', '        elif False:\n            problem'),
+    ('gate ignores expiry', '        elif v.get("expires_at") and now >= int(v["expires_at"]):\n            problem', '        elif False:\n            problem'),
+    ('gate accepts readings made before it opened', '        elif int(v.get("read_at") or 0) < g["opened_at"]:', '        elif False:'),
+    ('gate pays on an abstention', '        if v.get("status") != "OK":\n            problem', '        if False:\n            problem'),
+    ('gate does not pin the spec', '        if not isinstance(spec_sha256, str) or v.get("spec_sha256") != spec_sha256.lower():', '        if False:'),
+    ('gate refunds before the deadline', '            if not late:\n                raise', '            if False:\n                raise'),
+    ('gate accepts final readings', '        if v.get("status") == "OK" and not v.get("expires_at"):', '        if False:'),
+    ('gate accepts payees that cannot read', '        if readers and payee.lower() not in readers and payee.lower() != v.get("requested_by"):', '        if False:'),
+    ('gate pays the funder on success', '            outcome, to = "PAID", g["payee"]', '            outcome, to = "PAID", g["funder"]'),
+    ('gate accepts zero escrow', '        if amount <= 0:', '        if amount < 0:'),
+    ('withdraw leaves the credit', '        self.credits[me.lower()] = u256(0)', '        pass'),
 ]
 
 
-def run(i, label, src, old, new, tmp, env):
+def run(i, label, src, old, new, tmp, env, var="FL_CONTRACT", tests=None):
     path = tmp / f"mutant_{i:03d}.py"
     path.write_text(src.replace(old, new))
-    r = subprocess.run([str(ROOT / ".venv" / "bin" / "python"), "-m", "pytest", *TESTS, "-q", "-x", "-p", "no:cacheprovider"],
-                       cwd=ROOT, env={**env, "FL_CONTRACT": str(path)}, capture_output=True, text=True)
+    r = subprocess.run([str(ROOT / ".venv" / "bin" / "python"), "-m", "pytest", *(tests or TESTS), "-q", "-x", "-p", "no:cacheprovider"],
+                       cwd=ROOT, env={**env, var: str(path)}, capture_output=True, text=True)
     return i, label, r.returncode != 0
 
 
@@ -184,9 +206,16 @@ def main() -> int:
             print(f"SETUP ERROR  {i} {label}: pattern found {n} times")
             return 2
         todo.append((i, label, old, new))
+    gsrc = (ROOT / GATE).read_text()
+    gtodo = [(k, label, o, n) for k, (label, o, n) in enumerate(GATE_MUTANTS, len(MUTANTS) + 1) if not only or str(k) in only]
+    for k, label, o, n in gtodo:
+        if gsrc.count(o) != 1:
+            print(f"SETUP ERROR  {k} {label}: pattern found {gsrc.count(o)} times")
+            return 2
     lines = []
     with ThreadPoolExecutor(max_workers=jobs) as ex:
         futs = [ex.submit(run, i, label, src, old, new, tmp, env) for i, label, old, new in todo]
+        futs += [ex.submit(run, k, "CovenantGate: " + label, gsrc, o, n, tmp, env, "FL_GATE", ["tests/direct/test_consumer.py"]) for k, label, o, n in gtodo]
         for f in futs:
             i, label, ok = f.result()
             line = f"{'caught ' if ok else 'MISSED '} {i:3d} {label}"

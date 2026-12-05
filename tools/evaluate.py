@@ -227,6 +227,8 @@ def main():
                 log(f"redoing {len(redo)} runs whose last attempt was a Studio failure (their failed attempts are dropped)")
             done = {(r["design"], r["trap"], r.get("run", 0)) for r in rec["runs"]}
             jobs = [j for j in jobs if (j[0], j[1]["id"], j[2]) not in done]
+            if "--redo-infra" in args:  # only the failed runs, nothing new
+                jobs = [j for j in jobs if (j[0], j[1]["id"], j[2]) in redo]
             log(f"resuming: {len(done)} runs recorded, {len(jobs)} to do")
         else:
             log("record from different labels or code: not resumed")

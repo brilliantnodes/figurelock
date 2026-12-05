@@ -559,3 +559,15 @@ def test_part_row_next_to_a_total(P):
     body = tbl([("Segment A", "", ""), ("Revenue", "€4,000", "1"), ("Total revenue", "€12,450", "1")])
     ab(V_(P, body, A("€4,000")), "A_CANDIDATES")
     ok(V_(P, body, A("€12,450"), metric="Total revenue"), 1245000)
+
+
+def test_model_scale_span_from_a_phrase_line_must_agree(P):
+    body = ("<p>All amounts in USD millions unless otherwise stated.</p><h2>Results</h2><p>(in USD thousands)</p>" +
+            tbl([("Revenue", "12,450")], head=("", "2026")))
+    ok(V_(P, body, A("12,450")), 1245000000, "USD")
+    ab(V_(P, body, A("12,450", scale="All amounts in USD millions")), "A_SCALE_CONFLICT")
+
+
+def test_data_rows_above_are_not_column_headings(P):
+    body = tbl([("Prior-year adjustment", "restated 1,100", "900"), ("Revenue", "12,450", "11,980")], caption="(in € thousands)")
+    ok(V_(P, body, A("12,450"), must_exclude=["restated"]), 1245000000)
