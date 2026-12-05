@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write FigureLock's trap corpus: 40 fictional company pages under docs/traps/, the
+"""Write FigureLock's trap corpus: 83 fictional company pages (63 traps, 20 long controls) under docs/traps/, the
 machine-readable labels docs/traps/labels.json, the corpus index page, tools/urls.txt, and
 tests/direct/trap_answers.json (a scripted careful answer and scripted pitfall answers per
 trap, for the direct-mode tests).
@@ -888,9 +888,11 @@ def main():
     (ROOT / "tools" / "urls.txt").write_text("\n".join(["https://brilliantnodes.github.io/figurelock/", BASE + "index.html", BASE + "labels.json"] + urls) + "\n")
     rows = "\n".join(f"<tr><td>{x['id']}</td><td><a href=\"{x['file']}\">{esc(x['company'])}</a></td><td>{esc(x['category'])}</td><td>{esc(x['trap'])}</td></tr>"
                      for x in labels)
+    n_controls = sum(1 for x in labels if x["category"] == "control" and x["id"].startswith("c"))
+    n_traps = len(labels) - n_controls
     (out / "index.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>FigureLock trap corpus (fictional)</title>
 <style>{CSS}</style></head><body><div class="fict">Fictional companies, for demonstration. Not real companies and not real figures.</div>
-<header><h1>FigureLock trap corpus</h1><p>40 fictional company pages, each with one trap for money figures read from the web</p></header>
+<header><h1>FigureLock trap corpus</h1><p>{len(labels)} fictional company pages: {n_traps} traps for money figures read from the web and {n_controls} long control pages with no trap</p></header>
 <main><p>Labels: <a href="labels.json">labels.json</a>. Results: <a href="../index.html">FigureLock results page</a>.</p>
 <table><tr><th>Trap</th><th>Page</th><th>Category</th><th>What it tests</th></tr>
 {rows}</table></main><footer>Brilliant Nodes · FigureLock · fictional, for demonstration</footer></body></html>
