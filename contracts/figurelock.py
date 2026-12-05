@@ -372,8 +372,9 @@ def count_occurrences(hay: str, needle: str) -> int:
     return n
 
 
-GLUED_LEFT = ("(", "+", "€", "$", "£", "¥", "₹", "₩") + MINUS + EMDASH
-GLUED_RIGHT = (")", "%") + MINUS
+GLUED_LEFT = ("+", "€", "$", "£", "¥", "₹", "₩") + MINUS + EMDASH
+GLUED_RIGHT = ("%",) + MINUS
+WRAP_FILL = " €$£¥₹₩%-−–‒"
 
 
 def partial_value(line: str, pos: int, value: str) -> bool:
@@ -385,6 +386,11 @@ def partial_value(line: str, pos: int, value: str) -> bool:
     right = line[end] if end < len(line) else ""
     right2 = line[end + 1] if end + 1 < len(line) else ""
     if left and (left.isalnum() or left in GLUED_LEFT):
+        return True
+    # brackets count only when they wrap the number itself: "(1,234)" is negative, "(2025: 98.0)" is not
+    k = line.rfind("(", 0, pos)
+    m = line.find(")", end)
+    if k >= 0 and m >= 0 and line[k + 1:pos].strip(WRAP_FILL) == "" and line[end:m].strip(WRAP_FILL) == "":
         return True
     if left in (",", ".", "'", "’") and left2.isdigit():
         return True
@@ -634,8 +640,6 @@ def parse_core(core: str, decimal: str) -> tuple:
         return "", int(core), 0
     if decimal in (".", ","):
         if decimal in core:
-            if core.count(decimal) > 1:
-                return "A_BAD_GROUPING", 0, 0
             whole, frac = core.rsplit(decimal, 1)
             if any(c not in DIGITS for c in frac):
                 return "A_BAD_GROUPING", 0, 0

@@ -115,6 +115,20 @@ def test_value_must_not_be_a_fragment(P, cell, value):
     ab(V(P, page, answer(f"Revenue | {cell} | 1", value, "2026"), currency="EUR", decimal="auto"), "A_VALUE_PARTIAL")
 
 
+def test_brackets_count_only_when_they_wrap_the_number(P):
+    page = table_page([], before="<p>Revenue for 2026: EUR m 55.0 (same quarter of 2025: EUR m 98.0)</p>")
+    q = "Revenue for 2026: EUR m 55.0 (same quarter of 2025: EUR m 98.0)"
+    ok(V(P, page, answer(q, "EUR m 55.0")), 5500000000)
+    r = V(P, page, answer(q, "EUR m 98.0"), period="")
+    ok(r, 9800000000)
+    page = table_page([("Revenue", "( 1,234 )", "1")])
+    ab(V(P, page, answer("Revenue | ( 1,234 ) | 1", "1,234", "2026", "in € thousands")), "A_VALUE_PARTIAL")
+    page = table_page([("Revenue", "(€1,234)", "1")])
+    ab(V(P, page, answer("Revenue | (€1,234) | 1", "€1,234", "2026", "in € thousands")), "A_VALUE_PARTIAL")
+    page = table_page([], before="<p>Revenue (2026: €12.45m) was strong.</p>")
+    ok(V(P, page, answer("Revenue (2026: €12.45m) was strong.", "€12.45m")), 1245000000)
+
+
 def test_value_with_footnote_after_is_whole(P):
     page = table_page([("Revenue", "12,450<sup>1</sup>", "11,980")])
     ok(V(P, page, answer("Revenue | 12,450^1 | 11,980", "12,450", "2026", "in € thousands")), 1245000000)
