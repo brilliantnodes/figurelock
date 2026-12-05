@@ -42,75 +42,94 @@ caught   41 no upper bound
 caught   42 JPY with two decimals
 caught   43 '$' means USD
 caught   44 currency conflict ignored
-caught   45 request currency trusted over the page
-caught   46 ambiguous currency resolved by sorting
-caught   47 no currency defaults to EUR
-caught   48 page convention ignored
-caught   49 mixed page conventions resolved
-caught   50 entity not checked
-caught   51 found flag not required
-caught   52 quote need not be on the page
-caught   53 quote need not be unique
-caught   54 value may repeat in the quote
-caught   55 fragments of a figure accepted
-caught   56 glued sign or bracket not a fragment
-caught   57 glued percent or bracket on the right not a fragment
-caught   58 digit group on the left not a fragment
-caught   59 lines addressed to models accepted
-caught   60 other spans need not be on the page
-caught   61 value may span cells
-caught   62 value in the label cell
-caught   63 row label not checked
-caught   64 row label by containment
-caught   65 prose label not checked
-caught   66 duplicate rows allowed
-caught   67 column span not checked
-caught   68 column path from the wrong column
-caught   69 colspan header not inherited
-caught   70 period not checked
-caught   71 section not checked
-caught   72 must_include not checked
-caught   73 must_exclude not checked
-caught   74 sign words ignored
-caught   75 no binding scale heading
-caught   76 table-block scale statements ignored
-caught   77 missing scale span allowed
-caught   78 model scale not compared
-caught   79 conflicting headings allowed
-caught   80 'except' headings applied
-caught   81 inline scale vs model scale not compared
-caught   82 fixed scale vs inline not compared
-caught   83 a number's own suffix counts as a heading
-caught   84 value not blanked on its own line
-caught   85 column currencies ignored
-caught   86 currency phrase lines ignored
-caught   87 value cell currency ignored
-caught   88 validator accepts any tuple
-caught   89 validator compares status only
-caught   90 evidence check skipped
-caught   91 evidence check trusts the leader
-caught   92 validator accepts errors
-caught   93 evidence hash not checked
-MISSED   94 OK currency not checked
-MISSED   95 abstain zeros not checked
-MISSED   96 minor units leading zeros allowed
-MISSED   97 evidence length not checked
-caught   98 wrong page still asks the model
-caught   99 non-200 pages read
-caught  100 raw HTML uncapped
-caught  101 prompt not fenced
-caught  102 OK re-read before expiry
-caught  103 OK without expiry re-readable
-caught  104 no cooldown for abstentions
-caught  105 reads uncapped
-caught  106 abstentions expire
-caught  107 expiry in seconds not minutes
-caught  108 clock may run backwards
-caught  109 private hosts allowed
-caught  110 http allowed
-caught  111 unknown spec keys allowed
-caught  112 any scale value allowed
-caught  113 percent request with a currency
-caught  114 requester text may hold braces
-caught  115 log not written on read
-111 of 115 mutants caught: missed OK currency not checked; abstain zeros not checked; minor units leading zeros allowed; evidence length not checked
+caught   45 ambiguous currency resolved by sorting
+caught   46 no currency defaults to EUR
+caught   47 entity not checked
+caught   48 found flag not required
+caught   49 other spans need not be on the page
+caught   50 row label by containment
+caught   51 colspan header not inherited
+caught   52 conflicting headings allowed
+caught   53 'except' headings applied
+caught   54 fixed scale vs inline not compared
+caught   55 a number's own suffix counts as a heading
+MISSED   56 column currencies ignored
+caught   57 validator accepts errors
+caught   58 evidence hash not checked
+caught   59 OK currency not checked
+caught   60 abstain zeros not checked
+caught   61 minor units leading zeros allowed
+caught   62 evidence length not checked
+caught   63 wrong page still asks the model
+caught   64 non-200 pages read
+caught   65 raw HTML uncapped
+caught   66 prompt not fenced
+caught   67 OK re-read before expiry
+caught   68 OK without expiry re-readable
+caught   69 abstentions expire
+caught   70 expiry in seconds not minutes
+caught   71 clock may run backwards
+caught   72 private hosts allowed
+caught   73 http allowed
+caught   74 unknown spec keys allowed
+caught   75 any scale value allowed
+caught   76 percent request with a currency
+caught   77 requester text may hold braces
+caught   78 log not written on read
+caught   79 tie broken by the requester despite another code on the page
+caught   80 request currency trusted over the page
+caught   81 page convention ignored
+caught   82 one vote decides the convention
+caught   83 votes against ignored
+MISSED   84 convention from the whole page
+caught   85 section ignored
+caught   86 unknown section allowed
+caught   87 label by containment
+caught   88 injected rows on labelled lines allowed
+caught   89 period filter off
+caught   90 must_include filter off
+caught   91 must_exclude filter off
+caught   92 currency filter off
+caught   93 first candidate taken
+caught   94 column path from the wrong column
+MISSED   95 column path includes rows below
+caught   96 cell with two numbers accepted
+caught   97 lookalike cell accepted
+caught   98 model need not confirm the cell
+caught   99 footnote digits counted in the cell
+caught  100 prose quote need not be on the page
+caught  101 prose quote need not be unique
+MISSED  102 prose value may repeat
+caught  103 prose value not widened
+caught  104 prose lines addressed to models accepted
+caught  105 prose label not checked
+caught  106 two amounts in a sentence allowed
+caught  107 years counted as amounts
+caught  108 other candidate sentences ignored
+caught  109 prose period not checked
+caught  110 prose quote on a table row allowed
+caught  111 sign words ignored
+caught  112 scope runs past the previous table
+caught  113 next table's caption counted
+caught  114 no page-wide default
+caught  115 any earlier statement is page-wide
+caught  116 inline scale may contradict the table
+caught  117 'except' applied to per-share rows
+caught  118 model scale span unchecked
+caught  119 value's own suffix read as a heading
+caught  120 narrative near the table counted
+caught  121 caption currency ignored
+MISSED  122 phrase line without a currency stops the search
+caught  123 plural billions read as 10^9
+caught  124 colour-only signs parsed
+caught  125 circled digits glued by NFKC
+caught  126 validator accepts any reading
+caught  127 non-OK accepted against OK
+caught  128 evidence check skipped
+caught  129 evidence check trusts the leader
+caught  130 anyone may read a restricted request
+caught  131 no cooldown for abstentions
+caught  132 cooldown does not grow
+caught  133 abstentions uncapped
+caught  134 OK refreshes counted
+129 of 134 mutants caught: missed column currencies ignored; convention from the whole page; column path includes rows below; prose value may repeat; phrase line without a currency stops the search

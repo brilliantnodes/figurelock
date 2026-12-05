@@ -38,39 +38,31 @@ def opt(name, default):
     return args[args.index(name) + 1] if name in args else default
 
 
-DESIGNS = opt("--designs", "A,B,C").split(",")
+DESIGNS = opt("--designs", "A,B,C,D").split(",")
+RUNS = int(opt("--runs", "3"))
 ONLY = [t for t in opt("--traps", "").split(",") if t]
 THREADS = int(opt("--threads", "6"))
 WAIT = int(opt("--wait", "600"))
 OUT = ROOT / opt("--out", "examples/eval-studio.json")
-CODE = {"A": "contracts/eval/naive_number.py", "B": "contracts/eval/tolerant_number.py", "C": "contracts/figurelock.py"}
-FN = {"A": "read", "B": "read", "C": "request_and_read"}
+CODE = {"A": "contracts/eval/naive_number.py", "B": "contracts/eval/tolerant_number.py", "C": "contracts/figurelock.py",
+        "D": "contracts/eval/structured_number.py"}
+FN = {"A": "read", "B": "read", "C": "request_and_read", "D": "read"}
 MINOR = {"EUR": 2, "USD": 2, "GBP": 2, "CHF": 2, "CAD": 2, "JPY": 0, "INR": 2}
 LOCK = threading.Lock()
 
 
 def harness_request(t: dict) -> str:
-    """Designs A and B get the same field description in words (they have no rules to enforce it)."""
-    r = t["request"]
-    q = []
-    if r.get("aliases"):
-        q.append("also called " + " or ".join(r["aliases"]))
-    if r.get("section"):
-        q.append(f"in the section '{r['section']}'")
-    if r.get("must_include"):
-        q.append("the figure described as " + ", ".join(r["must_include"]))
-    if r.get("must_exclude"):
-        q.append("not the figure described as " + ", ".join(r["must_exclude"]))
-    metric = r["metric"] + (" (" + "; ".join(q) + ")" if q else "")
-    kind = r.get("kind", "AMOUNT")
-    if kind == "PERCENT":
+    """Designs A, B and D get the FULL request (section, aliases, required and forbidden words, decimal, scale,
+    currency, notes), written into their prompts in words, plus the exponent used to convert their number."""
+    r = dict(t["request"])
+    if r.get("kind") == "PERCENT":
         exp = 4
     elif t["truth"] is not None:
         exp = t["truth"]["exponent"]
     else:
         exp = MINOR.get(r.get("currency", ""), 2)
-    return json.dumps({"entity": r["entity"], "metric": metric, "period": r.get("period", ""), "kind": kind,
-                       "currency": r.get("currency", ""), "exponent": exp})
+    r["exponent"] = exp
+    return json.dumps(r)
 
 
 def call_args(design: str, t: dict) -> list:
@@ -101,6 +93,10 @@ def tx_detail(c, tx) -> dict:
     cd = t.get("consensus_data") or {}
     lr = cd.get("leader_receipt")
     out = {"leader_receipts": len(lr) if isinstance(lr, list) else (1 if lr else 0)}
+    first = lr[0] if isinstance(lr, list) and lr else (lr if isinstance(lr, dict) else {})
+    nc = first.get("node_config") if isinstance(first, dict) else None
+    if isinstance(nc, dict):
+        out["leader"] = nc.get("address")
     for k in ("rotation_count", "num_of_rounds", "num_of_initial_validators", "appealed", "appeal_undetermined"):
         if k in t:
             out[k] = t[k]
@@ -117,14 +113,15 @@ def send_wait(role, addr, fn, fargs, seconds):
         return tx, {"status": "STUDIO_STALL", "execution": None, "result": None, "votes": {}}, {}
 
 
-def attempt(role, design, t, n):
+def attempt(role, design, t, n, run=0):
     code = (ROOT / CODE[design]).read_text()
     try:
         dtx, addr, dr = S.deploy(role, code, [])
         if dr.get("execution") != "SUCCESS" or not addr:
             raise RuntimeError(f"deploy {dr.get('status')} {dr.get('execution')}")
     except Exception as e:
-        return {"design": design, "trap": t["id"], "attempt": n, "status": "SEND_FAILED", "error": f"deploy: {str(e)[:160]}", "votes": {}}
+        return {"design": design, "trap": t["id"], "run": run, "attempt": n, "status": "SEND_FAILED", "error": f"deploy: {str(e)[:160]}", "votes": {},
+                "answer": {"outcome": "infra", "minor": None, "currency": ""}, "score": {"outcome": "infra", "correct": False, "wrong": False}}
     try:
         tx, res, det = send_wait(role, addr, FN[design], call_args(design, t), WAIT)
     except Exception as e:
@@ -134,11 +131,11 @@ def attempt(role, design, t, n):
         err = str(res.get("result"))
         status = "STUDIO_ERROR" if ("GenVM crashed" in err or "module error" in err or "sending request to module" in err) else "CONTRACT_ERROR"
     ans = SC.answer_of(design, status, res.get("execution"), res.get("result"))
-    row = {"design": design, "trap": t["id"], "attempt": n, "contract": addr, "deploy_tx": dtx, "tx": tx, "status": status,
+    row = {"design": design, "trap": t["id"], "run": run, "attempt": n, "contract": addr, "deploy_tx": dtx, "tx": tx, "status": status,
            "execution": res.get("execution"), "result": res.get("result") if isinstance(res.get("result"), dict) else None,
            "error": None if isinstance(res.get("result"), dict) else str(res.get("error") or res.get("result"))[:300],
            "votes": res.get("votes") or {}, "detail": det, "answer": ans, "score": SC.score(t, design, ans), "at": utc()}
-    log(f"[{design} {t['id']} #{n}] {status} {ans['outcome']} {ans.get('minor')} {ans.get('currency', '')} {ans.get('reason', '')} "
+    log(f"[{design} {t['id']} r{run} #{n}] {status} {ans['outcome']} {ans.get('minor')} {ans.get('currency', '')} {ans.get('reason', '')} "
         f"votes={SC.votes_of(row['votes'])}")
     return row
 
@@ -199,18 +196,37 @@ def main():
         log(f"all {len(labels)} pages live and identical to docs/traps")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     roles = [f"e{i}" for i in range(THREADS)]
-    S.make_accounts("fl-eval", roles, fund=30)
+    S.make_accounts("fl-eval", roles, fund=60)
+    try:
+        vals = S.ACCTS[roles[0]][0].provider.make_request(method="sim_getAllValidators", params=[])
+        vals = vals.get("result", vals) if isinstance(vals, dict) else vals
+        validators = {str(v["address"]).lower(): v.get("model") for v in vals}
+    except Exception:
+        validators = {}
     codes = {d: hashlib.sha256((ROOT / CODE[d]).read_bytes()).hexdigest() for d in DESIGNS}
     rec = {"net": "studio", "designs": {d: {"code": CODE[d], "code_sha256": codes[d], "fn": FN[d]} for d in DESIGNS},
-           "labels": "docs/traps/labels.json", "one_contract_per_run": True, "started": utc(), "runs": []}
-    jobs = [(d, t) for t in labels for d in DESIGNS]
+           "labels": "docs/traps/labels.json",
+           "labels_sha256": hashlib.sha256((ROOT / "docs" / "traps" / "labels.json").read_bytes()).hexdigest(), "runs_per_page": RUNS,
+           "validators": validators, "one_contract_per_run": True, "started": utc(), "runs": []}
+    jobs = [(d, t, k) for k in range(RUNS) for t in labels for d in DESIGNS]
+    if "--resume" in args and OUT.exists():  # keep what an earlier, cut-short run recorded; do only the rest
+        old = json.loads(OUT.read_text())
+        if old.get("labels_sha256") == rec["labels_sha256"] and all(old["designs"].get(d, {}).get("code_sha256") == codes[d] for d in DESIGNS):
+            rec["runs"], rec["started"] = old["runs"], old["started"]
+            rec.setdefault("resumed", []).append(utc())
+            done = {(r["design"], r["trap"], r.get("run", 0)) for r in old["runs"]}
+            jobs = [j for j in jobs if (j[0], j[1]["id"], j[2]) not in done]
+            log(f"resuming: {len(done)} runs recorded, {len(jobs)} to do")
+        else:
+            log("record from different labels or code: not resumed")
+            sys.exit(2)
 
     def one(i_job):
-        i, (d, t) = i_job
+        i, (d, t, k) = i_job
         role = roles[i % THREADS]
-        rows = [attempt(role, d, t, 0)]
+        rows = [attempt(role, d, t, 0, k)]
         if rows[-1]["status"] in SC.INFRA[:3] + SC.NO_CONSENSUS:  # not taken: resend once on a fresh contract, keep both
-            rows.append(attempt(role, d, t, 1))
+            rows.append(attempt(role, d, t, 1, k))
         with LOCK:
             rec["runs"].extend(rows)
             OUT.write_text(json.dumps(rec, indent=1, default=str))
@@ -218,11 +234,10 @@ def main():
 
     with ThreadPoolExecutor(max_workers=THREADS) as ex:
         list(ex.map(one, list(enumerate(jobs))))
-    rec["runs"].sort(key=lambda r: (r["trap"], r["design"], r["attempt"]))
-    rec["summary"] = summarise(rec, labels)
+    rec["runs"].sort(key=lambda r: (r["trap"], r["design"], r.get("run", 0), r["attempt"]))
     rec["finished"] = utc()
     OUT.write_text(json.dumps(rec, indent=1, default=str))
-    log(json.dumps(rec["summary"], indent=1))
+    log("done; run tools/report.py for the metrics")
 
 
 if __name__ == "__main__":

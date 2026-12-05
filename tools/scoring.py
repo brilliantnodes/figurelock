@@ -46,7 +46,7 @@ def score(trap: dict, design: str, ans: dict) -> dict:
     t = int(truth["minor_units"])
     a = ans["minor"]
     cur_ok = True
-    if design == "C":
+    if design in ("C", "D"):
         cur_ok = ans.get("currency", "") == truth["currency"] and ans.get("kind", truth["kind"]) == truth["kind"]
     elif trap["request"].get("currency"):
         cur_ok = trap["request"]["currency"] == truth["currency"]

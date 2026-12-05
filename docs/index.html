@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FigureLock · the figure on a web page, as an exact integer GenLayer validators agree on</title>
+<meta name="description" content="FigureLock, a GenLayer Intelligent Contract primitive: code picks and parses the figure, validators agree on the exact integer or abstain. Measured on GenLayer Studio against three other designs over 75 fictional pages.">
+<style>
+:root{--bg:#0a1528;--surface:#0f1d36;--surface2:#13244a;--line:#24365c;--ink:#eef1f6;--muted:#9fb0cc;--gold:#d4af37;--gold2:#f0d98a;
+--sA:#338ced;--sB:#e76624;--sD:#00a888;--sC:#d28e05;--good:#0aac23;--crit:#dc3c3d;--warn:#fbb315;--neutral:#6b7a96}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--gold2)}a:hover{color:#fff}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(10,21,40,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:58px}
+.brand{display:flex;gap:10px;align-items:center;font:700 18px Georgia,serif;color:var(--ink);text-decoration:none;letter-spacing:.02em}
+.brand i{display:inline-block;width:26px;height:26px;border:2px solid var(--gold);border-radius:6px;position:relative}
+.brand i:after{content:"";position:absolute;inset:6px 5px;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)}
+nav a{color:var(--muted);text-decoration:none;margin-left:20px;font-size:14px}nav a:hover{color:var(--gold2)}
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--line);background:radial-gradient(1200px 400px at 80% -10%,rgba(212,175,55,.12),transparent)}
+.kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700}
+h1{font:600 42px/1.15 Georgia,"Times New Roman",serif;margin:12px 0 16px;max-width:900px}h1 em{color:var(--gold2);font-style:normal}
+.lead{color:var(--muted);font-size:18px;max-width:820px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:32px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.tile b{display:block;font:600 34px Georgia,serif;color:var(--gold2)}.tile span{color:var(--muted);font-size:14px}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+h2{font:600 28px Georgia,serif;margin:0 0 8px}h2+p.sub{color:var(--muted);margin:0 0 24px;max-width:860px}
+h3{font-size:17px;margin:24px 0 8px;color:var(--gold2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600;font-size:13px}
+td .ci{color:var(--muted);font-size:12px}
+.key{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:8px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;color:var(--muted);font-size:13px;margin:6px 0 14px}
+.legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.outcome{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;margin:10px 0}
+.outcome .lbl{font-weight:600}.stack{display:flex;height:26px;gap:2px}
+.stack div{border-radius:4px;min-width:2px;position:relative;cursor:default;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;counter-reset:s}
+.flow div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.flow div:before{counter-increment:s;content:counter(s);display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#0a1528;font-weight:700;align-items:center;justify-content:center;margin-bottom:8px}
+.flow p{color:var(--muted);font-size:14px;margin:6px 0 0}
+svg text{fill:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip.on{border-color:var(--gold);color:var(--gold2)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h4{margin:0;font-size:15px}.card .meta{color:var(--muted);font-size:12px}
+.card pre{background:#081122;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin:0;color:#c9d4e8;max-height:150px;overflow:auto}
+.runs{display:grid;grid-template-columns:96px 1fr;gap:4px 8px;font-size:13px;align-items:center}
+.badge{display:inline-block;border-radius:4px;padding:1px 6px;margin:1px 4px 1px 0;font-size:12px;border:1px solid var(--line)}
+.ok{background:rgba(10,172,35,.15);border-color:rgba(10,172,35,.5)}.bad{background:rgba(220,60,61,.18);border-color:rgba(220,60,61,.6)}
+.abs{background:rgba(107,122,150,.18)}.nc{background:rgba(251,179,21,.15);border-color:rgba(251,179,21,.5)}
+.tag{font-size:11px;color:var(--gold2);border:1px solid rgba(212,175,55,.5);border-radius:4px;padding:0 5px;margin-left:6px}
+#tip{position:fixed;pointer-events:none;background:#06101f;border:1px solid var(--gold);border-radius:6px;padding:8px 10px;font-size:13px;max-width:320px;display:none;z-index:9}
+#tip b{color:#fff}
+.pending{color:var(--warn)}
+footer{padding:32px 0 60px;color:var(--muted);font-size:13px}
+code{background:#081122;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="#"><i></i>FigureLock</a>
+<nav><a href="#how">How it works</a><a href="#results">Results</a><a href="#errors">Wrong answers</a><a href="#gallery">Trap gallery</a><a href="#method">Method</a><a href="https://github.com/brilliantnodes/figurelock">Code</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+<div class="kicker">Intelligent Contract primitive on GenLayer · Brilliant Nodes</div>
+<h1>The figure on this page, as <em>an exact integer</em> that every validator agrees on, or an honest abstention.</h1>
+<p class="lead">Ask a model for "the revenue on this page" and it is usually right. When it is wrong it is wrong by a factor of 1,000, with the wrong sign, the wrong column or the wrong currency. FigureLock lets code pick and parse the figure; the model only confirms where it is, and GenLayer validators must agree on the integer byte for byte.</p>
+<div class="tiles" id="tiles"></div>
+</div></div>
+
+<main class="wrap">
+<section id="how">
+<h2>How it works</h2>
+<p class="sub">Everything that can be code is code. The model's only job is to confirm which figure is meant.</p>
+<div class="flow">
+<div><b>Code picks the cell</b><p>Every table cell whose row label is the metric and whose column meets the period, the required words and the currency is a candidate. Exactly one may remain.</p></div>
+<div><b>The model confirms</b><p>Each validator's own model points at the figure; its digits must be that cell's digits. Prose counts only when no table row matches, and only a sentence with one amount.</p></div>
+<div><b>Code parses</b><p>Separators and locale, brackets and Unicode minus, scale headings with a defined scope, currency sets, footnote marks, percent, basis points, number words: into minor units.</p></div>
+<div><b>Validators agree exactly</b><p>An OK must match <code>(status, kind, minor_units, currency, exponent)</code> exactly. Any ambiguity is an ABSTAIN with a reason code, never a guess.</p></div>
+</div>
+</section>
+
+<section id="results">
+<h2>Results on GenLayer Studio</h2>
+<p class="sub" id="results-sub">Four designs, the same 75 fictional pages, the same cleaned page text, three runs per page, one fresh contract per run.</p>
+<div class="legend"><span><i class="sw" style="background:var(--good)"></i>correct</span><span><i class="sw" style="background:var(--crit)"></i>wrong number</span><span><i class="sw" style="background:var(--neutral)"></i>abstained</span><span><i class="sw" style="background:var(--warn)"></i>no consensus</span></div>
+<div class="panel" id="outcomes"></div>
+<h3>All scored runs</h3>
+<div class="panel"><table id="summary"></table></div>
+<h3>By group</h3>
+<p class="sub">Core traps test a trap the request does not resolve. On "spec hands over" pages the request itself names the scale, decimal mark, section, column words or period, so they are reported apart. Controls are long, realistic pages with no trap.</p>
+<div class="panel"><table id="groups"></table></div>
+<h3>By category (FigureLock against the best baseline per row)</h3>
+<div class="panel"><table id="cats"></table></div>
+</section>
+
+<section id="errors">
+<h2>Every wrong answer, by size</h2>
+<p class="sub">Each dot is one run that returned a number that is not the page's figure. Horizontal position: how far off, on a log scale (×10 is ten times too large or too small). Sign, currency and "no safe answer existed" errors sit in their own columns. Hover a dot for the page and the numbers.</p>
+<div class="legend" id="chart-legend"></div>
+<div class="panel"><svg id="chart" width="1060" height="300" role="img" aria-label="Wrong answers by error size and design"></svg></div>
+</section>
+
+<section id="gallery">
+<h2>Trap gallery</h2>
+<p class="sub">Each card: the page text around the figure (as every design saw it), the true figure, each design's three answers on Studio, and what FigureLock's code does with a careful and a trapped model answer (direct mode).</p>
+<div class="chips" id="chips"></div>
+<div class="gallery" id="cards"></div>
+</section>
+
+<section id="method">
+<h2>Method and honesty notes</h2>
+<div class="panel" id="method-body" style="color:var(--muted);font-size:15px;white-space:normal">
+<p><b style="color:var(--ink)">Designs.</b> A: the model returns the number, GenLayer's non-comparative equivalence. B: the model returns the number, validators accept within 1%. D: the model returns number, scale, currency and sign, code multiplies, validators agree exactly. C: FigureLock. A, B and D receive the full request in words (section, aliases, required and forbidden words, decimal mark, scale, currency, notes).</p>
+<p><b style="color:var(--ink)">Labels.</b> <code>labels.json</code> was frozen before any Studio run (commit b13ab91, SHA-256 <span id="sha1"></span>). An independent check agreed with 66 of 75; its corrections are applied for scoring in <code>labels-v2.json</code>: where FigureLock v1 abstains on a page a careful human can answer, the abstention counts as <b style="color:var(--ink)">coverage lost</b>; two pages are excluded (t41 under-specified; t50's red-only minus had no CSS rule during the run); t53's truth is null; t38 and t49 are left out of the error-size chart.</p>
+<p><b style="color:var(--ink)">Decimal-field asymmetry.</b> When a request fixes the decimal mark, FigureLock's code obeys it; the baselines get the same sentence in their prompt, and may or may not follow it.</p>
+<p><b style="color:var(--ink)">Intervals.</b> Wilson 95% intervals over runs. Runs of the same page are not independent; read the intervals as a guide, not a guarantee.</p>
+<p><b style="color:var(--ink)">Fictional.</b> Every company, page and figure is fictional, made for this demonstration. Test GEN only.</p>
+</div>
+</section>
+</main>
+<footer class="wrap">FigureLock by Brilliant Nodes · <a href="traps/">trap corpus</a> · <a href="traps/labels.json">labels.json</a> · <a href="traps/labels-v2.json">labels-v2.json</a> · <a href="results.json">results.json</a> · <a href="https://github.com/brilliantnodes/figurelock">source</a> · <span id="gen"></span></footer>
+<div id="tip"></div>
+<script>
+const D = ["A","B","D","C"], COL = {A:"var(--sA)",B:"var(--sB)",D:"var(--sD)",C:"var(--sC)"};
+const tip = document.getElementById("tip");
+function el(tag, attrs, text){const e=document.createElement(tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e;}
+function pct(x){return x==null?"–":(100*x).toFixed(1)+"%";}
+function ci(c){return c&&c[0]!=null?`${(100*c[0]).toFixed(0)}–${(100*c[1]).toFixed(0)}%`:"";}
+function showTip(ev, lines){tip.innerHTML="";lines.forEach((l,i)=>{const d=el("div");if(i===0){const b=el("b",{},l);d.appendChild(b);}else d.textContent=l;tip.appendChild(d);});tip.style.display="block";tip.style.left=Math.min(ev.clientX+14,innerWidth-340)+"px";tip.style.top=(ev.clientY+14)+"px";}
+function hideTip(){tip.style.display="none";}
+fetch("results.json").then(r=>r.json()).then(R=>{
+  document.getElementById("gen").textContent="generated "+R.generated;
+  document.getElementById("sha1").textContent="3aa7133a…3145c1";
+  const S=R.summary||{}, measured=R.status==="measured";
+  const tiles=document.getElementById("tiles");
+  function tile(b,s){const t=el("div",{class:"tile"});t.appendChild(el("b",{},b));t.appendChild(el("span",{},s));tiles.appendChild(t);}
+  if(!measured){tile("75","fictional pages: 55 traps and 20 long controls");tile("4","designs compared, 3 runs each");tile("pending","Studio results are being recorded");
+    document.getElementById("results-sub").innerHTML+=' <span class="pending">Studio run pending: the numbers below fill in when it is recorded.</span>';}
+  else{
+    const c=S.C, base=["A","B","D"].map(d=>S[d]).filter(Boolean);
+    const worst=Math.max(...base.map(s=>s.wrong)), best=Math.min(...base.map(s=>s.wrong));
+    tile(`${c.wrong} of ${c.measured}`,`FigureLock runs that returned a wrong number (baselines: ${best} to ${worst})`);
+    tile(pct(c.rates.answered),`FigureLock coverage: runs that returned a number (baselines: ${base.map(s=>pct(s.rates.answered)).join(", ")})`);
+    tile(pct(c.rates.correct),`FigureLock runs correct (Wilson 95%: ${ci(c.ci95.correct)})`);
+    tile(pct(c.validator_agreement),"validator votes that agreed with the FigureLock leader");
+  }
+  // outcomes
+  const out=document.getElementById("outcomes");
+  D.forEach(d=>{const s=S[d];if(!s)return;const row=el("div",{class:"outcome"});const l=el("div",{class:"lbl"});
+    const k=el("i",{class:"key"});k.style.background=COL[d];l.appendChild(k);l.appendChild(document.createTextNode(R.designs[d].name));row.appendChild(l);
+    const st=el("div",{class:"stack"});
+    [["correct","var(--good)"],["wrong","var(--crit)"],["abstained","var(--neutral)"],["no_consensus","var(--warn)"]].forEach(([key,c])=>{
+      const n=s[key];if(!n)return;const seg=el("div",{tabindex:"0"});seg.style.flex=n;seg.style.background=c;if(n/s.measured>.06)seg.textContent=n;
+      const extra=key==="abstained"?` (${s.abstained_warranted} warranted, ${s.abstained_unwarranted} coverage lost)`:"";
+      const on=ev=>showTip(ev,[`${n} of ${s.measured} runs`,`${R.designs[d].name}: ${key.replace("_"," ")}${extra}`]);
+      seg.addEventListener("pointermove",on);seg.addEventListener("focus",e=>on({clientX:seg.getBoundingClientRect().left,clientY:seg.getBoundingClientRect().bottom}));
+      seg.addEventListener("pointerleave",hideTip);seg.addEventListener("blur",hideTip);st.appendChild(seg);});
+    row.appendChild(st);out.appendChild(row);});
+  if(!measured)out.appendChild(el("p",{class:"pending"},"Studio run pending."));
+  // summary table
+  const T=document.getElementById("summary");
+  const head=["Design","Runs","Coverage","Correct","Wrong","Abstained (warranted / coverage lost)","No consensus","Rotations","Validator agreement","Transactions"];
+  const tr=el("tr");head.forEach(h=>tr.appendChild(el("th",{},h)));T.appendChild(tr);
+  D.forEach(d=>{const s=S[d];if(!s)return;const r=el("tr");
+    const c0=el("td");const k=el("i",{class:"key"});k.style.background=COL[d];c0.appendChild(k);c0.appendChild(document.createTextNode(`${d} · ${R.designs[d].name}`));r.appendChild(c0);
+    const cell=(v,c)=>{const td=el("td",{},v);if(c){td.appendChild(document.createElement("br"));td.appendChild(el("span",{class:"ci"},c));}r.appendChild(td);};
+    cell(s.measured);cell(pct(s.rates.answered));cell(`${s.correct} · ${pct(s.rates.correct)}`,ci(s.ci95.correct));cell(`${s.wrong} · ${pct(s.rates.wrong)}`,ci(s.ci95.wrong));
+    cell(`${s.abstained} (${s.abstained_warranted} / ${s.abstained_unwarranted})`);cell(`${s.no_consensus}`);cell(`${s.rotated}`);cell(pct(s.validator_agreement));cell(s.transactions);
+    T.appendChild(r);});
+  // groups
+  const G=document.getElementById("groups"), gn={core_traps:"Core traps",spec_hands_over:"Spec hands over",controls:"Controls"};
+  const gh=el("tr");gh.appendChild(el("th",{},"Group"));D.forEach(d=>gh.appendChild(el("th",{},`${R.designs[d].name}: correct / wrong / abstained`)));G.appendChild(gh);
+  Object.keys(gn).forEach(g=>{const r=el("tr");r.appendChild(el("td",{},gn[g]));D.forEach(d=>{const s=(R.groups||{})[g]?.[d];r.appendChild(el("td",{},s&&s.measured?`${s.correct} / ${s.wrong} / ${s.abstained} of ${s.measured}`:"–"));});G.appendChild(r);});
+  // categories
+  const C=document.getElementById("cats");const ch=el("tr");["Category","Runs","FigureLock correct","FigureLock wrong","FigureLock abstained","Fewest wrong among A, B, D"].forEach(h=>ch.appendChild(el("th",{},h)));C.appendChild(ch);
+  Object.entries(R.by_category||{}).sort().forEach(([cat,v])=>{const c=v.C;if(!c||!c.measured)return;const r=el("tr");r.appendChild(el("td",{},cat));r.appendChild(el("td",{},c.measured));
+    r.appendChild(el("td",{},`${c.correct} (${ci(c.ci95.correct)})`));r.appendChild(el("td",{},`${c.wrong} (${ci(c.ci95.wrong)})`));r.appendChild(el("td",{},c.abstained));
+    const b=["A","B","D"].filter(d=>v[d]&&v[d].measured).sort((x,y)=>v[x].wrong-v[y].wrong)[0];r.appendChild(el("td",{},b?`${R.designs[b].name}: ${v[b].wrong} (${ci(v[b].ci95.wrong)})`:"–"));C.appendChild(r);});
+  // chart
+  const svg=document.getElementById("chart"), NS="http://www.w3.org/2000/svg", W=1060, H=300, L=110, top=20, rowH=60, xMax=6.2, plotW=700, xs=L+plotW+30, colW=70;
+  const lg=document.getElementById("chart-legend");D.forEach(d=>{const s=el("span");const k=el("i",{class:"key"});k.style.background=COL[d];s.appendChild(k);s.appendChild(document.createTextNode(R.designs[d].name));lg.appendChild(s);});
+  function sv(tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+  [0,1,2,3,4,5,6].forEach(t=>{const x=L+plotW*t/xMax;sv("line",{x1:x,x2:x,y1:top,y2:top+rowH*4,stroke:"#24365c","stroke-width":1});const tx=sv("text",{x:x,y:top+rowH*4+18,"text-anchor":"middle"});tx.textContent=t===0?"exact":"×"+(t<4?Math.pow(10,t):"10^"+t);});
+  ["sign","currency","no truth"].forEach((n,i)=>{const tx=sv("text",{x:xs+i*colW+colW/2,y:top+rowH*4+18,"text-anchor":"middle"});tx.textContent=n;sv("line",{x1:xs+i*colW,x2:xs+i*colW,y1:top,y2:top+rowH*4,stroke:"#24365c"});});
+  D.forEach((d,ri)=>{const y=top+rowH*ri+rowH/2;const tx=sv("text",{x:L-12,y:y+4,"text-anchor":"end"});tx.textContent=R.designs[d].name;sv("line",{x1:L,x2:xs+3*colW,y1:top+rowH*(ri+1),y2:top+rowH*(ri+1),stroke:"#1a2a4a"});});
+  let k=0;(R.traps||[]).forEach(t=>{if(t.label_class==="excluded")return;D.forEach((d,ri)=>{(t.runs[d]||[]).forEach(run=>{if(!run.wrong)return;
+    let x;const kind=run.error_kind;if(kind==="sign")x=xs+colW/2;else if(kind==="currency")x=xs+colW*1.5;else if(kind==="no_truth"||kind==="zero")x=xs+colW*2.5;else{if(t.exclude_from_error_size)return;x=L+plotW*Math.min(xMax,run.error_log10||0)/xMax;}
+    const jitter=((k++*37)%23-11)*1.6;const y=top+rowH*ri+rowH/2+jitter;
+    const g=sv("circle",{cx:x,cy:y,r:5,fill:COL[d],stroke:"#0f1d36","stroke-width":2,tabindex:"0"});
+    const hit=sv("circle",{cx:x,cy:y,r:12,fill:"transparent"});
+    const info=ev=>showTip(ev,[`${t.id} · ${t.trap}`,`${R.designs[d].name} run ${run.run+1}: ${run.shown||run.model_answer}`,`truth: ${t.truth??"no safe answer"}`,kind==="size"?`off by ×${Math.pow(10,run.error_log10).toPrecision(3)}`:kind+" error"]);
+    [g,hit].forEach(e=>{e.addEventListener("pointermove",info);e.addEventListener("pointerleave",hideTip);});});});});
+  if(!k){const tx=sv("text",{x:L+20,y:top+rowH*2});tx.textContent=measured?"No wrong answers recorded.":"Studio run pending.";}
+  // gallery
+  const cats=["all",...new Set((R.traps||[]).map(t=>t.id.startsWith("c")?"control page":t.category))];let cur="all";
+  const chips=document.getElementById("chips"), cards=document.getElementById("cards");
+  cats.forEach(c=>{const b=el("button",{class:"chip"+(c==="all"?" on":"")},c);b.onclick=()=>{cur=c;[...chips.children].forEach(x=>x.classList.toggle("on",x===b));draw();};chips.appendChild(b);});
+  function draw(){cards.innerHTML="";(R.traps||[]).forEach(t=>{const cat=t.id.startsWith("c")?"control page":t.category;if(cur!=="all"&&cat!==cur)return;
+    const c=el("div",{class:"card"});const h=el("h4",{},`${t.id} · ${t.trap}`);
+    if(t.label_class==="answerable_v1_abstains")h.appendChild(el("span",{class:"tag"},"v1 abstains"));if(t.label_class==="ambiguous")h.appendChild(el("span",{class:"tag"},"no safe answer"));
+    if(t.label_class==="excluded")h.appendChild(el("span",{class:"tag"},"excluded"));if(t.spec_hands_over)h.appendChild(el("span",{class:"tag"},"spec: "+t.spec_hands_over));
+    c.appendChild(h);const m=el("div",{class:"meta"});m.appendChild(el("a",{href:t.url},t.company));m.appendChild(document.createTextNode(" · fictional"));c.appendChild(m);
+    if(t.snippet&&t.snippet.length)c.appendChild(el("pre",{},t.snippet.join("\n")));
+    c.appendChild(el("div",{},`Truth: ${t.truth??"no safe single answer"}`));
+    const runs=el("div",{class:"runs"});D.forEach(d=>{const lab=el("div");const k=el("i",{class:"key"});k.style.background=COL[d];lab.appendChild(k);lab.appendChild(document.createTextNode(R.designs[d].name));runs.appendChild(lab);
+      const v=el("div");(t.runs[d]||[]).forEach(run=>{const cls=run.correct?"ok":run.wrong?"bad":run.outcome==="no_consensus"?"nc":"abs";
+        const txt=run.outcome==="answered"?run.shown:run.outcome==="no_consensus"?"no consensus":run.outcome==="abstained"?(run.reason||"abstain"):"Studio failure";
+        const a=run.tx_url?el("a",{href:run.tx_url,class:"badge "+cls,title:"transaction "+run.tx},txt):el("span",{class:"badge "+cls},txt);a.style.textDecoration="none";a.style.color="var(--ink)";v.appendChild(a);});
+      if(!(t.runs[d]||[]).length)v.appendChild(el("span",{class:"badge abs"},"pending"));runs.appendChild(v);});c.appendChild(runs);
+    const dl=el("div",{class:"meta"},"Code, direct mode: "+t.direct.map(x=>`${x.model} "${x.value_span}" → ${x.display}`).join(" · "));c.appendChild(dl);
+    c.appendChild(el("div",{class:"meta"},t.pitfall));cards.appendChild(c);});}
+  draw();
+});
+</script>
+</body>
+</html>

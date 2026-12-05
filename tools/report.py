@@ -3,13 +3,17 @@
 
     python tools/report.py [examples/eval-studio.json]
 
-Per trap: the label, the page snippet, each design's final answer on Studio (transaction, votes, outcome,
-error size), and FigureLock's deterministic outcome for the scripted careful and pitfall answers
-(tests/direct/trap_answers.json): what the code does when a model falls into the trap.
-Without a Studio record the page shows the corpus and the direct-mode layer, marked "Studio run pending".
+Unit of measurement: one run = one fresh contract, one transaction, one page, one design (the final attempt
+when a run was resent after a Studio failure or no consensus). Per design and per category: coverage
+(answered), correct, wrong (by kind and size), abstentions (warranted when the label expects an abstention
+or the page has no truth; unwarranted otherwise), no consensus, rotations, validator votes by model, each
+rate with a Wilson 95% interval. Per trap: every run's answer, transaction and votes, and FigureLock's
+deterministic outcome for the scripted careful and pitfall answers.
 """
 import json
+import math
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,48 +25,27 @@ import scoring as SC  # noqa: E402
 DESIGNS = {
     "A": {"name": "Naive", "how": "The model returns the number; GenLayer's non-comparative equivalence (prompt_non_comparative)."},
     "B": {"name": "Tolerant", "how": "The model returns the number; each validator asks its own model and accepts within 1%."},
-    "C": {"name": "FigureLock", "how": "The model points at verbatim spans; code verifies and parses; validators agree on the exact integer or abstain."},
+    "D": {"name": "Structured", "how": "The model returns number, scale, currency and sign; code multiplies; validators agree exactly."},
+    "C": {"name": "FigureLock", "how": "The model points; code picks the cell, verifies and parses; validators agree on the exact integer or abstain."},
 }
 STUDIO_TX = "https://studio.genlayer.com/transactions/"
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return [None, None]
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(max(0.0, c - h), 3), round(min(1.0, c + h), 3)]
 
 
 def fmt(minor, exponent, currency="", kind="AMOUNT"):
     if minor is None:
         return ""
     r = {"status": "OK", "kind": kind, "minor_units": int(minor), "currency": currency or "", "exponent": int(exponent)}
-    s = fp.display(r)
-    return s if currency or kind == "PERCENT" else s.strip()
-
-
-def summary(rows_by_design, labels):
-    out = {}
-    for d, rows in rows_by_design.items():
-        s = {"traps": len(rows), "correct": 0, "wrong": 0, "abstained": 0, "no_consensus": 0, "infra": 0, "as_designed": 0,
-             "wrong_kinds": {}, "votes": {"agree": 0, "disagree": 0, "timeout": 0, "idle": 0}, "transactions": 0, "model_calls_upper_bound": 0}
-        for r in rows:
-            sc = r["score"]
-            if sc["outcome"] == "answered":
-                s["correct" if sc["correct"] else "wrong"] += 1
-            elif sc["outcome"] in ("abstained", "no_consensus"):
-                s[sc["outcome"]] += 1
-            else:
-                s["infra"] += 1
-            s["as_designed"] += bool(sc.get("as_designed"))
-            if sc.get("wrong"):
-                s["wrong_kinds"][sc["error_kind"]] = s["wrong_kinds"].get(sc["error_kind"], 0) + 1
-            for a in r["attempts"]:
-                v = SC.votes_of(a.get("votes"))
-                for k in s["votes"]:
-                    s["votes"][k] += v[k]
-                s["transactions"] += (1 if a.get("deploy_tx") else 0) + (1 if a.get("tx") else 0)
-                if a.get("tx"):
-                    s["model_calls_upper_bound"] += max(1, (a.get("detail") or {}).get("leader_receipts", 1)) * (1 + v["agree"] + v["disagree"])
-        n = max(1, s["traps"] - s["infra"])
-        s["rates"] = {k: round(s[k] / n, 3) for k in ("correct", "wrong", "abstained", "no_consensus")}
-        tot = s["votes"]["agree"] + s["votes"]["disagree"] + s["votes"]["timeout"]
-        s["rates"]["validator_agreement"] = round(s["votes"]["agree"] / tot, 3) if tot else None
-        out[d] = s
-    return out
+    return fp.display(r).strip()
 
 
 def direct_layer(t, answers):
@@ -77,54 +60,144 @@ def direct_layer(t, answers):
     return out
 
 
+def blank():
+    return {"runs": 0, "answered": 0, "correct": 0, "wrong": 0, "abstained": 0, "abstained_warranted": 0, "abstained_unwarranted": 0,
+            "no_consensus": 0, "infra": 0, "rotated": 0, "wrong_kinds": {}, "wrong_buckets": {}}
+
+
+def add(s, t, run):
+    sc = run["score2"]
+    s["runs"] += 1
+    o = sc["outcome"]
+    if o == "answered":
+        s["answered"] += 1
+        s["correct" if sc["correct"] else "wrong"] += 1
+        if sc["wrong"]:
+            s["wrong_kinds"][sc["error_kind"]] = s["wrong_kinds"].get(sc["error_kind"], 0) + 1
+            if not t.get("exclude_from_error_size"):
+                b = SC.bucket(sc.get("error_log10"))
+                s["wrong_buckets"][b] = s["wrong_buckets"].get(b, 0) + 1
+    elif o == "abstained":
+        s["abstained"] += 1
+        warranted = t.get("label_class") == "ambiguous"
+        s["abstained_warranted" if warranted else "abstained_unwarranted"] += 1
+    elif o == "no_consensus":
+        s["no_consensus"] += 1
+    else:
+        s["infra"] += 1
+    det = run.get("detail") or {}
+    if int(det.get("rotation_count") or 0) > 0 or int(det.get("num_of_rounds") or 0) > 0:
+        s["rotated"] += 1
+
+
+def finish(s):
+    n = s["runs"] - s["infra"]
+    s["measured"] = n
+    s["rates"] = {k: (round(s[k] / n, 3) if n else None) for k in ("answered", "correct", "wrong", "abstained", "no_consensus", "rotated")}
+    s["ci95"] = {k: wilson(s[k], n) for k in ("correct", "wrong", "abstained", "no_consensus")}
+    return s
+
+
 def main():
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "examples" / "eval-studio.json"
-    labels = json.loads((ROOT / "docs" / "traps" / "labels.json").read_text())["traps"]
+    v2 = ROOT / "docs" / "traps" / "labels-v2.json"
+    labels = json.loads((v2 if v2.exists() else ROOT / "docs" / "traps" / "labels.json").read_text())["traps"]
     answers = json.loads((ROOT / "tests" / "direct" / "trap_answers.json").read_text())
     rec = json.loads(src.read_text()) if src.exists() else {"runs": []}
+    validators = rec.get("validators", {})
+    final = {}
+    for r in sorted(rec.get("runs", []), key=lambda r: (r.get("run", 0), r["attempt"])):
+        final[(r["design"], r["trap"], r.get("run", 0))] = r  # the last attempt of each run
     attempts = {}
     for r in rec.get("runs", []):
-        attempts.setdefault((r["design"], r["trap"]), []).append(r)
-    rows_by_design = {d: [] for d in DESIGNS}
+        attempts.setdefault((r["design"], r["trap"], r.get("run", 0)), []).append(r)
+    by_id = {t["id"]: t for t in labels}
+    summary = {d: blank() for d in DESIGNS}
+    groups = {g: {d: blank() for d in DESIGNS} for g in ("core_traps", "spec_hands_over", "controls")}
+    cats = {}
+    votes = {d: {} for d in DESIGNS}
+    tx_count = {d: 0 for d in DESIGNS}
+    for (d, tid, k), run in final.items():
+        if d not in DESIGNS or tid not in by_id:
+            continue
+        t = by_id[tid]
+        if t.get("label_class") == "excluded":
+            continue
+        run["score2"] = SC.score(t, d, run["answer"])
+        add(summary[d], t, run)
+        g = "controls" if tid.startswith("c") else ("spec_hands_over" if t.get("spec_hands_over") else "core_traps")
+        add(groups[g][d], t, run)
+        cat = "control" if tid.startswith("c") else t["category"]
+        add(cats.setdefault(cat, {x: blank() for x in DESIGNS})[d], t, run)
+        for a in attempts[(d, tid, k)]:
+            tx_count[d] += (1 if a.get("deploy_tx") else 0) + (1 if a.get("tx") else 0)
+            for addr, v in (a.get("votes") or {}).items():
+                model = validators.get(addr.lower(), "unknown")
+                m = votes[d].setdefault(model, {"agree": 0, "disagree": 0, "timeout": 0, "idle": 0})
+                key = "disagree" if v in ("disagree", "deterministic_violation") else v
+                if key in m:
+                    m[key] += 1
+    for d in DESIGNS:
+        finish(summary[d])
+        summary[d]["transactions"] = tx_count[d]
+        summary[d]["votes_by_model"] = votes[d]
+        tot = sum(m["agree"] + m["disagree"] + m["timeout"] for m in votes[d].values())
+        summary[d]["validator_agreement"] = round(sum(m["agree"] for m in votes[d].values()) / tot, 3) if tot else None
+    for c in list(cats.values()) + list(groups.values()):
+        for d in DESIGNS:
+            finish(c[d])
     traps = []
     for t in labels:
         tr = t["truth"]
         exp = tr["exponent"] if tr else 2
-        item = {"id": t["id"], "company": t["company"], "category": t["category"], "trap": t["trap"], "pitfall": t["pitfall"],
-                "url": t["url"], "snippet": t["snippet"], "request": t["request"], "expected": t["expected"],
+        item = {"label_class": t.get("label_class", ""), "spec_hands_over": t.get("spec_hands_over", ""), "excluded_reason": t.get("excluded_reason", ""),
+                "check_note": t.get("check_note", ""), "id": t["id"], "company": t["company"], "category": t["category"], "trap": t["trap"], "pitfall": t["pitfall"], "url": t["url"],
+                "snippet": t["snippet"], "request": t["request"], "expected": t["expected"],
                 "truth": fmt(tr["minor_units"], tr["exponent"], tr["currency"], tr["kind"]) if tr else None, "runs": {},
                 "direct": direct_layer(t, answers[t["id"]])}
         for d in DESIGNS:
-            at = sorted(attempts.get((d, t["id"]), []), key=lambda r: r["attempt"])
-            if not at:
-                continue
-            fin = at[-1]
-            ans, sc = fin["answer"], fin["score"]
-            if d == "C":
-                shown = fmt(ans["minor"], (fin.get("result") or {}).get("exponent", exp), ans.get("currency", ""), (fin.get("result") or {}).get("kind", "AMOUNT")) \
-                    if ans["outcome"] == "answered" else ""
-            else:
-                cur = t["request"].get("currency", "")
-                shown = fmt(ans["minor"], exp, cur, t["request"].get("kind", "AMOUNT")) if ans["outcome"] == "answered" else ""
-            run = {"outcome": ans["outcome"], "shown": shown, "correct": sc["correct"], "wrong": sc["wrong"], "error_log10": sc["error_log10"],
-                   "error_kind": sc["error_kind"], "reason": ans.get("reason", ""), "reason_class": ans.get("reason_class", ""),
-                   "status": fin["status"], "tx": fin.get("tx"), "tx_url": (STUDIO_TX + fin["tx"]) if fin.get("tx") else None,
-                   "contract": fin.get("contract"), "votes": SC.votes_of(fin.get("votes")), "attempts": len(at),
-                   "model_answer": (fin.get("result") or {}).get("answer", "") if d != "C" else (fin.get("result") or {}).get("display", "")}
-            item["runs"][d] = run
-            rows_by_design[d].append({"score": sc, "attempts": at})
+            rows = []
+            for k in range(rec.get("runs_per_page", 3)):
+                run = final.get((d, t["id"], k))
+                if run is None:
+                    continue
+                ans = run["answer"]
+                sc = SC.score(t, d, ans) if t.get("label_class") != "excluded" else run["score"]
+                res = run.get("result") or {}
+                if ans["outcome"] == "answered":
+                    if d == "C":
+                        shown = fmt(ans["minor"], res.get("exponent", exp), ans.get("currency", ""), res.get("kind", "AMOUNT"))
+                    elif d == "D":
+                        shown = fmt(ans["minor"], fp.MINOR.get(ans.get("currency", ""), 4) if t["request"].get("kind") != "PERCENT" else 4,
+                                    ans.get("currency", ""), t["request"].get("kind", "AMOUNT"))
+                    else:
+                        shown = fmt(ans["minor"], exp, t["request"].get("currency", ""), t["request"].get("kind", "AMOUNT"))
+                else:
+                    shown = ""
+                rows.append({"run": k, "outcome": ans["outcome"], "shown": shown, "correct": sc.get("correct", False), "wrong": sc.get("wrong", False),
+                             "error_log10": sc.get("error_log10"), "error_kind": sc.get("error_kind", ""), "reason": ans.get("reason", ""),
+                             "status": run["status"], "tx": run.get("tx"), "tx_url": (STUDIO_TX + run["tx"]) if run.get("tx") else None,
+                             "votes": SC.votes_of(run.get("votes")), "attempts": len(attempts[(d, t["id"], k)]),
+                             "model_answer": res.get("answer", "") if d != "C" else res.get("display", "")})
+            if rows:
+                item["runs"][d] = rows
         traps.append(item)
-    measured = any(rows_by_design[d] for d in DESIGNS)
-    out = {"generated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-           "status": "measured" if measured else "pending", "source": src.name if measured else None,
-           "network": "GenLayer Studio (studionet)", "designs": DESIGNS,
-           "summary": summary({d: r for d, r in rows_by_design.items() if r}, labels) if measured else {},
-           "started": rec.get("started"), "finished": rec.get("finished"), "code_sha256": {d: v["code_sha256"] for d, v in rec.get("designs", {}).items()},
-           "traps": traps}
+    measured = any(summary[d]["runs"] for d in DESIGNS)
+    out = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "status": "measured" if measured else "pending",
+           "source": src.name if measured else None, "network": "GenLayer Studio (studionet)", "designs": DESIGNS,
+           "labels_sha256": rec.get("labels_sha256"), "runs_per_page": rec.get("runs_per_page"), "started": rec.get("started"),
+           "finished": rec.get("finished"), "code_sha256": {d: v["code_sha256"] for d, v in rec.get("designs", {}).items()},
+           "summary": summary if measured else {}, "groups": groups if measured else {}, "by_category": cats if measured else {},
+           "labels_v2_sha256": __import__("hashlib").sha256(v2.read_bytes()).hexdigest() if v2.exists() else None, "traps": traps}
     (ROOT / "docs" / "results.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-    print(f"docs/results.json: {out['status']}, {len(traps)} traps" + (f", designs {list(out['summary'])}" if measured else ""))
-    for d, s in out["summary"].items():
-        print(d, {k: s[k] for k in ("traps", "correct", "wrong", "abstained", "no_consensus", "infra", "as_designed")}, s["wrong_kinds"], s["rates"])
+    print(f"docs/results.json: {out['status']}, {len(traps)} pages")
+    for g in ("core_traps", "spec_hands_over", "controls"):
+        print(g, {d: (groups[g][d]["correct"], groups[g][d]["wrong"], groups[g][d]["abstained"], groups[g][d]["measured"]) for d in DESIGNS})
+    for d in DESIGNS:
+        s = summary[d]
+        if s["runs"]:
+            print(d, DESIGNS[d]["name"], {k: s[k] for k in ("runs", "infra", "answered", "correct", "wrong", "abstained", "abstained_unwarranted",
+                                                           "no_consensus", "rotated")}, s["wrong_kinds"], "ci95 wrong", s["ci95"]["wrong"])
 
 
 if __name__ == "__main__":

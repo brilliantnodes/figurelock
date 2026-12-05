@@ -480,3 +480,24 @@ def test_widen_shapes(P):
     assert W("R 1 234 567.89 rand", "234 567.89") == "R 1 234 567.89 rand"
     assert W("a 2025 1,234 b", "2025 1,234") == "A_UNPARSEABLE"
     assert W("no number here", "here") == "here"
+
+
+def test_decimal_convention_ignores_the_rest_of_the_page(P):
+    body = "<p>Rates were 2.5%, 3.1% and 4.2% in the year.</p><h2>GuV</h2>" + tbl([("Umsatzerlöse", "1.234")], head=("in TEUR", "2026"))
+    ab(V_(P, body, A("1.234"), metric="Umsatzerlöse", decimal="auto"), "A_SEPARATOR_AMBIGUOUS")
+
+
+def test_column_path_is_only_the_cells_above(P):
+    body = tbl([("Revenue", "12,450", "11,980"), ("Note", "", "restated")], caption="(in € thousands)")
+    ok(V_(P, body, A("11,980"), period="2025", must_exclude=["restated"]), 1198000000)
+
+
+def test_prose_value_occurring_twice_in_the_quote(P):
+    q = "Revenue for 2025 was €25 million."
+    ab(V_(P, f"<p>{q}</p>", A("25", q), period="2025"), "A_VALUE_NOT_IN_QUOTE")
+
+
+def test_nearest_phrase_line_naming_a_currency_beyond_the_scope(P):
+    body = ("<p>All amounts in Canadian dollars.</p><h2>Results</h2><p>Figures in this table are presented in accordance with IFRS.</p>" +
+            tbl([("Revenue", "$12,450.5")], head=("", "2026")))
+    ok(V_(P, body, A("$12,450.5")), 1245050, "CAD")
