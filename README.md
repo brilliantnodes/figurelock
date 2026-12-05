@@ -60,7 +60,7 @@ Post-audit evaluation (record [`examples/eval-studio-v3.json`](examples/eval-stu
 
 ### The first evaluation (superseded)
 
-The first evaluation (commit c39659f; record `examples/eval-studio.json`, report `docs/results-superseded.json`) ran before the final independent audit found a scale bug: another data row's unit label ("Shares outstanding (millions)") could rescale the figure, and every validator would have agreed on the wrong integer. None of the 75 pages of that run had such a row, so its numbers stand for what they measured, but the code has changed and the record is kept only as history. Scored with `labels-v2.json` (219 runs per design): FigureLock 0 wrong numbers (95% CI 0–1.7%), A 10, B 14, D 13; FigureLock coverage 78% against about 95%. Its 30 unwarranted abstentions were 27 runs on the nine "answerable, v1 abstains" pages (t05, t14, t16, t21, t42, t43, t44, t49, t52) and 3 runs where a model's scale or currency span was not verbatim on the page (t37 once, t51 twice). Two transactions ended UNDETERMINED (A on t15, B on t50) and were resent. "Rotations" counts runs with at least one leader rotation. All 20 control pages carry a section and a decimal mark in their request, next to their 60/60 result.
+The first evaluation (commit c39659f; record `examples/eval-studio.json`, report `docs/results-superseded.json`) ran before the final audit (an independent AI review agent) found a scale bug: another data row's unit label ("Shares outstanding (millions)") could rescale the figure, and every validator would have agreed on the wrong integer. None of the 75 pages of that run had such a row, so its numbers stand for what they measured, but the code has changed and the record is kept only as history. Scored with `labels-v2.json` (219 runs per design): FigureLock 0 wrong numbers (95% CI 0–1.7%), A 10, B 14, D 13; FigureLock coverage 78% against about 95%. Its 30 unwarranted abstentions were 27 runs on the nine "answerable, v1 abstains" pages (t05, t14, t16, t21, t42, t43, t44, t49, t52) and 3 runs where a model's scale or currency span was not verbatim on the page (t37 once, t51 twice). Two transactions ended UNDETERMINED (A on t15, B on t50) and were resent. "Rotations" counts runs with at least one leader rotation. All 20 control pages carry a section and a decimal mark in their request, next to their 60/60 result.
 
 ## Tests
 
@@ -89,6 +89,19 @@ FigureLock reads what a page states; it cannot tell a true figure from a false o
 
 `docs/traps/labels-v1.json` is the label file frozen before the first Studio run (commit b13ab91, SHA-256 `3aa7133aa3490755164aa8056906df8ae752a48be73460490cf13aab7d3145c1`, kept byte-identical). For the post-audit evaluation, `docs/traps/labels-v3.json` (83 pages: v2's classes plus t56–t63 from the final audit, and t42 now answerable) was frozen and pushed before its Studio runs (commit 7f24eb0, SHA-256 `7fb721e6482fc976c5ee7776698f08f9b00f82fb55a0ba7450a1ee33472aecaa`). An independent check agreed with 66 of 75 labels; its corrections are applied for scoring in `docs/traps/labels-v2.json` (made by `tools/make_labels_v2.py`, hash in `labels-v2.sha256`): nine pages where FigureLock v1 abstains though a careful human can answer are scored as **coverage lost**, t41 and t50 are excluded (t50's page lacked the CSS rule that made its figure red; the rule was added after the run, the visible text is unchanged), t53's truth is null, t38 and t49 are left out of error-size statistics, and pages whose spec hands over the answer are reported separately.
 
+### How much the totals depend on the labels
+
+FigureLock returned no wrong number under any label version. The baselines' totals depend on which labels and pages are scored:
+
+| Labels and pages scored | A Naive | B Tolerant | D Structured | C FigureLock |
+|---|---|---|---|---|
+| `labels-v1`, frozen before the first run, as frozen (75 pre-audit pages) | 7 | 12 | 12 | 0 |
+| `labels-v1` truths, without t41 and t50 (excluded by the label check for setup faults) | 7 | 11 | 10 | 0 |
+| `labels-v2` (73 pre-audit pages, first evaluation) | 10 | 14 | 13 | 0 |
+| `labels-v3` (81 pages including the audit's t56–t63; the headline) | 17 | 21 | 20 | 0 |
+
+Two things made after the first run raise the baselines' totals, and both are stated here so that the headline is not read as more than it is. **t53** ("$" on a page that also names A$, request assuming USD): `labels-v1` had USD 412,800,000.00, which all nine baseline runs returned; the label check set the truth to null because the page itself does not say which dollar is meant and USD is only the requester's assumption. That change adds 3 wrong answers to each baseline and makes FigureLock's three abstentions there warranted. **t58–t61** (a dollar narrative line, a revenue target, a half-year figure, a figure "excluding" a sold unit) were written by the final audit together with FigureLock's fixes for them; they account for 7 of each baseline's wrong answers. The robust claim is therefore: 0 wrong for FigureLock under every label version, against 7, 11 and 10 for the baselines even on the original labels and the pre-audit pages. Reproduce the first row with `python tools/report.py examples/eval-studio.json --labels labels-v1.json --out /tmp/v1.json`.
+
 ## Layout
 
 ```
@@ -102,4 +115,4 @@ examples/                             Studio records and mutation result
 tests/direct/                         direct-mode tests
 ```
 
-Reviews: [REVIEWS.md](REVIEWS.md). License: MIT.
+Reviews: [REVIEWS.md](REVIEWS.md). The design review, the label check and the final audit were done by separate AI review agents (independent of the agent that wrote the code), not by people. License: MIT.

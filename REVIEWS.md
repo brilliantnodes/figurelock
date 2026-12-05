@@ -1,6 +1,6 @@
 # Reviews
 
-The coordinator runs independent reviews; this file records what they found and what changed.
+The coordinator runs independent reviews by separate AI review agents (not the agent that wrote the code, and not people); this file records what they found and what changed.
 
 ## 1. Independent design review, 5 December 2026: READY WITH CHANGES (items 1–4 blocking)
 
