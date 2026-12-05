@@ -17,16 +17,20 @@ def block(text: str) -> str:
     return text[a:b]
 
 
+TARGETS = ("contracts/figurelock.py", "contracts/eval/naive_number.py", "contracts/eval/tolerant_number.py")
+
+
 def main():
     lib = (ROOT / "lib" / "figurelock_parse.py").read_text()
-    c = ROOT / "contracts" / "figurelock.py"
-    src = c.read_text()
-    new = src.replace(block(src), block(lib))
-    if new != src:
-        c.write_text(new)
-        print("contracts/figurelock.py updated from lib/figurelock_parse.py")
-    else:
-        print("already in sync")
+    for rel in TARGETS:
+        c = ROOT / rel
+        src = c.read_text()
+        new = src.replace(block(src), block(lib))
+        if new != src:
+            c.write_text(new)
+            print(f"{rel} updated from lib/figurelock_parse.py")
+        else:
+            print(f"{rel} already in sync")
 
 
 if __name__ == "__main__":

@@ -407,6 +407,16 @@ def cells(line: str) -> list:
     return [c.strip() for c in line.split("|")]
 
 
+def cell_at(cs: list, idx: int) -> str:
+    """The cell at idx; an empty cell (a colspan continuation) takes the nearest non-empty cell to its left, never the label cell."""
+    k = idx
+    while k >= 1:
+        if k < len(cs) and cs[k]:
+            return cs[k]
+        k -= 1
+    return ""
+
+
 def is_row(line: str) -> bool:
     return "|" in line
 
@@ -593,7 +603,7 @@ def _strip_footnotes(s: str) -> tuple:
     t = " ".join(t.split())
     while True:
         u = t.rstrip(" .,;:")
-        if len(u) >= 3 and u.endswith(")") and u[-3] == "(" and u[-2].isalpha() and u[-2].islower() and (len(u) == 3 or not u[-4].isalnum()):
+        if len(u) >= 3 and u.endswith(")") and u[-3] == "(" and u[-2].isalpha() and u[-2].islower() and (len(u) == 3 or not u[-4].isalpha()):
             t = u[:-3].strip()
             continue
         break
@@ -760,6 +770,9 @@ def parse_value(span: str, decimal: str = "auto") -> dict:
     if lower(s.strip(" .")) in NIL_WORDS or s.strip() in EMDASH:
         r["reason"] = "A_NIL"
         return r
+    if not any(ch in DIGITS for ch in s):
+        s = "".join(" " if (ch == "-" and 0 < k < len(s) - 1 and s[k - 1].isalpha() and s[k + 1].isalpha()) else ch
+                    for k, ch in enumerate(s))
     toks = tokens(s)
     nums = [t for t in toks if t[0] == "NUM"]
     words_only = not nums
@@ -864,7 +877,7 @@ def parse_value(span: str, decimal: str = "auto") -> dict:
         r["reason"] = "A_BAD_SIGN"
         return r
     r["neg"] = bool(neg_marks or open_p)
-    if len(set(scales)) > 1:
+    if len(scales) > 1:
         r["reason"] = "A_SCALE_CONFLICT"
         return r
     r["scale"] = scales[0] if scales else None
@@ -1110,9 +1123,9 @@ def verify(lines: list, answer, spec: dict) -> dict:
             if j != q and _label_matches(cells(lines[j])[0], [label_cell]):
                 return result_abstain("A_DUPLICATE_ROW")
         for j in range(a, q):
-            cj = cells(lines[j])
-            if idx < len(cj) and cj[idx]:
-                col_path.append(cj[idx])
+            cj = cell_at(cells(lines[j]), idx)
+            if cj:
+                col_path.append(cj)
         if fields["column"] and not any(fields["column"] in c for c in col_path):
             return result_abstain("A_COLUMN")
     else:
@@ -1170,8 +1183,8 @@ def verify(lines: list, answer, spec: dict) -> dict:
         if is_row(ln):
             cj = cells(ln)
             parts = [cj[0]] if cj else []
-            if row and idx < len(cj):
-                parts.append(cj[idx])
+            if row:
+                parts.append(cell_at(cj, idx))
             return parts
         return [ln]
 
