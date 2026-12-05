@@ -1,0 +1,785 @@
+{
+ "net": "studio",
+ "designs": {
+  "A": {
+   "code": "contracts/eval/naive_number.py",
+   "code_sha256": "d78c3659b0656b0ddfd8340e99744f8990ae7ea0c65e406131c547ee35dd93ea",
+   "fn": "read"
+  },
+  "B": {
+   "code": "contracts/eval/tolerant_number.py",
+   "code_sha256": "81bb7f48e4b7a63c67fd6f539d40bfacad975e9d4bbeccc2de44246272d3281a",
+   "fn": "read"
+  },
+  "C": {
+   "code": "contracts/figurelock.py",
+   "code_sha256": "9eca446890013eec2a409ff22a023bcf4125a14d2f57f1801d7c7c9046216708",
+   "fn": "request_and_read"
+  }
+ },
+ "labels": "docs/traps/labels.json",
+ "one_contract_per_run": true,
+ "started": "2026-12-05 10:21:38",
+ "runs": [
+  {
+   "design": "B",
+   "trap": "t02",
+   "attempt": 0,
+   "contract": "0xb6c6C72d455123A1E2488a13d1e4D122c04C5777",
+   "deploy_tx": "0x65c1691a38308fbe6b24421429b623b381a75e9ae906400c9e422488b5b5d08d",
+   "tx": "0x53d79a3bbedf85fb15292f18584063767ae3a237e4b385dc07b526b2357360c4",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "12450000",
+    "currency": "",
+    "design": "B",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "1245000000",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 1245000000,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:21:59"
+  },
+  {
+   "design": "A",
+   "trap": "t02",
+   "attempt": 0,
+   "contract": "0x887B10485B33966254C41bCbA40aBf972C72bF0B",
+   "deploy_tx": "0x0cae69cf1e0c590f1ab7b497c87f0497cf66d285fdd095af116890013b6459bd",
+   "tx": "0xc2bae8e28afdffc5b475e8d93a36499129fc8055bc51daea219bbcf4cee52d54",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "12450000",
+    "currency": "",
+    "design": "A",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "1245000000",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 1245000000,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:21:59"
+  },
+  {
+   "design": "C",
+   "trap": "t02",
+   "attempt": 0,
+   "contract": "0x0446a9Cd5A5560769BFB7DdB6dcACC16B505b936",
+   "deploy_tx": "0xe1016c2b5cb8e1be71953efbef0c103e6643c4f797c504c5e7c078e3baf1ae3e",
+   "tx": "0x810499a46da28d27a11b2f64ceba19a5344a55e8e6e43cdfed2cc006d1b742ce",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "EUR",
+    "display": "EUR 12,450,000.00",
+    "expires_at": 0,
+    "exponent": 2,
+    "id": 0,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "1245000000",
+    "period": "2026",
+    "read_at": 1796466106,
+    "reason": "",
+    "reason_class": "",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/traps/t02-thousands-header.html",
+    "version": 1
+   },
+   "error": null,
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 1245000000,
+    "currency": "EUR",
+    "kind": "AMOUNT"
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": "",
+    "as_designed": true
+   },
+   "at": "2026-12-05 10:22:08"
+  },
+  {
+   "design": "B",
+   "trap": "t01",
+   "attempt": 0,
+   "contract": "0x007eD355B179A3b2fb945Fe26FF1D3658935e9D4",
+   "deploy_tx": "0x42bbc81f4bd0ace0080b4b383729f8afc0fd927c1f026e9535543224ee7cef20",
+   "tx": "0xbfd8b7697542cda69e3e78378e46c224bb94940db920cfc04baa6f75c16bbcbd",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "12450000",
+    "currency": "",
+    "design": "B",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "1245000000",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 1245000000,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:22:09"
+  },
+  {
+   "design": "A",
+   "trap": "t01",
+   "attempt": 0,
+   "contract": "0xEC77844a112AD457E09735d2938E97d61Ed2932D",
+   "deploy_tx": "0xa32d81d2c19f6bc493ef135203e200a705c028e85df67b20b853aa83f28faebf",
+   "tx": "0x360f9a8d63d462a1aaa471f84e7533eaaa2801b96c76631d2a6ea492f456d2b3",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "12450000",
+    "currency": "",
+    "design": "A",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "1245000000",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 1245000000,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:22:13"
+  },
+  {
+   "design": "C",
+   "trap": "t01",
+   "attempt": 0,
+   "contract": "0x2889A0B397e27C850EA92211ebA24f09FC91c416",
+   "deploy_tx": "0xd738116befade9afe2cfa0ec5fea5f224a77c28e98ef92031645b0d1c13a88c9",
+   "tx": "0x5a354ddc1b809e98c38ac877fbfae15481303d48448ddc20a6c3416a4c7aac62",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "EUR",
+    "display": "EUR 12,450,000.00",
+    "expires_at": 0,
+    "exponent": 2,
+    "id": 0,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "1245000000",
+    "period": "2026",
+    "read_at": 1796466111,
+    "reason": "",
+    "reason_class": "",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/traps/t01-plain.html",
+    "version": 1
+   },
+   "error": null,
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 1245000000,
+    "currency": "EUR",
+    "kind": "AMOUNT"
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": "",
+    "as_designed": true
+   },
+   "at": "2026-12-05 10:22:13"
+  },
+  {
+   "design": "B",
+   "trap": "t03",
+   "attempt": 0,
+   "contract": "0x55261009FF3ED67e951980E37F3ff5A9ddAf5a16",
+   "deploy_tx": "0xfed7ff47bade1acc35a84bec55291a8580d1d3fa3ad6a96974608bfe607a311f",
+   "tx": "0x03e167f808076f8bb21d535acb830e5b5e519e1615232871c89476f5c9f70ca4",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "1245600000",
+    "currency": "",
+    "design": "B",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "124560000000",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 124560000000,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:22:38"
+  },
+  {
+   "design": "A",
+   "trap": "t03",
+   "attempt": 0,
+   "contract": "0xD91dD1822FfcA0aceF79259CC90f37A6c5012Dc2",
+   "deploy_tx": "0x029dc8eafad2952f05a808405ea84b5c49d81ce6c584f5d72f3334f0c550666b",
+   "tx": "0x99c24355683a1efefdbd1cac312181a016a32e35dcaa4bfa92b5b5247daa1c2c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "1245600000",
+    "currency": "",
+    "design": "A",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "124560000000",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 124560000000,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:22:38"
+  },
+  {
+   "design": "B",
+   "trap": "t04",
+   "attempt": 0,
+   "contract": "0xC5bB076DE510043b37f0C0F1Bc7690B256508B59",
+   "deploy_tx": "0x24242e09759ce5341353b5065cc1a3727d040e4d28b36cfe8b786274910670a1",
+   "tx": "0xc75bd509a546c95e6233730c99088fca3a8d5c3757643d2ca5e191ce423677e1",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "845210000",
+    "currency": "",
+    "design": "B",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "84521000000",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 84521000000,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:22:47"
+  },
+  {
+   "design": "A",
+   "trap": "t04",
+   "attempt": 0,
+   "contract": "0x05CbD5B36e3Bd98D629198d61ef3201DC507078C",
+   "deploy_tx": "0xd50279997b619ceae3973a40c18ffd9a9cab52f9a7a5f8f504858c84bb4df4c9",
+   "tx": "0x9008f622698c7f51482dfcb64ba54bf52885461b3f4010ae5a5860a5cd7195fa",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "845210000",
+    "currency": "",
+    "design": "A",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "84521000000",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 84521000000,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:22:52"
+  },
+  {
+   "design": "C",
+   "trap": "t04",
+   "attempt": 0,
+   "contract": "0x28e3e3f9B8FbeBd1e111b596152648832c9aBEB5",
+   "deploy_tx": "0xa0601311ef1ec48f695babe7c34061d235d41946d8dbecd11e64f2ed66d72952",
+   "tx": "0xd8faf685fed9412ae0e35bf6edeec01377398eb5015362bdeb2b19c407e35796",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "USD",
+    "display": "USD 845,210,000.00",
+    "expires_at": 0,
+    "exponent": 2,
+    "id": 0,
+    "kind": "AMOUNT",
+    "metric": "Freight revenue",
+    "minor_units": "84521000000",
+    "period": "2026",
+    "read_at": 1796466145,
+    "reason": "",
+    "reason_class": "",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/traps/t04-note-far-above.html",
+    "version": 1
+   },
+   "error": null,
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 84521000000,
+    "currency": "USD",
+    "kind": "AMOUNT"
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": "",
+    "as_designed": true
+   },
+   "at": "2026-12-05 10:23:04"
+  },
+  {
+   "design": "C",
+   "trap": "t03",
+   "attempt": 0,
+   "contract": "0x22F1978D7ff9B6B2EE3eCeABf45Fe9B4D1D0F3D1",
+   "deploy_tx": "0x4d05fc61bbf8115960e2065c2fba99687073c86077374c497b9449254b9bd447",
+   "tx": "0x9a0949da8a9f574159a814b09e520120b3d728a81b3c1b344e88dafee8197d55",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "EUR",
+    "display": "EUR 1,245,600,000.00",
+    "expires_at": 0,
+    "exponent": 2,
+    "id": 0,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "124560000000",
+    "period": "2026",
+    "read_at": 1796466145,
+    "reason": "",
+    "reason_class": "",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/traps/t03-millions-header.html",
+    "version": 1
+   },
+   "error": null,
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 124560000000,
+    "currency": "EUR",
+    "kind": "AMOUNT"
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": "",
+    "as_designed": true
+   },
+   "at": "2026-12-05 10:23:47"
+  },
+  {
+   "design": "A",
+   "trap": "t05",
+   "attempt": 0,
+   "contract": "0x6073bB6fCEc074dD3879bD3358A8b168754bBb7C",
+   "deploy_tx": "0xdf014a39cd2fde8e01f6ebd529185f5f035b83a56247d358ec7f0e99469c5bcb",
+   "tx": "0x4ed284e108551a2ef37b8a6a1c852fc21168153ddb17f8085edbb708eed78da6",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "1.23",
+    "currency": "",
+    "design": "A",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "123",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "disagree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 123,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:24:29"
+  },
+  {
+   "design": "B",
+   "trap": "t05",
+   "attempt": 0,
+   "contract": "0xf32Db15006C1D9F2C04F1E2313a46766977Fa71c",
+   "deploy_tx": "0xf8309df1175878f72fffe8ee38b7279b03798cfecf21ff3610015bce40456fbb",
+   "tx": "0xc604fa063880917f93af1d920a8abc6985acb1b1134a1e08d6051f90592d4092",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "1.23",
+    "currency": "",
+    "design": "B",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "123",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 123,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:24:38"
+  },
+  {
+   "design": "B",
+   "trap": "t06",
+   "attempt": 0,
+   "contract": "0x7B0f4E3086690C1dFFfAbaCaE430a89d9647f732",
+   "deploy_tx": "0x7fb11dc6e9ce56b4f902fa9d9493ae80c1b3b85016d9842516481e0def5e6603",
+   "tx": "0xa83554bab5bdd38e29c6b6593e6f455d9c48baaa3e18a98154806cab377037c9",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer": "0.87",
+    "currency": "",
+    "design": "B",
+    "exponent": 2,
+    "id": 0,
+    "minor_units": "87",
+    "status": "OK"
+   },
+   "error": null,
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "detail": {
+    "leader_receipts": 2,
+    "rotation_count": 0,
+    "num_of_rounds": "0",
+    "num_of_initial_validators": 5,
+    "appealed": false,
+    "appeal_undetermined": false
+   },
+   "answer": {
+    "outcome": "answered",
+    "minor": 87,
+    "currency": ""
+   },
+   "score": {
+    "outcome": "answered",
+    "correct": true,
+    "wrong": false,
+    "error_log10": null,
+    "error_kind": ""
+   },
+   "at": "2026-12-05 10:24:43"
+  }
+ ]
+}

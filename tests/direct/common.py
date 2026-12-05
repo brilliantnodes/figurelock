@@ -49,7 +49,7 @@ def P():
 
 
 def spec(**kw) -> dict:
-    s = {"entity": ENTITY, "metric": "Revenue", "period": "2026"}
+    s = {"entity": ENTITY, "metric": "Revenue", "period": "2026", "decimal": "."}
     s.update(kw)
     return s
 

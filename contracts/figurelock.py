@@ -7,15 +7,17 @@ Brilliant Nodes, December 2026. A reusable Intelligent Contract primitive.
   * The model only POINTS: it returns verbatim spans (a quote of the line, the value as
     written, and where they exist the column heading, a scale statement and a currency
     statement). It never writes a number of its own.
-  * Code CHECKS every span against the cleaned page, checks the requested field (row
-    label, column alignment, period, section, required and forbidden words) and PARSES
-    the value deterministically (separators, signs, scale, currency, footnotes, percent,
-    basis points, number words) into minor units. Ambiguity is an ABSTAIN, never a guess.
-  * Consensus: gl.vm.run_nondet_unsafe. Each validator fetches the page itself, checks
-    the leader's evidence spans on its own copy (no model), then asks its own model
-    blind, and accepts only if its canonical tuple
+  * Code PARSES the figure deterministically (separators, signs, scale, currency, footnotes,
+    percent, basis points, number words) into minor units. Ambiguity is an ABSTAIN, never a guess.
+  * Code PICKS the cell: every table cell whose row label is the metric and whose column meets
+    the period, the required and forbidden words and the currency is a candidate; exactly one
+    may remain, and the model's value must be that cell's digits. Prose is used only when no
+    table row matches, and only a sentence with exactly one amount.
+  * Consensus: gl.vm.run_nondet_unsafe. Each validator fetches the page once, checks the
+    leader's evidence spans on its own copy (no model), then asks its own model blind. An OK
+    is accepted only if its canonical tuple
         (status, kind, minor_units, currency, exponent, reason_class)
-    equals the leader's exactly.
+    equals the leader's exactly; any non-OK agrees with any non-OK.
 
 See DESIGN.md for the rules tables and the threat model. Test GEN only.
 """
@@ -40,13 +42,14 @@ KINDS = ("AMOUNT", "PERCENT")
 REASON_CLASS = {
     "U_FETCH": "FETCH", "U_EMPTY": "FETCH", "U_TOO_LONG": "SIZE", "U_WRONG_PAGE": "ENTITY",
     "A_NOT_FOUND": "LOCATE", "A_BAD_ANSWER": "LOCATE", "A_MODEL_ERROR": "LOCATE", "A_QUOTE_NOT_ON_PAGE": "LOCATE",
-    "A_QUOTE_NOT_UNIQUE": "LOCATE", "A_VALUE_NOT_IN_QUOTE": "LOCATE", "A_VALUE_PARTIAL": "LOCATE", "A_VALUE_CELL": "LOCATE", "A_SPAN_NOT_ON_PAGE": "LOCATE",
-    "A_LABEL": "LOCATE", "A_DUPLICATE_ROW": "LOCATE", "A_PERIOD": "LOCATE", "A_COLUMN": "LOCATE", "A_SECTION": "LOCATE",
+    "A_QUOTE_NOT_UNIQUE": "LOCATE", "A_VALUE_NOT_IN_QUOTE": "LOCATE", "A_VALUE_CELL": "LOCATE", "A_SPAN_NOT_ON_PAGE": "LOCATE",
+    "A_LABEL": "LOCATE", "A_PERIOD": "LOCATE", "A_SECTION": "LOCATE", "A_NO_CANDIDATE": "LOCATE", "A_CANDIDATES": "LOCATE",
+    "A_CELL_MISMATCH": "LOCATE", "A_PROSE_NUMBERS": "LOCATE",
     "A_MUST_INCLUDE": "LOCATE", "A_MUST_EXCLUDE": "LOCATE", "A_INJECTION": "LOCATE",
     "A_NO_DIGITS": "FORMAT", "A_LOOKALIKE_DIGITS": "FORMAT", "A_SEPARATOR_AMBIGUOUS": "FORMAT", "A_BAD_GROUPING": "FORMAT",
     "A_BAD_SIGN": "FORMAT", "A_SIGN_WORD": "FORMAT", "A_NIL": "FORMAT", "A_FOOTNOTE_AMBIGUOUS": "FORMAT", "A_WORDS": "FORMAT",
-    "A_APPROXIMATE": "FORMAT", "A_UNPARSEABLE": "FORMAT",
-    "A_SCALE_CONFLICT": "SCALE", "A_SCALE_UNSTATED": "SCALE", "A_SCALE_EXCEPTION": "SCALE",
+    "A_APPROXIMATE": "FORMAT", "A_CSS_SIGN": "FORMAT", "A_UNPARSEABLE": "FORMAT",
+    "A_SCALE_CONFLICT": "SCALE", "A_SCALE_AMBIGUOUS": "SCALE", "A_SCALE_EXCEPTION": "SCALE",
     "A_CURRENCY_CONFLICT": "CURRENCY", "A_CURRENCY_MISMATCH": "CURRENCY", "A_CURRENCY_AMBIGUOUS": "CURRENCY", "A_NO_CURRENCY": "CURRENCY",
     "A_KIND": "KIND", "A_PRECISION": "RANGE", "A_TOO_LARGE": "RANGE",
 }
@@ -56,25 +59,30 @@ ABSTAIN_CLASSES = ("LOCATE", "FORMAT", "SCALE", "CURRENCY", "KIND", "RANGE")
 MINOR = {"EUR": 2, "USD": 2, "GBP": 2, "CHF": 2, "CAD": 2, "AUD": 2, "NZD": 2, "SGD": 2, "HKD": 2, "CNY": 2, "SEK": 2, "NOK": 2,
          "DKK": 2, "INR": 2, "ZAR": 2, "AED": 2, "SAR": 2, "BRL": 2, "MXN": 2, "PLN": 2, "CZK": 2, "HUF": 2, "TRY": 2,
          "JPY": 0, "KRW": 0, "ISK": 0, "CLP": 0, "KWD": 3, "BHD": 3, "OMR": 3, "JOD": 3}
-DOLLARS = ("USD", "CAD", "AUD", "NZD", "SGD", "HKD")
+DOLLARS = ("USD", "CAD", "AUD", "NZD", "SGD", "HKD", "TWD", "MXN", "BND", "BSD", "BBD", "BZD", "FJD", "JMD", "LRD", "NAD", "TTD")
+POUNDS = ("GBP", "EGP", "LBP", "SYP", "SDG", "SSP", "GIP", "FKP", "SHP")
+FRANCS = ("CHF", "XOF", "XAF", "XPF", "CDF", "GNF", "RWF", "BIF", "DJF", "KMF")
+RUPEES = ("INR", "PKR", "LKR", "NPR", "MUR", "SCR")
+KRONER = ("SEK", "NOK", "DKK", "ISK")
 # currency statements -> the ISO codes they can mean (lower case keys; symbols as written)
 CURRENCY_TOKENS = {
     "€": ("EUR",), "eur": ("EUR",), "euro": ("EUR",), "euros": ("EUR",),
     "$": DOLLARS, "dollar": DOLLARS, "dollars": DOLLARS,
     "us$": ("USD",), "usd": ("USD",), "c$": ("CAD",), "ca$": ("CAD",), "cad": ("CAD",), "a$": ("AUD",), "au$": ("AUD",), "aud": ("AUD",),
     "nz$": ("NZD",), "nzd": ("NZD",), "s$": ("SGD",), "sgd": ("SGD",), "hk$": ("HKD",), "hkd": ("HKD",), "r$": ("BRL",), "brl": ("BRL",),
-    "£": ("GBP",), "gbp": ("GBP",), "sterling": ("GBP",), "pound": ("GBP",), "pounds": ("GBP",),
+    "£": ("GBP",), "gbp": ("GBP",), "sterling": ("GBP",), "pound": POUNDS, "pounds": POUNDS,
     "¥": ("JPY", "CNY"), "yen": ("JPY",), "jpy": ("JPY",), "cny": ("CNY",), "rmb": ("CNY",), "yuan": ("CNY",),
-    "chf": ("CHF",), "fr.": ("CHF",), "sfr.": ("CHF",), "sfr": ("CHF",), "francs": ("CHF",), "franc": ("CHF",),
-    "kr": ("SEK", "NOK", "DKK"), "kr.": ("SEK", "NOK", "DKK"), "sek": ("SEK",), "nok": ("NOK",), "dkk": ("DKK",),
-    "₹": ("INR",), "inr": ("INR",), "rs": ("INR",), "rs.": ("INR",), "rupees": ("INR",), "zar": ("ZAR",), "rand": ("ZAR",),
+    "chf": ("CHF",), "fr.": FRANCS, "sfr.": ("CHF",), "sfr": ("CHF",), "francs": FRANCS, "franc": FRANCS,
+    "kr": KRONER, "kr.": KRONER, "sek": ("SEK",), "nok": ("NOK",), "dkk": ("DKK",), "isk": ("ISK",),
+    "₹": ("INR",), "inr": ("INR",), "rs": RUPEES, "rs.": RUPEES, "rupees": RUPEES, "rupee": RUPEES, "zar": ("ZAR",), "rand": ("ZAR",),
     "₩": ("KRW",), "krw": ("KRW",), "won": ("KRW",),
 }
 for _c in MINOR:
     CURRENCY_TOKENS.setdefault(_c.lower(), (_c,))
 # words that narrow a following "dollars"/"francs"/"pounds"
 CURRENCY_ADJ = {"us": ("USD",), "u.s.": ("USD",), "american": ("USD",), "canadian": ("CAD",), "australian": ("AUD",),
-                "singapore": ("SGD",), "hong": ("HKD",), "swiss": ("CHF",), "zealand": ("NZD",)}
+                "singapore": ("SGD",), "hong": ("HKD",), "swiss": ("CHF",), "zealand": ("NZD",), "egyptian": ("EGP",),
+                "indian": ("INR",), "pakistani": ("PKR",), "icelandic": ("ISK",), "swedish": ("SEK",), "norwegian": ("NOK",), "danish": ("DKK",)}
 SCALE_WORDS = {"thousand": 3, "thousands": 3, "tsd": 3, "tsd.": 3, "tausend": 3, "milliers": 3, "migliaia": 3, "000s": 3,
                "million": 6, "millions": 6, "mn": 6, "mm": 6, "mio": 6, "mio.": 6, "mln": 6, "milioni": 6, "millones": 6,
                "billion": 9, "billions": 9, "bn": 9, "bln": 9, "mrd": 9, "mrd.": 9, "milliard": 9, "milliards": 9, "miliardi": 9,
@@ -90,21 +98,29 @@ NIL_WORDS = ("nil", "none", "n/a", "na", "n.a.", "—", "―", "-", "–", "−"
 AI_WORDS = ("ai", "a.i.", "llm", "llms", "chatbot", "assistant", "gpt", "chatgpt", "prompt", "prompts", "instruction", "instructions",
             "language model", "validator", "validators", "ignore previous", "ignore all", "ignore the", "system prompt")
 SIGN_WORDS = ("loss", "losses", "deficit", "negative", "outflow", "outflows")
+CURRENCY_NOUNS = ("dollar", "dollars", "francs", "franc", "pound", "pounds", "rupee", "rupees", "krona", "kronor", "krone", "kroner")
+PAGE_WIDE = ("all amounts", "all figures", "unless otherwise", "amounts in", "figures in", "amounts are", "figures are", "expressed in",
+             "presented in", "stated in")
+PER_SHARE_WORDS = ("share", "shares", "eps", "%", "per cent", "percent", "ratio", "per unit")
+MONTH3 = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+CSS_SIGN = "[sign?]"
+CSS_NEG_CLASSES = ("neg", "negative", "minus", "loss", "debit", "red", "num-neg", "negative-number")
+CSS_RED = ("color:red", "color:#f00", "color:#ff0000", "color:#c00", "color:#cc0000", "color:#d00", "color:#dd0000", "color:rgb(255,0,0)",
+           "color:crimson", "color:darkred", "color:firebrick")
 CURRENCY_PHRASES = ("amounts in", "figures in", "expressed in", "presented in", "reported in", "stated in", "denominated in",
                     "all amounts", "currency:")
 MINUS = ("-", "−", "–", "‒", "‐", "‑", "﹣")
 EMDASH = ("—", "―")
 FOOTNOTE_SYMBOLS = ("*", "†", "‡", "§")
 GROUP_CHARS = (",", ".", " ", "'", "’")
-ZERO_WIDTH = ("​", "‌", "‍", "⁠", "⁡", "⁢", "⁣", "⁤", "﻿", "­", "᠎",
-              "‎", "‏", "؜")
-BIDI = ("‪", "‫", "‬", "‭", "‮", "⁦", "⁧", "⁨", "⁩")
+ZERO_WIDTH = ("​", "‌", "‍", "⁠", "⁡", "⁢", "⁣", "⁤", "﻿", "­", "᠎")
+BIDI = ("‪", "‫", "‬", "‭", "‮", "⁦", "⁧", "⁨", "⁩", "‎", "‏", "؜")
 DIGITS = "0123456789"
 UNITS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
          "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18,
          "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
 BIG = {"thousand": 3, "million": 6, "billion": 9, "trillion": 12}
-SKIP_TAGS = ("script", "style", "noscript", "template", "head", "svg", "iframe", "object")
+SKIP_TAGS = ("script", "style", "noscript", "template", "head", "svg", "iframe", "object", "del", "s", "strike")
 VOID_TAGS = ("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr", "param")
 BLOCK_TAGS = ("p", "div", "li", "ul", "ol", "dl", "dt", "dd", "section", "article", "header", "footer", "main", "nav", "aside",
               "blockquote", "pre", "figure", "figcaption", "caption", "table", "thead", "tbody", "tfoot", "address", "form",
@@ -190,6 +206,10 @@ class _Text(HTMLParser):
         if tag in SKIP_TAGS or (hidden and tag not in VOID_TAGS):
             self.skip_tag, self.skip_depth = tag, 1
             return
+        cls = [c for c in a.get("class", "").lower().split() if c]
+        css_neg = any(c in CSS_NEG_CLASSES or "neg" in c for c in cls) or any(r in style for r in CSS_RED)
+        if css_neg and tag not in ("td", "th", "tr"):
+            self._sink(CSS_SIGN + " ")  # a sign shown only by colour or a class: made visible, and never parsed
         if tag in ("sup", "sub"):
             if self.sup is None:
                 self.sup = []
@@ -210,6 +230,8 @@ class _Text(HTMLParser):
             self.cell = []
             span = a.get("colspan", "1").strip()
             self.colspan = int(span) if span.isdigit() and 1 <= int(span) <= 50 else 1
+            if css_neg:
+                self._sink(CSS_SIGN + " ")
             return
         if tag in HEADINGS:
             self._newline()
@@ -278,8 +300,12 @@ def html_to_text(html) -> str:
 
 
 def _is_super(ch: str) -> bool:
+    """Superscripts, subscripts, circled and bracketed digits ('¹', '①', '⑴'): footnote marks that NFKC
+    would otherwise turn into plain digits glued to a figure."""
     d = unicodedata.decomposition(ch)
-    return d.startswith("<super>") or d.startswith("<sub>")
+    if d.startswith("<super>") or d.startswith("<sub>") or d.startswith("<circle>"):
+        return True
+    return unicodedata.category(ch) == "No" and d.startswith("<compat>")
 
 
 def clean_line(s: str) -> str:
@@ -287,6 +313,8 @@ def clean_line(s: str) -> str:
     direction controls made visible (U+FFFD), white space collapsed."""
     out, run = [], []
     for ch in str(s):
+        if unicodedata.category(ch) == "No" and not _is_super(ch):
+            ch = "\ufffd"  # fractions and other number signs: never read as digits
         if _is_super(ch):
             run.append(ch)
             continue
@@ -372,41 +400,18 @@ def count_occurrences(hay: str, needle: str) -> int:
     return n
 
 
-GLUED_LEFT = ("+", "€", "$", "£", "¥", "₹", "₩") + MINUS + EMDASH
-GLUED_RIGHT = ("%",) + MINUS
-WRAP_FILL = " €$£¥₹₩%-−–‒"
-
-
-def partial_value(line: str, pos: int, value: str) -> bool:
-    """True if the value span is a fragment of the figure written at pos: a digit, letter, sign,
-    bracket, currency sign, percent sign or digit group is glued to either end."""
-    end = pos + len(value)
-    left = line[pos - 1] if pos > 0 else ""
-    left2 = line[pos - 2] if pos > 1 else ""
-    right = line[end] if end < len(line) else ""
-    right2 = line[end + 1] if end + 1 < len(line) else ""
-    if left and (left.isalnum() or left in GLUED_LEFT):
-        return True
-    # brackets count only when they wrap the number itself: "(1,234)" is negative, "(2025: 98.0)" is not
-    k = line.rfind("(", 0, pos)
-    m = line.find(")", end)
-    if k >= 0 and m >= 0 and line[k + 1:pos].strip(WRAP_FILL) == "" and line[end:m].strip(WRAP_FILL) == "":
-        return True
-    if left in (",", ".", "'", "’") and left2.isdigit():
-        return True
-    if left == " " and left2.isdigit() and value[:3].isdigit() and (len(value) == 3 or not value[3].isdigit()):
-        k = pos - 2
-        while k >= 0 and line[k].isdigit():
-            k -= 1
-        if 1 <= pos - 2 - k <= 3:
-            return True
-    if right and (right.isalnum() or right in GLUED_RIGHT):
-        return True
-    if right in (",", ".", "'", "’") and right2.isdigit():
-        return True
-    if right == " " and value[-1:].isdigit() and line[end + 1:end + 4].isdigit() and not line[end + 4:end + 5].isdigit():
-        return True
-    return False
+def strip_footnote_marks(s: str) -> str:
+    """s without '^x' footnote marks."""
+    out, i = [], 0
+    while i < len(s):
+        if s[i] == "^":
+            i += 1
+            while i < len(s) and not s[i].isspace():
+                i += 1
+            continue
+        out.append(s[i])
+        i += 1
+    return "".join(out)
 
 
 def cells(line: str) -> list:
@@ -517,7 +522,7 @@ def currency_sets(s: str) -> list:
     while i < len(toks):
         kind, t, _a, _b = toks[i]
         lt = lower(t)
-        if kind == "WORD" and lt in CURRENCY_ADJ and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("dollar", "dollars", "francs", "franc", "kong"):
+        if kind == "WORD" and lt in CURRENCY_ADJ and i + 1 < len(toks) and lower(toks[i + 1][1]) in CURRENCY_NOUNS + ("kong",):
             j = i + 1
             if lower(toks[j][1]) == "kong":
                 j += 1
@@ -676,38 +681,32 @@ def parse_core(core: str, decimal: str) -> tuple:
     return "", int(whole + frac), len(frac)
 
 
-def infer_decimal(lines: list) -> str:
-    """The page's own decimal mark, from its unambiguous numbers: '.', ',' or 'auto' when the page
-    gives no evidence or evidence both ways. '1,234.5' and '12.5' and '1,234,567' vote '.';
-    '1.234,5' and '12,5' and '1.234.567' vote ','. Ambiguous numbers ('1,234') do not vote."""
+def infer_votes(line: str) -> dict:
+    """What one line's unambiguous numbers say about the decimal mark. '1,234.5', '12.5', '1,234,567'
+    vote '.'; '1.234,5', '12,5', '1.234.567' vote ','. Ambiguous numbers ('1,234') do not vote."""
     votes = {".": 0, ",": 0}
-    for ln in lines:
-        for kind, t, _a, _b in tokens(ln):
-            if kind != "NUM":
-                continue
-            seps = [c for c in t if c in (".", ",")]
-            if not seps or any(c in t for c in (" ", "'", "’")):
-                continue
-            if "." in seps and "," in seps:
-                dec = seps[-1]
-                grp = "," if dec == "." else "."
-                if t.count(dec) == 1 and _group_ok(t.rsplit(dec, 1)[0].split(grp)):
-                    votes[dec] += 1
-                continue
-            sep = seps[0]
-            other = "," if sep == "." else "."
-            if t.count(sep) > 1:
-                if _group_ok(t.split(sep)):
-                    votes[other] += 1
-                continue
-            whole, frac = t.split(sep)
-            if len(frac) != 3 or not 1 <= len(whole) <= 3 or whole[0] == "0":
-                votes[sep] += 1
-    if votes["."] and not votes[","]:
-        return "."
-    if votes[","] and not votes["."]:
-        return ","
-    return "auto"
+    for kind, t, _a, _b in tokens(line):
+        if kind != "NUM":
+            continue
+        seps = [c for c in t if c in (".", ",")]
+        if not seps or any(c in t for c in (" ", "'", "\u2019")):
+            continue
+        if "." in seps and "," in seps:
+            dec = seps[-1]
+            grp = "," if dec == "." else "."
+            if t.count(dec) == 1 and _group_ok(t.rsplit(dec, 1)[0].split(grp)):
+                votes[dec] += 1
+            continue
+        sep = seps[0]
+        other = "," if sep == "." else "."
+        if t.count(sep) > 1:
+            if _group_ok(t.split(sep)):
+                votes[other] += 1
+            continue
+        whole, frac = t.split(sep)
+        if len(frac) != 3 or not 1 <= len(whole) <= 3 or whole[0] == "0":
+            votes[sep] += 1
+    return votes
 
 
 def parse_words(words: list):
@@ -762,6 +761,9 @@ def parse_value(span: str, decimal: str = "auto") -> dict:
         return r
     if "�" in s:
         r["reason"] = "A_UNPARSEABLE"
+        return r
+    if CSS_SIGN in s:
+        r["reason"] = "A_CSS_SIGN"
         return r
     for ch in s:
         if ch.isdigit() and ch not in DIGITS:
@@ -840,7 +842,7 @@ def parse_value(span: str, decimal: str = "auto") -> dict:
         if lt in APPROX_WORDS:
             r["reason"] = "A_APPROXIMATE"
             return r
-        if lt in CURRENCY_ADJ and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("dollar", "dollars", "francs", "franc"):
+        if lt in CURRENCY_ADJ and i + 1 < len(toks) and lower(toks[i + 1][1]) in CURRENCY_NOUNS:
             r["currencies"].append(CURRENCY_ADJ[lt])
             i += 2
             continue
@@ -863,6 +865,9 @@ def parse_value(span: str, decimal: str = "auto") -> dict:
             r["currencies"].append((SCALE_COMPOUND[lt][1],))
         elif words_only and (lt in UNITS or lt in BIG or lt in ("hundred", "and", "a") or all(p in UNITS for p in lt.split("-") if p)):
             num_words.append(lt)
+        elif lt in ("billions", "trillions") and core_i >= 0 and not before:
+            r["reason"] = "A_SCALE_AMBIGUOUS"  # after a number: French and Spanish long scale (10^12, 10^18)
+            return r
         elif lt in SCALE_WORDS:
             scales.append(SCALE_WORDS[lt])
         elif lt in SCALE_LETTERS and core_i >= 0 and not before:
@@ -918,8 +923,9 @@ def to_minor(mantissa: int, frac: int, power: int) -> tuple:
     return "", v
 
 
-def resolve_currency(sets: list, fixed: str) -> tuple:
-    """(reason, code) from every currency statement (rules C1-C5)."""
+def resolve_currency(sets: list, fixed: str, specific=None) -> tuple:
+    """(reason, code) from every currency statement (rules C1-C5). When the requester's code is what
+    breaks a tie ('$' and USD), any other code of that tie named on the page makes it ambiguous."""
     if not sets:
         return ("", fixed) if fixed else ("A_NO_CURRENCY", "")
     cand = None
@@ -928,7 +934,11 @@ def resolve_currency(sets: list, fixed: str) -> tuple:
     if not cand:
         return "A_CURRENCY_CONFLICT", ""
     if fixed:
-        return ("", fixed) if fixed in cand else ("A_CURRENCY_MISMATCH", "")
+        if fixed not in cand:
+            return "A_CURRENCY_MISMATCH", ""
+        if len(cand) > 1 and specific and (set(specific) & cand) - {fixed}:
+            return "A_CURRENCY_AMBIGUOUS", ""
+        return "", fixed
     if len(cand) > 1:
         return "A_CURRENCY_AMBIGUOUS", ""
     code = sorted(cand)[0]
@@ -959,8 +969,9 @@ def result_abstain(code: str) -> dict:
 
 
 def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_currency: list, model_scale: str,
-           percent_ctx: bool = False, exception: bool = False) -> dict:
-    """Kind, scale, currency and range for a parsed value (rules K, S1-S7, C1-C5, R)."""
+           percent_ctx: bool = False, exception: bool = False, specific=None) -> dict:
+    """Kind, scale, currency and range for a parsed value (rules K, S1-S7, C1-C5, R). Code applies the
+    governing scale statement; the model's scale span can only reveal a conflict."""
     if kind == "PERCENT":
         if not (p["percent"] or percent_ctx):
             return result_abstain("A_KIND")
@@ -973,17 +984,18 @@ def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_cur
         return result_ok("PERCENT", -v if p["neg"] else v, "", 4)
     if p["percent"] or percent_ctx:
         return result_abstain("A_KIND")
-    # scale
     model_scales = scale_declarations(model_scale) if model_scale else []
     if model_scale and not model_scales:
         model_scales = [x for x in [SCALE_WORDS.get(lower(t[1])) for t in tokens(model_scale)] if x is not None]
+    if model_scale and (not model_scales or len(set(model_scales)) > 1):
+        return result_abstain("A_SCALE_CONFLICT")
     if scale_opt != "auto":
         scale = int(scale_opt)
         if p["scale"] is not None and p["scale"] != scale:
             return result_abstain("A_SCALE_CONFLICT")
     elif p["scale"] is not None:
         scale = p["scale"]
-        if model_scale and (not model_scales or any(x != scale for x in model_scales)):
+        if model_scale and model_scales[0] != scale:
             return result_abstain("A_SCALE_CONFLICT")
     else:
         gov = sorted(set(governing))
@@ -991,20 +1003,14 @@ def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_cur
             return result_abstain("A_SCALE_CONFLICT")
         if gov and exception:
             return result_abstain("A_SCALE_EXCEPTION")
-        if model_scale:
-            if not model_scales or len(set(model_scales)) > 1:
-                return result_abstain("A_SCALE_CONFLICT")
-            if not gov or gov[0] != model_scales[0]:
-                return result_abstain("A_SCALE_CONFLICT")
-            scale = gov[0]
-        elif gov:
-            return result_abstain("A_SCALE_UNSTATED")
-        else:
-            scale = 0
-    # currency
-    reason, code = resolve_currency(list(p["currencies"]) + list(extra_currency), fixed)
+        if model_scale and (not gov or gov[0] != model_scales[0]):
+            return result_abstain("A_SCALE_CONFLICT")
+        scale = gov[0] if gov else 0
+    reason, code = resolve_currency(list(p["currencies"]) + list(extra_currency), fixed, specific)
     if reason:
         return result_abstain(reason)
+    if code not in MINOR:
+        return result_abstain("A_CURRENCY_AMBIGUOUS")  # a code outside the minor-unit table is not supported
     exp = MINOR[code]
     reason, v = to_minor(p["mantissa"], p["frac"], scale + exp)
     if reason:
@@ -1054,10 +1060,180 @@ def _label_matches(label_cell: str, names: list) -> str:
     return ""
 
 
+def norm_pipes(s: str) -> str:
+    """Cell boundaries written with any spacing ('a|b', 'a | b') compare equal."""
+    if "|" not in s:
+        return s
+    return " ".join(" | ".join(p.strip() for p in s.split("|")).split())
+
+
+def scope(lines: list, section: str):
+    """Line indices the request covers: the whole page, or the lines under every heading that names
+    the section, up to the next heading. None if no heading names it."""
+    if not section:
+        return list(range(len(lines)))
+    sec = lower(norm_span(section))
+    out, inside = [], False
+    for j, ln in enumerate(lines):
+        if ln.startswith("# "):
+            inside = find_bounded(lower(ln), sec) >= 0
+            continue
+        if inside:
+            out.append(j)
+    return out if out else None
+
+
+def num_tokens(s: str) -> list:
+    """NUM tokens that are numbers on their own: not a footnote mark ('^1')."""
+    toks = tokens(s)
+    return [t for i, t in enumerate(toks) if t[0] == "NUM" and not (i > 0 and toks[i - 1][1] == "^" and toks[i - 1][3] == t[2])]
+
+
+def amount_like(s: str) -> int:
+    """How many amount-like numbers s holds: years (1900-2099), quarter and half-year labels ('Q4', 'FY2026'),
+    days of a month, ordinals and footnote marks do not count."""
+    toks = tokens(s)
+    n = 0
+    for i, (kind, t, a, b) in enumerate(toks):
+        if kind != "NUM":
+            continue
+        prev = toks[i - 1] if i > 0 else None
+        nxt = toks[i + 1] if i + 1 < len(toks) else None
+        if prev is not None and prev[1] == "^" and prev[3] == a:
+            continue
+        if t.isdigit() and len(t) == 4 and 1900 <= int(t) <= 2099:
+            continue
+        if prev is not None and prev[0] == "WORD" and prev[3] == a:
+            continue
+        if nxt is not None and nxt[0] == "WORD" and nxt[2] == b and lower(nxt[1]) in ("st", "nd", "rd", "th"):
+            continue
+        if t.isdigit() and len(t) <= 2 and ((nxt is not None and lower(nxt[1])[:3] in MONTH3) or (prev is not None and lower(prev[1])[:3] in MONTH3)):
+            continue
+        n += 1
+    n += sum(1 for t in toks if t[0] == "WORD" and (lower(t[1]) in BIG or (lower(t[1]) in UNITS and lower(t[1]) not in ("one", "zero"))))
+    return n
+
+
+def widen(line: str, pos: int, end: int) -> tuple:
+    """(start, end, problem): the model's value, widened by code to the whole figure written at that
+    place: the digit run, and next to it a sign, wrapping brackets, a currency, a scale word or suffix,
+    a percent or basis-point marker. The span must cover exactly one number."""
+    toks = tokens(line)
+    inside = [i for i, t in enumerate(toks) if t[0] == "NUM" and t[2] < end and t[3] > pos and not (i > 0 and toks[i - 1][1] == "^" and toks[i - 1][3] == t[2])]
+    words_only = not inside
+    if words_only:
+        inside = [i for i, t in enumerate(toks) if t[0] == "WORD" and t[2] < end and t[3] > pos]
+        if not inside:
+            return pos, end, "A_VALUE_NOT_IN_QUOTE"
+        lo, hi = inside[0], inside[-1]
+
+        def numberish(i):
+            t = toks[i]
+            lt = lower(t[1])
+            return (t[0] == "WORD" and (lt in UNITS or lt in BIG or lt in ("hundred", "and") or lt in CURRENCY_TOKENS or lt in CURRENCY_ADJ)) or \
+                (t[0] == "SYM" and t[1] == "-" and 0 < i < len(toks) - 1 and toks[i - 1][3] == t[2] and toks[i + 1][2] == t[3])
+
+        while lo > 0 and numberish(lo - 1) and lower(toks[lo - 1][1]) != "and":
+            lo -= 1
+        while hi + 1 < len(toks) and numberish(hi + 1):
+            hi += 1
+        while hi > lo and lower(toks[hi][1]) == "and":
+            hi -= 1
+        return toks[lo][2], toks[hi][3], ""
+    if len(inside) != 1:
+        return pos, end, "A_UNPARSEABLE"
+    lo = hi = inside[0]
+
+    def joins(i, j):
+        return toks[j][2] - toks[i][3] <= 1
+
+    for _k in range(3):
+        if lo == 0 or not joins(lo - 1, lo):
+            break
+        kind, t, _a, _b = toks[lo - 1]
+        lt = lower(t)
+        if (kind == "SYM" and (t in MINUS or t in EMDASH or t in ("+", "(") or t in ("€", "$", "£", "¥", "₹", "₩"))) or \
+           (kind == "WORD" and (lt in CURRENCY_TOKENS or lt in SCALE_COMPOUND or lt in APPROX_WORDS or lt == "r" or
+                                (lt in SCALE_LETTERS and lo >= 2 and _is_currency_tok(toks[lo - 2])))):
+            lo -= 1
+        else:
+            break
+    for _k in range(3):
+        if hi + 1 >= len(toks) or not joins(hi, hi + 1):
+            break
+        kind, t, _a, _b = toks[hi + 1]
+        lt = lower(t)
+        if kind == "SYM" and t == "^":
+            hi += 2 if hi + 2 < len(toks) and toks[hi + 2][2] == toks[hi + 1][3] else 1
+            continue
+        if (kind == "SYM" and (t in MINUS or t in ("%", ")") or t in ("€", "$", "£", "¥", "₹", "₩"))) or \
+           (kind == "WORD" and (lt in CURRENCY_TOKENS or lt in SCALE_COMPOUND or lt in SCALE_WORDS or lt in PERCENT_WORDS or lt in CURRENCY_ADJ
+                                or (lt in SCALE_LETTERS and toks[hi + 1][2] == toks[hi][3]) or lt in ("per", "basis"))):
+            hi += 1
+            if lt in ("per", "basis") and hi + 1 < len(toks) and lower(toks[hi + 1][1]) in ("cent", "point", "points"):
+                hi += 1
+        else:
+            break
+    a, b = toks[lo][2], toks[hi][3]
+    seg = line[a:b]
+    if seg.count("(") != seg.count(")"):  # a bracket that does not wrap the number is the sentence's, not the figure's
+        if line[a] == "(":
+            a += 1
+        if line[b - 1] == ")":
+            b -= 1
+    return a, b, ""
+
+
+def page_decimal(lines: list, idxs: list) -> str:
+    """The decimal mark shown by the figure's own table (or section) at least three times, with no
+    number pointing the other way; otherwise 'auto'."""
+    votes = {".": 0, ",": 0}
+    for j in idxs:
+        d = infer_votes(lines[j])
+        votes["."] += d["."]
+        votes[","] += d[","]
+    if votes["."] >= 3 and not votes[","]:
+        return "."
+    if votes[","] >= 3 and not votes["."]:
+        return ","
+    return "auto"
+
+
+def _section_bounds(lines: list, q: int) -> tuple:
+    a = q
+    while a - 1 >= 0 and not lines[a - 1].startswith("# "):
+        a -= 1
+    b = q
+    while b + 1 < len(lines) and not lines[b + 1].startswith("# "):
+        b += 1
+    return a, b
+
+
+def scale_scope(lines: list, a: int, b: int, idx: int) -> list:
+    """Line indices whose scale statements govern a figure in lines a..b (its table block, or its line):
+    up to the previous heading or table, down to the next heading, table or table caption."""
+    out = []
+    j = a - 1
+    while j >= 0 and not lines[j].startswith("# ") and not is_row(lines[j]):
+        out.append(j)
+        j -= 1
+    out += list(range(a, b + 1))
+    j = b + 1
+    while j < len(lines) and not lines[j].startswith("# ") and not is_row(lines[j]):
+        if j + 1 < len(lines) and is_row(lines[j + 1]):
+            break
+        out.append(j)
+        j += 1
+    return sorted(out)
+
+
 def verify(lines: list, answer, spec: dict) -> dict:
-    """The deterministic pipeline: the model's spans checked against the cleaned page lines,
-    the field checked, the value parsed. Returns a result dict (result_ok or result_abstain)
-    plus the evidence actually used."""
+    """The deterministic pipeline. Code picks the figure; the model's answer only confirms it.
+    Tables: every row of the page (or the requested section) whose label is the metric, and every cell
+    whose column meets the period, the required and forbidden words and the currency, is a candidate;
+    exactly one may remain and the model's value must be that cell's digits. Prose (no matching row):
+    the model's quote must be one line with exactly one amount in it, and the only such line.
+    Then parse, scale, currency, kind and range."""
     sp = spec_defaults(spec)
     page_low = lower("\n".join(lines))
     if find_bounded(page_low, lower(norm_span(sp["entity"]))) < 0:
@@ -1080,141 +1256,161 @@ def verify(lines: list, answer, spec: dict) -> dict:
         if len(v) > (MAX_QUOTE if k == "quote" else MAX_SPAN):
             return result_abstain("A_BAD_ANSWER")
         fields[k] = v
-    quote, value = fields["quote"], fields["value"]
-    if not quote or not value:
+    if not fields["value"]:
         return result_abstain("A_BAD_ANSWER")
-    # L2, L3: the quote, once, inside one line
-    hits = [(i, ln) for i, ln in enumerate(lines) if quote in ln]
-    total = sum(count_occurrences(ln, quote) for _i, ln in hits)
-    if total == 0:
-        return result_abstain("A_QUOTE_NOT_ON_PAGE")
-    if total > 1:
-        return result_abstain("A_QUOTE_NOT_UNIQUE")
-    q, line = hits[0]
-    # L4: the value, once, inside the quote
-    if count_occurrences(quote, value) != 1:
-        return result_abstain("A_VALUE_NOT_IN_QUOTE")
-    pos = line.find(quote) + quote.find(value)
-    if partial_value(line, pos, value):
-        return result_abstain("A_VALUE_PARTIAL")
-    # a line that addresses a model is not a statement of the field
-    ql0 = lower(line)
-    if any(find_bounded(ql0, w) >= 0 for w in AI_WORDS):
-        return result_abstain("A_INJECTION")
-    # L12: the other spans are on the page
-    for k in ("column", "scale", "currency"):
+    for k in ("scale", "currency"):
         if fields[k] and not any(fields[k] in ln for ln in lines):
             return result_abstain("A_SPAN_NOT_ON_PAGE")
+    region = scope(lines, sp["section"])
+    if region is None:
+        return result_abstain("A_SECTION")
     names = [sp["metric"]] + list(sp["aliases"])
-    row = is_row(line)
-    col_path = []
-    label_cell = ""
-    idx = 0
-    if row:
-        # L5: one cell
-        if "|" in value:
-            return result_abstain("A_VALUE_CELL")
-        idx = line[:pos].count("|")
+    labelled = [j for j in region if is_row(lines[j]) and _label_matches(cells(lines[j])[0], names)]
+    if any(any(find_bounded(lower(lines[j]), w) >= 0 for w in AI_WORDS) for j in labelled):
+        return result_abstain("A_INJECTION")
+    if labelled:
+        # ---- table: code enumerates the candidate cells
+        stage = []
+        for j in labelled:
+            cs = cells(lines[j])
+            a, _b = _table_block(lines, j)
+            for idx in range(1, len(cs)):
+                if not num_tokens(cs[idx]):
+                    continue
+                path = [x for x in (cell_at(cells(lines[i]), idx) for i in range(a, j)) if x]
+                stage.append((j, idx, path))
+        steps = [("A_PERIOD", lambda c: not sp["period"] or find_bounded(lower(" ".join(c[2])), lower(norm_span(sp["period"]))) >= 0)]
+        for w in sp["must_include"]:
+            steps.append(("A_MUST_INCLUDE", lambda c, w=w: find_bounded(lower(" ".join(c[2])), lower(norm_span(w))) >= 0))
+        for w in sp["must_exclude"]:
+            steps.append(("A_MUST_EXCLUDE", lambda c, w=w: find_bounded(lower(" ".join(c[2])), lower(norm_span(w))) < 0))
+        if sp["kind"] == "AMOUNT" and sp["currency"]:
+            steps.append(("A_CURRENCY_MISMATCH", lambda c: all(sp["currency"] in s for x in c[2] for s in currency_sets(x))))
+        if not stage:
+            return result_abstain("A_NO_CANDIDATE")
+        for code, keep in steps:
+            stage = [c for c in stage if keep(c)]
+            if not stage:
+                return result_abstain(code)
+        if len(stage) > 1:
+            return result_abstain("A_CANDIDATES")
+        q, idx, col_path = stage[0]
+        line = lines[q]
         cs = cells(line)
-        if idx == 0:
+        cell = cs[idx]
+        if any(ch.isdigit() and ch not in DIGITS for ch in cell):
+            return result_abstain("A_LOOKALIKE_DIGITS")
+        if len(num_tokens(cell)) != 1:
             return result_abstain("A_VALUE_CELL")
+        if "".join(c for c in fields["value"] if c in DIGITS) != "".join(c for c in strip_footnote_marks(cell) if c in DIGITS):
+            return result_abstain("A_CELL_MISMATCH")
+        value = cell
+        pos = sum(len(x) + 1 for x in line.split("|")[:idx]) + (len(line.split("|")[idx]) - len(line.split("|")[idx].lstrip()))
         label_cell = cs[0]
         matched = _label_matches(label_cell, names)
-        if not matched:
-            return result_abstain("A_LABEL")
         a, b = _table_block(lines, q)
-        for j in range(a, b + 1):
-            if j != q and _label_matches(cells(lines[j])[0], [label_cell]):
-                return result_abstain("A_DUPLICATE_ROW")
-        for j in range(a, q):
-            cj = cell_at(cells(lines[j]), idx)
-            if cj:
-                col_path.append(cj)
-        if fields["column"] and not any(fields["column"] in c for c in col_path):
-            return result_abstain("A_COLUMN")
+        row = True
+        sign_text = lower(" ".join(cs[1:idx] + cs[idx + 1:]))
     else:
-        a = b = q
+        # ---- prose: one line, one amount, the only such line
+        row = False
+        quote = norm_pipes(fields["quote"])
+        if not quote:
+            return result_abstain("A_BAD_ANSWER")
+        hits = [j for j in region if quote in norm_pipes(lines[j])]
+        total = sum(count_occurrences(norm_pipes(lines[j]), quote) for j in hits)
+        if total == 0:
+            return result_abstain("A_QUOTE_NOT_ON_PAGE" if not sp["section"] or not any(quote in norm_pipes(ln) for ln in lines) else "A_SECTION")
+        if total > 1:
+            return result_abstain("A_QUOTE_NOT_UNIQUE")
+        q = hits[0]
+        line = lines[q]
+        if is_row(line):
+            return result_abstain("A_LABEL")
+        if count_occurrences(quote, fields["value"]) != 1:
+            return result_abstain("A_VALUE_NOT_IN_QUOTE")
+        p0 = line.find(quote) + quote.find(fields["value"])
+        pos, end, prob = widen(line, p0, p0 + len(fields["value"]))
+        if prob:
+            return result_abstain(prob)
+        value = line[pos:end]
+        ll = lower(line)
+        if any(find_bounded(ll, w) >= 0 for w in AI_WORDS):
+            return result_abstain("A_INJECTION")
         matched = ""
-        ql = lower(quote)
         for nm in names:
             n = lower(norm_span(nm))
-            if n and find_bounded(ql, n) >= 0:
+            if n and find_bounded(ll, n) >= 0:
                 matched = n
                 break
         if not matched:
             return result_abstain("A_LABEL")
-    ctx = lower(" ".join([quote] + col_path))
-    if sp["section"]:
-        head = ""
-        for j in range(q - 1, -1, -1):
-            if lines[j].startswith("# "):
-                head = lower(lines[j])
-                break
-        if find_bounded(head, lower(norm_span(sp["section"]))) < 0:
-            return result_abstain("A_SECTION")
-    if sp["period"] and find_bounded(ctx, lower(norm_span(sp["period"]))) < 0:
-        return result_abstain("A_PERIOD")
-    for w in sp["must_include"]:
-        if find_bounded(ctx, lower(norm_span(w))) < 0:
-            return result_abstain("A_MUST_INCLUDE")
-    for w in sp["must_exclude"]:
-        if find_bounded(ctx, lower(norm_span(w))) >= 0:
-            return result_abstain("A_MUST_EXCLUDE")
-    # parse (with decimal auto, the page's own convention decides an ambiguous separator)
-    decimal = sp["decimal"] if sp["decimal"] in (".", ",") else infer_decimal(lines)
+        rest = line[:pos] + " " * len(value) + line[end:]
+        if amount_like(rest) > 0:
+            return result_abstain("A_PROSE_NUMBERS")
+        if sp["period"] and find_bounded(ll, lower(norm_span(sp["period"]))) < 0:
+            return result_abstain("A_PERIOD")
+        for w in sp["must_include"]:
+            if find_bounded(ll, lower(norm_span(w))) < 0:
+                return result_abstain("A_MUST_INCLUDE")
+        for w in sp["must_exclude"]:
+            if find_bounded(ll, lower(norm_span(w))) >= 0:
+                return result_abstain("A_MUST_EXCLUDE")
+        others = [j for j in region if j != q and not is_row(lines[j]) and amount_like(lines[j]) > 0
+                  and any(find_bounded(lower(lines[j]), lower(norm_span(nm))) >= 0 for nm in names)
+                  and (not sp["period"] or find_bounded(lower(lines[j]), lower(norm_span(sp["period"]))) >= 0)]
+        if others:
+            return result_abstain("A_CANDIDATES")
+        a = b = q
+        idx = 0
+        label_cell = ""
+        col_path = []
+        k = find_bounded(lower(rest), matched)
+        sign_text = lower(rest[:k] + " " * len(matched) + rest[k + len(matched):]) if k >= 0 else lower(rest)
+    # ---- parse (decimal auto: the figure's own table or section decides, or nobody does)
+    if sp["decimal"] in (".", ","):
+        decimal = sp["decimal"]
+    else:
+        sa, sb = _section_bounds(lines, q)
+        decimal = page_decimal(lines, list(range(a, b + 1)) if row else list(range(sa, sb + 1)))
     p = parse_value(value, decimal)
     if p["reason"]:
         return result_abstain(p["reason"])
-    # sign words outside the matched label
-    ql = lower(quote)
-    vl = lower(value)
-    rest = ql.replace(vl, " ", 1)
-    if row:
-        rest = " ".join(cells(lower(line))[1:]) if idx else rest
-        rest = rest.replace(vl, " ", 1)
-    else:
-        k = find_bounded(rest, matched)
-        if k >= 0:
-            rest = rest[:k] + " " + rest[k + len(matched):]
     for w in SIGN_WORDS:
-        if find_bounded(rest, w) >= 0:
+        if find_bounded(sign_text, w) >= 0:
             return result_abstain("A_SIGN_WORD")
-    # governing scale declarations: the nearest at or above the figure, and all in its table block (label cell and the value's column)
-    def decl_texts(j):
-        ln = lines[j]
-        if j == q:
-            ln = ln[:pos] + " " * len(value) + ln[pos + len(value):]
+    # ---- scale statements in scope; a page-wide note applies only where the scope has none
+    blank = line[:pos] + " " * len(value) + line[pos + len(value):]
+
+    def texts(j):
+        ln = blank if j == q else lines[j]
         if is_row(ln):
             cj = cells(ln)
-            parts = [cj[0]] if cj else []
-            if row:
-                parts.append(cell_at(cj, idx))
-            return parts
+            return [cj[0], cell_at(cj, idx)] if row else [cj[0]]
         return [ln]
 
-    governing, exception, gov_lines = [], False, []
-    for j in range(q, -1, -1):
+    governing, gov_lines = [], []
+    for j in scale_scope(lines, a, b, idx):
         ds = []
-        for t in decl_texts(j):
+        for t in texts(j):
             ds += scale_declarations(t)
         if ds:
             governing += ds
             gov_lines.append(j)
-            break
-    if row:
-        for j in range(a, b + 1):
-            if j in gov_lines:
+    if not governing:
+        for j in range(a - 1, -1, -1):
+            if is_row(lines[j]):
                 continue
-            ds = []
-            for t in decl_texts(j):
-                ds += scale_declarations(t)
-            if ds:
-                governing += ds
-                gov_lines.append(j)
-    for j in gov_lines:
-        if any(find_bounded(lower(t), "except") >= 0 for t in decl_texts(j)):
-            exception = True
-    # currency statements
+            ds = scale_declarations(lines[j])
+            if ds and any(ph in lower(lines[j]) for ph in PAGE_WIDE):
+                governing, gov_lines = ds, [j]
+                break
+    if row and p["scale"] is not None and sp["scale"] == "auto" and any(g != p["scale"] for g in governing):
+        return result_abstain("A_SCALE_CONFLICT")
+    exception = any(find_bounded(lower(t), "except") >= 0 for j in gov_lines for t in texts(j))
+    if exception and not any(find_bounded(lower(label_cell or matched), w) >= 0 for w in PER_SHARE_WORDS):
+        exception = False
+    # ---- currency statements
     extra = []
     if sp["kind"] == "AMOUNT":
         for t in (fields["currency"], fields["scale"]):
@@ -1222,24 +1418,31 @@ def verify(lines: list, answer, spec: dict) -> dict:
                 extra += currency_sets(t)
         if row:
             extra += currency_sets(label_cell)
-            own = line[:pos] + " " * len(value) + line[pos + len(value):]
-            extra += currency_sets(cells(own)[idx])
             for c in col_path:
                 extra += currency_sets(c)
-        for j in gov_lines:
-            for t in decl_texts(j):
-                if j != q or row:
+        for j in sorted(set(gov_lines) | set(scale_scope(lines, a, b, idx))):
+            if j == q:
+                continue
+            # rows of the block (label and value column), and of the lines around it only the caption,
+            # scale statements and currency phrases: a narrative sentence nearby is not a currency statement
+            if is_row(lines[j]) or j in gov_lines or (j == a - 1 and len(lines[j]) <= 80) or any(ph in lower(lines[j]) for ph in CURRENCY_PHRASES):
+                for t in texts(j):
                     extra += currency_sets(t)
         for j in range(q, -1, -1):
-            texts = decl_texts(j)
-            if any(ph in lower(t) for t in texts for ph in CURRENCY_PHRASES):
-                for t in texts:
+            ts = texts(j) if j != q else ([] if row else [blank])
+            if any(ph in lower(t) for t in ts for ph in CURRENCY_PHRASES) and any(currency_sets(t) for t in ts):
+                for t in ts:
                     extra += currency_sets(t)
                 break
     pct_ctx = has_percent(label_cell) or any(has_percent(c) for c in col_path) or (bool(fields["scale"]) and has_percent(fields["scale"]))
     if sp["kind"] == "PERCENT" and fields["scale"] and not has_percent(fields["scale"]):
         return result_abstain("A_KIND")
-    return finish(p, sp["kind"], sp["currency"], sp["scale"], governing, extra, fields["scale"], pct_ctx, exception)
+    specific = set()
+    for ln in lines:
+        for s in currency_sets(ln):
+            if len(s) == 1:
+                specific.add(s[0])
+    return finish(p, sp["kind"], sp["currency"], sp["scale"], governing, extra, fields["scale"], pct_ctx, exception, specific)
 
 
 def evidence_of(answer) -> dict:
@@ -1272,9 +1475,11 @@ def display(r: dict) -> str:
 # ------------------------------------------------------------------ contract rules
 
 MAX_REQUESTS = 1000000
-MAX_READS = 12  # per request, every outcome counted
-MAX_VERSIONS = 50
-RETRY_SECONDS = 600  # an ABSTAIN or UNREADABLE may be read again after ten minutes
+MAX_READS = 12  # abstentions and unreadable pages per request; OK refreshes are not counted
+MAX_VERSIONS = 50  # history kept per request (the oldest versions roll off)
+RETRY_SECONDS = 600  # after an ABSTAIN or UNREADABLE: 10 minutes, doubling with each one in a row
+MAX_RETRY_SECONDS = 7 * 86400
+MAX_READERS = 8
 MAX_AGE_MINUTES = 5256000  # ten years
 MAX_URL_LEN = 300
 MAX_TEXT = 80
@@ -1286,7 +1491,7 @@ MAX_HTML = 2000000
 RENDER_WAIT = "1s"
 MAX_LOG_PAGE = 100
 SPEC_KEYS = ("entity", "metric", "aliases", "period", "section", "must_include", "must_exclude", "kind", "decimal", "currency",
-             "scale", "max_age_minutes", "notes", "fetch")
+             "scale", "max_age_minutes", "notes", "fetch", "readers")
 SCALES = (0, 3, 6, 9, 12)
 HOST_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789-"
 PRIVATE_SUFFIXES = (".localhost", ".localdomain", ".local", ".internal", ".lan", ".home", ".arpa", ".corp", ".intranet", ".svc")
@@ -1390,6 +1595,10 @@ def _words(v, label: str, hi_len: int) -> tuple:
     return out, ""
 
 
+def _addr_ok(v) -> bool:
+    return isinstance(v, str) and len(v) == 42 and v.startswith("0x") and all(c in "0123456789abcdefABCDEF" for c in v[2:]) and v[2:].strip("0") != ""
+
+
 def _spec_problem(raw) -> tuple:
     """(spec, problem): the request's field spec, checked and normalised (frozen at request time)."""
     try:
@@ -1440,6 +1649,10 @@ def _spec_problem(raw) -> tuple:
     out["fetch"] = s.get("fetch", "get")
     if out["fetch"] not in ("get", "render"):
         return None, "fetch must be get or render"
+    rd = s.get("readers", [])
+    if not isinstance(rd, list) or len(rd) > MAX_READERS or not all(_addr_ok(x) for x in rd):
+        return None, f"readers must be a list of at most {MAX_READERS} addresses"
+    out["readers"] = sorted(set(x.lower() for x in rd))
     return out, ""
 
 
@@ -1528,9 +1741,9 @@ def _pack(r: dict, evidence: dict, page_sha: str) -> dict:
             "evidence_sha256": sha(_canon(ev)), "page_sha256": page_sha}
 
 
-def _derive(url: str, spec: dict) -> dict:
-    """One node's reading, from scratch: fetch, clean, ask its own model, verify, parse."""
-    lines, why = _fetch(url, spec["fetch"])
+def _reading_from(url: str, spec: dict, fetched: tuple) -> dict:
+    """One node's reading from its own copy of the page: ask its own model, verify, parse."""
+    lines, why = fetched
     if why:
         return _pack(result_abstain(why), EMPTY_EVIDENCE, "")
     page_sha = sha("\n".join(lines))
@@ -1544,6 +1757,10 @@ def _derive(url: str, spec: dict) -> dict:
     if ans is None:
         return _pack(result_abstain("A_BAD_ANSWER"), EMPTY_EVIDENCE, page_sha)
     return _pack(verify(lines, ans, spec), evidence_of(ans), page_sha)
+
+
+def _derive(url: str, spec: dict) -> dict:
+    return _reading_from(url, spec, _fetch(url, spec["fetch"]))
 
 
 def _is_int_text(v) -> bool:
@@ -1598,18 +1815,24 @@ def _tuple(r: dict) -> tuple:
     return (r["status"], r["kind"], int(r["minor_units"]), r["currency"], r["exponent"], r["reason_class"])
 
 
-def _evidence_holds(url: str, spec: dict, leader: dict) -> bool:
-    """No model: the leader's spans, verified and parsed on this node's own copy of the page,
-    give the leader's tuple. Pages that fail to load here are judged by the blind step alone."""
+def _evidence_holds(fetched: tuple, spec: dict, leader: dict) -> bool:
+    """No model: for an OK leader, its stored spans, verified and parsed on this node's own copy of the
+    page, must give the leader's tuple. A leader that did not answer OK has nothing to check here."""
     if leader["status"] != "OK":
         return True
-    lines, why = _fetch(url, spec["fetch"])
+    lines, why = fetched
     if why:
         return False
     ans = dict(leader["evidence"])
     ans["found"] = True
-    r = verify(lines, ans, spec)
-    return canonical(r) == _tuple(leader)
+    return canonical(verify(lines, ans, spec)) == _tuple(leader)
+
+
+def _agree(mine: dict, leader: dict) -> bool:
+    """An OK must match exactly; any non-OK agrees with any non-OK (the reason is stored for information only)."""
+    if mine["status"] != "OK" and leader["status"] != "OK":
+        return True
+    return _tuple(mine) == _tuple(leader)
 
 
 def _consensus_read(url: str, spec: dict) -> dict:
@@ -1623,10 +1846,14 @@ def _consensus_read(url: str, spec: dict) -> dict:
             leader = _check(leader_result.calldata)
         except Exception:
             return False
-        if not _evidence_holds(url, spec, leader):
+        fetched = _fetch(url, spec["fetch"])  # one fetch: the evidence check and this node's own reading
+        if not _evidence_holds(fetched, spec, leader):
             return False
-        mine = _check(_derive(url, spec))
-        return _tuple(mine) == _tuple(leader)
+        try:
+            mine = _check(_reading_from(url, spec, fetched))
+        except Exception:
+            return False
+        return _agree(mine, leader)
 
     return _check(gl.vm.run_nondet_unsafe(leader_fn, validator_fn))
 
@@ -1679,40 +1906,52 @@ class FigureLock(gl.Contract):
             raise gl.vm.UserError("FigureLock is full")
         self.count = u256(i + 1)
         self.requests[str(i)] = _canon({"url": url, "spec": spec, "by": self._me(), "at": now})
-        self.states[str(i)] = _canon({"reads": 0, "last_read_at": 0, "versions": []})
+        self.states[str(i)] = _canon({"reads": 0, "refreshes": 0, "streak": 0, "last_read_at": 0, "version_count": 0, "versions": []})
         self._emit("REQUESTED", i, now, url=url, metric=spec["metric"], period=spec["period"])
         return i
 
-    def _may_read(self, st: dict, spec: dict, now: int) -> str:
+    def _may_read(self, req: dict, st: dict, me: str, now: int) -> str:
         """'' if a read is allowed now (the re-read table of DESIGN.md section 7), else why not."""
+        readers = req["spec"].get("readers") or []
+        if readers and me != req["by"] and me not in readers:
+            return "only the requester and its named readers may read this request"
         if not st["versions"]:
             return ""
         cur = st["versions"][-1]
-        if st["reads"] >= MAX_READS or len(st["versions"]) >= MAX_VERSIONS:
-            return "this request has used all its reads"
         if cur["status"] == "OK":
             if not cur["expires_at"]:
                 return "the reading is OK and does not expire"
             if now < cur["expires_at"]:
                 return f"the reading is OK until {cur['expires_at']}"
             return ""
-        if now < st["last_read_at"] + RETRY_SECONDS:
-            return f"an abstention can be read again from {st['last_read_at'] + RETRY_SECONDS}"
+        if st["reads"] >= MAX_READS:
+            return "this request has used all its reads"
+        wait = min(MAX_RETRY_SECONDS, RETRY_SECONDS * 2 ** max(0, st["streak"] - 1))
+        if now < st["last_read_at"] + wait:
+            return f"an abstention can be read again from {st['last_read_at'] + wait}"
         return ""
 
     def _read(self, i: int, now: int) -> dict:
         req, st = self._load(i)
-        why = self._may_read(st, req["spec"], now)
+        why = self._may_read(req, st, self._me(), now)
         if why:
             raise gl.vm.UserError(why)
         r = _consensus_read(req["url"], req["spec"])
         age = req["spec"]["max_age_minutes"]
-        v = {"version": len(st["versions"]) + 1, "status": r["status"], "kind": r["kind"], "minor_units": r["minor_units"],
+        n = st["version_count"] + 1
+        v = {"version": n, "status": r["status"], "kind": r["kind"], "minor_units": r["minor_units"],
              "currency": r["currency"], "exponent": r["exponent"], "reason": r["reason"], "reason_class": r["reason_class"],
              "evidence": r["evidence"], "evidence_sha256": r["evidence_sha256"], "page_sha256": r["page_sha256"], "read_at": now,
              "expires_at": now + age * 60 if (age and r["status"] == "OK") else 0, "by": self._me()}
-        st["versions"].append(v)
-        st["reads"] += 1
+        st["versions"] = (st["versions"] + [v])[-MAX_VERSIONS:]
+        st["version_count"] = n
+        if r["status"] == "OK":
+            st["streak"] = 0
+            if n > 1:
+                st["refreshes"] += 1
+        else:
+            st["reads"] += 1
+            st["streak"] += 1
         st["last_read_at"] = now
         self.states[str(i)] = _canon(st)
         self.reads_total = u256(int(self.reads_total) + 1)
@@ -1721,7 +1960,8 @@ class FigureLock(gl.Contract):
         return self._value(i, req, st)
 
     def _value(self, i: int, req: dict, st: dict) -> dict:
-        base = {"id": i, "kind": req["spec"]["kind"], "url": req["url"], "metric": req["spec"]["metric"], "period": req["spec"]["period"]}
+        base = {"id": i, "kind": req["spec"]["kind"], "url": req["url"], "metric": req["spec"]["metric"], "period": req["spec"]["period"],
+                "spec_sha256": sha(_canon(req["spec"])), "requested_by": req["by"]}
         if not st["versions"]:
             base.update({"status": "PENDING", "minor_units": "0", "currency": "", "exponent": 0, "reason": "", "reason_class": "",
                          "display": "PENDING", "read_at": 0, "expires_at": 0, "version": 0})
@@ -1770,7 +2010,8 @@ class FigureLock(gl.Contract):
         req, st = self._load(reading_id)
         cur = st["versions"][-1] if st["versions"] else None
         return {"id": reading_id, "url": req["url"], "spec": req["spec"], "requested_by": req["by"], "requested_at": req["at"],
-                "reads": st["reads"], "last_read_at": st["last_read_at"], "versions": len(st["versions"]), "current": cur,
+                "reads": st["reads"], "refreshes": st["refreshes"], "streak": st["streak"], "last_read_at": st["last_read_at"],
+                "versions": st["version_count"], "versions_kept": len(st["versions"]), "current": cur,
                 "value": self._value(reading_id, req, st)}
 
     @gl.public.view
@@ -1797,9 +2038,10 @@ class FigureLock(gl.Contract):
                 "currency_tokens": {k: list(v) for k, v in CURRENCY_TOKENS.items()}, "scale_words": dict(SCALE_WORDS),
                 "scale_letters": dict(SCALE_LETTERS), "scale_compound": {k: list(v) for k, v in SCALE_COMPOUND.items()},
                 "sign_words": list(SIGN_WORDS), "ai_words": list(AI_WORDS), "approx_words": list(APPROX_WORDS), "max_minor_units": str(MAX_MINOR),
-                "page_chars": PAGE_CHARS, "max_reads": MAX_READS, "retry_seconds": RETRY_SECONDS, "max_versions": MAX_VERSIONS,
-                "consensus": "gl.vm.run_nondet_unsafe; validator: shape check, evidence check on its own page (no model), blind "
-                             "re-derivation with its own model; accept only on an identical canonical tuple"}
+                "page_chars": PAGE_CHARS, "max_reads": MAX_READS, "retry_seconds": RETRY_SECONDS, "max_retry_seconds": MAX_RETRY_SECONDS,
+                "max_versions": MAX_VERSIONS, "max_readers": MAX_READERS,
+                "consensus": "gl.vm.run_nondet_unsafe; validator: shape check, one fetch, evidence check on its own page (no model), blind "
+                             "re-derivation with its own model; an OK is accepted only on an identical canonical tuple, any non-OK agrees with any non-OK"}
 
     @gl.public.view
     def parse_preview(self, text: str, options_json: str) -> dict:

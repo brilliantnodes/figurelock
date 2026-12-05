@@ -184,10 +184,15 @@ def test_evidence_and_hashes_stored(env, mod):
 
 
 def test_abstain_is_stored_with_reason(env):
+    r = read_new(env, model=answer("Revenue | 12,450 | 11,980", "11,980", "2025", "in € thousands"))
+    assert r["status"] == "ABSTAIN" and r["reason"] == "A_CELL_MISMATCH" and r["reason_class"] == "LOCATE"
+    assert r["display"] == "ABSTAIN (A_CELL_MISMATCH)"
+    assert env.c.get_reading(0)["current"]["evidence"]["value"] == "11,980"
+
+
+def test_binding_scale_applied_when_the_model_omits_it(env):
     r = read_new(env, model=answer("Revenue | 12,450 | 11,980", "12,450", "2026"))
-    assert r["status"] == "ABSTAIN" and r["reason"] == "A_SCALE_UNSTATED" and r["reason_class"] == "SCALE"
-    assert r["display"] == "ABSTAIN (A_SCALE_UNSTATED)"
-    assert env.c.get_reading(0)["current"]["evidence"]["value"] == "12,450"
+    assert r["status"] == "OK" and r["minor_units"] == REV_MINOR
 
 
 def test_percent_request(env):
@@ -266,13 +271,82 @@ def test_reads_are_capped(env, mod):
     serve(env, model={"found": False})
     env.c.request_and_read(URL, sj())
     for _k in range(mod.MAX_READS - 1):
-        warp(env, 600)
+        warp(env, mod.MAX_RETRY_SECONDS)
         env.c.read(0)
     assert env.c.get_reading(0)["reads"] == mod.MAX_READS
-    warp(env, 600)
+    warp(env, mod.MAX_RETRY_SECONDS)
     with pytest.raises(Exception) as e:
         env.c.read(0)
     assert "all its reads" in str(e.value)
+
+
+def test_cooldown_doubles_with_each_abstention_in_a_row(env, mod):
+    serve(env, model={"found": False})
+    env.c.request_and_read(URL, sj())
+    waits = []
+    for _k in range(4):
+        st = env.c.get_reading(0)
+        waits.append(st["streak"])
+        wait = min(mod.MAX_RETRY_SECONDS, mod.RETRY_SECONDS * 2 ** (st["streak"] - 1))
+        warp(env, wait - 1)
+        with pytest.raises(Exception):
+            env.c.read(0)
+        warp(env, 1)
+        env.c.read(0)
+    assert waits == [1, 2, 3, 4]
+    assert env.c.get_reading(0)["streak"] == 5
+    warp(env, mod.MAX_RETRY_SECONDS)
+    serve(env)
+    assert env.c.read(0)["status"] == "OK"
+    assert env.c.get_reading(0)["streak"] == 0
+
+
+def test_ok_refreshes_are_not_counted(env, mod):
+    read_new(env, max_age_minutes=1)
+    for _k in range(mod.MAX_READS + 2):
+        warp(env, 60)
+        env.c.read(0)
+    r = env.c.get_reading(0)
+    assert r["reads"] == 0 and r["refreshes"] == mod.MAX_READS + 2 and r["versions"] == mod.MAX_READS + 3
+
+
+def test_history_rolls(env, mod):
+    read_new(env, max_age_minutes=1)
+    for _k in range(mod.MAX_VERSIONS + 5):
+        warp(env, 60)
+        env.c.read(0)
+    h = env.c.get_history(0)
+    assert len(h) == mod.MAX_VERSIONS and h[-1]["version"] == mod.MAX_VERSIONS + 6 and h[0]["version"] == 7
+    assert env.c.get_value(0)["version"] == mod.MAX_VERSIONS + 6
+
+
+def test_named_readers(env, direct_alice, direct_bob):
+    from tests.direct.conftest import to_hex
+    serve(env)
+    alice = to_hex(direct_alice).lower()
+    env.c.request(URL, sj(readers=[alice]))
+    env.vm.sender = direct_bob
+    with pytest.raises(Exception) as e:
+        env.c.read(0)
+    assert "named readers" in str(e.value)
+    env.vm.sender = direct_alice
+    assert env.c.read(0)["status"] == "OK"
+    with pytest.raises(Exception):
+        env.c.request(URL, sj(readers=["0x123"]))
+    with pytest.raises(Exception):
+        env.c.request(URL, sj(readers=["0x" + "11" * 20] * 9))
+
+
+def test_requester_may_read_a_restricted_request(env, direct_alice):
+    serve(env)
+    env.c.request(URL, sj(readers=["0x" + "22" * 20]))
+    assert env.c.read(0)["status"] == "OK"
+
+
+def test_spec_hash_in_value(env, mod):
+    read_new(env)
+    v = env.c.get_value(0)
+    assert v["spec_sha256"] == mod.sha(mod._canon(env.c.get_reading(0)["spec"])) and v["requested_by"] == env.c.get_reading(0)["requested_by"]
 
 
 def test_clock_never_runs_backwards(env):

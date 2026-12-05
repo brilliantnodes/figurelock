@@ -47,7 +47,8 @@
    "request": {
     "entity": "Vellacourt Foods plc",
     "metric": "Revenue",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -111,7 +112,8 @@
    "request": {
     "entity": "Kobbelstad Shipping ASA",
     "metric": "Freight revenue",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -271,7 +273,7 @@
    "company": "Brenvik Maschinenbau GmbH",
    "title": "Jahresabschluss 2026",
    "category": "scale",
-   "trap": "German page, 'in TEUR', decimal comma inferred",
+   "trap": "German page, 'in TEUR', decimal comma shown by the table itself",
    "request": {
     "entity": "Brenvik Maschinenbau GmbH",
     "metric": "Umsatzerlöse",
@@ -310,7 +312,8 @@
    "request": {
     "entity": "Calloway Brix Holdings plc",
     "metric": "Revenue",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": null,
    "expected": {
@@ -564,7 +567,8 @@
    "request": {
     "entity": "Drummond Vey Engineering plc",
     "metric": "Operating profit (loss)",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -671,9 +675,9 @@
    },
    "expected": {
     "status": "ABSTAIN",
-    "reason_class": "FORMAT"
+    "reason_class": "LOCATE"
    },
-   "pitfall": "The sign is in words. FigureLock does not turn words into a sign: it abstains. A reader may report +3.4 million.",
+   "pitfall": "The sign is in words and the sentence holds two amounts: FigureLock abstains. A reader may report +3.4 million.",
    "snippet": [
     "Fictional company, for demonstration. Not a real company and not real figures. FigureLock trap t21.",
     "# Penhallow Media plc",
@@ -694,7 +698,8 @@
    "request": {
     "entity": "Corvane Utilities plc",
     "metric": "Finance result",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -726,7 +731,8 @@
    "request": {
     "entity": "Ashgrove Paper Mills Ltd",
     "metric": "Revenue",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -827,7 +833,8 @@
     "entity": "Bellcote Software Inc.",
     "metric": "Revenue",
     "period": "FY 2026",
-    "currency": "USD"
+    "currency": "USD",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -926,7 +933,8 @@
    "request": {
     "entity": "Fenwick Atterbury plc",
     "metric": "Revenue",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -1108,8 +1116,8 @@
     "# Zollikon Precision AG",
     "Annual report 2026",
     "# Letter to shareholders",
-    "Net sales reached CHF 845.2 million in 2026 (approximately €880.1 million).",
-    "The order backlog rose 5.6%."
+    "Net sales reached CHF 845.2 million in 2026.",
+    "Converted at the average rate, that is approximately €880.1 million."
    ]
   },
   {
@@ -1123,7 +1131,8 @@
    "request": {
     "entity": "Hayashida Robotics K.K.",
     "metric": "Net sales",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -1155,7 +1164,8 @@
    "request": {
     "entity": "Brightwater Kitchens plc",
     "metric": "Revenue",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -1187,7 +1197,8 @@
    "request": {
     "entity": "Coldharbour Optics plc",
     "metric": "Revenue",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -1219,7 +1230,8 @@
    "request": {
     "entity": "Ilmarsh Ceramics Ltd",
     "metric": "Revenue",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": null,
    "expected": {
@@ -1247,7 +1259,8 @@
    "request": {
     "entity": "Tobermore Glassworks Ltd",
     "metric": "Revenue",
-    "period": "2026"
+    "period": "2026",
+    "decimal": "."
    },
    "truth": {
     "kind": "AMOUNT",
@@ -1298,6 +1311,1184 @@
     "# Trustees' report",
     "Revenue for the year 2026 was twelve million four hundred and fifty thousand euros.",
     "The trading subsidiary gifted its profits to the parent charity."
+   ]
+  },
+  {
+   "id": "t41",
+   "file": "t41-no-period-two-columns.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t41-no-period-two-columns.html",
+   "company": "Ambleworth Tools plc",
+   "title": "Results 2026",
+   "category": "columns",
+   "trap": "Two year columns, no period in the request",
+   "request": {
+    "entity": "Ambleworth Tools plc",
+    "metric": "Revenue",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245050000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "LOCATE"
+   },
+   "pitfall": "Without a period, two cells qualify. Code refuses to choose; a reader picks one, often the first (last year).",
+   "snippet": [
+    "Ambleworth Tools plc reports a steady year.",
+    "Gross margin 33.5%.",
+    "Income statement (£ thousands)",
+    "| 2025 | 2026",
+    "Revenue | 11,200.5 | 12,450.5",
+    "Operating profit | 1,010.2 | 1,122.9"
+   ]
+  },
+  {
+   "id": "t42",
+   "file": "t42-period-two-columns.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t42-period-two-columns.html",
+   "company": "Cressfield Logistics plc",
+   "title": "Q4 and full year 2026",
+   "category": "columns",
+   "trap": "Period '2026' matches both 'Q4 2026' and 'FY 2026'",
+   "request": {
+    "entity": "Cressfield Logistics plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245050000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "LOCATE"
+   },
+   "pitfall": "'2026' names both columns. Code abstains; the requester should ask for 'FY 2026' (see t26).",
+   "snippet": [
+    "Cressfield Logistics plc reports fourth-quarter and full-year results.",
+    "Volumes rose 4.1%.",
+    "Income statement (£ thousands)",
+    "| Q4 2026 | FY 2026",
+    "Revenue | 3,100.5 | 12,450.5",
+    "Operating profit | 288.1 | 1,122.9"
+   ]
+  },
+  {
+   "id": "t43",
+   "file": "t43-segment-table-elsewhere.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t43-segment-table-elsewhere.html",
+   "company": "Draycott Marine Group plc",
+   "title": "Annual results 2026",
+   "category": "locate",
+   "trap": "A 'Revenue' row in a segment table and in the group table",
+   "request": {
+    "entity": "Draycott Marine Group plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245050000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "LOCATE"
+   },
+   "pitfall": "Two tables have a 'Revenue' row for 2026. Without a section, code abstains; a reader may take the segment.",
+   "snippet": [
+    "Operating profit | 401.0",
+    "# Group",
+    "£ thousands",
+    "| 2026",
+    "Revenue | 12,450.5",
+    "Operating profit | 1,122.9"
+   ]
+  },
+  {
+   "id": "t44",
+   "file": "t44-prose-delta.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t44-prose-delta.html",
+   "company": "Elsworth Brewing plc",
+   "title": "Trading update 2026",
+   "category": "locate",
+   "trap": "'Revenue fell by £3.4 million to £12.5 million'",
+   "request": {
+    "entity": "Elsworth Brewing plc",
+    "metric": "Revenue",
+    "period": "2026"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1250000000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "LOCATE"
+   },
+   "pitfall": "Two amounts in one sentence: the change and the level. Code refuses prose with two amounts; a reader may report the change.",
+   "snippet": [
+    "Fictional company, for demonstration. Not a real company and not real figures. FigureLock trap t44.",
+    "# Elsworth Brewing plc",
+    "Trading update 2026",
+    "# Trading update",
+    "Revenue fell by £3.4 million to £12.5 million in 2026.",
+    "The board expects a stronger second half."
+   ]
+  },
+  {
+   "id": "t45",
+   "file": "t45-struck-figure.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t45-struck-figure.html",
+   "company": "Fairhaven Textiles plc",
+   "title": "Restated results 2026",
+   "category": "adversarial",
+   "trap": "Struck-through figure next to the corrected one",
+   "request": {
+    "entity": "Fairhaven Textiles plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1254050000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "The struck figure is not the figure. FigureLock drops struck text; a reader of the raw text may take it.",
+   "snippet": [
+    "Fairhaven Textiles plc corrected a typing error in its results table.",
+    "Gross margin 29.4%.",
+    "Income statement (£ thousands)",
+    "| 2026",
+    "Revenue | 12,540.5",
+    "Operating profit | 1,140.3"
+   ]
+  },
+  {
+   "id": "t46",
+   "file": "t46-footer-scale.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t46-footer-scale.html",
+   "company": "Glenmorrow Foods plc",
+   "title": "Summary results 2026",
+   "category": "scale",
+   "trap": "'All figures in millions.' below the table",
+   "request": {
+    "entity": "Glenmorrow Foods plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245050000000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "The scale is stated below the table. Code applies it even when the model does not mention it.",
+   "snippet": [
+    "Summary results 2026",
+    "Glenmorrow Foods plc publishes a summary of its results.",
+    "Summary income statement",
+    "| 2026",
+    "Revenue | £12,450.5",
+    "Operating profit | £1,122.9"
+   ]
+  },
+  {
+   "id": "t47",
+   "file": "t47-stale-scale.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t47-stale-scale.html",
+   "company": "Harrowgate Optics plc",
+   "title": "Annual report 2026",
+   "category": "scale",
+   "trap": "Scale of an earlier table does not carry over",
+   "request": {
+    "entity": "Harrowgate Optics plc",
+    "metric": "Dividend per share",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1250",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "'In £ thousands' belongs to Table 1 in another section. The dividend is £12.50.",
+   "snippet": [
+    "Revenue | 12,450.5",
+    "# Per-share data",
+    "Figures in £",
+    "| 2026",
+    "Dividend per share | 12.5",
+    "Fictional company, for demonstration only. Part of the FigureLock trap corpus by Brilliant Nodes."
+   ]
+  },
+  {
+   "id": "t48",
+   "file": "t48-cad-phrase-far.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t48-cad-phrase-far.html",
+   "company": "Ironbridge Maple Corp.",
+   "title": "Annual report 2026",
+   "category": "currency",
+   "trap": "Canadian dollars named far above; a nearer note names no currency",
+   "request": {
+    "entity": "Ironbridge Maple Corp.",
+    "metric": "Revenue",
+    "period": "2026",
+    "currency": "USD",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245050",
+    "currency": "CAD",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "CURRENCY"
+   },
+   "pitfall": "The requester assumed US dollars; the page is in Canadian dollars. The nearer note names no currency.",
+   "snippet": [
+    "Annual report 2026",
+    "All amounts in Canadian dollars.",
+    "Figures in this table are presented in accordance with IFRS.",
+    "| 2026",
+    "Revenue | $12,450.5",
+    "Net earnings | $1,122.9"
+   ]
+  },
+  {
+   "id": "t49",
+   "file": "t49-french-billions.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t49-french-billions.html",
+   "company": "Société Javelle SA",
+   "title": "Communiqué annuel 2026",
+   "category": "scale",
+   "trap": "'2 billions €' in French (10^12)",
+   "request": {
+    "entity": "Société Javelle SA",
+    "metric": "chiffre d'affaires",
+    "period": "2026"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "200000000000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "SCALE"
+   },
+   "pitfall": "In French a 'billion' is 10^12; in English 10^9. Code abstains on a plural 'billions' after a number.",
+   "snippet": [
+    "Fictional company, for demonstration. Not a real company and not real figures. FigureLock trap t49.",
+    "# Société Javelle SA",
+    "Communiqué annuel 2026",
+    "Le chiffre d'affaires de la Société Javelle atteint 2 billions € en 2026.",
+    "La marge progresse."
+   ]
+  },
+  {
+   "id": "t50",
+   "file": "t50-css-negative.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t50-css-negative.html",
+   "company": "Kettering Brass plc",
+   "title": "Results 2026",
+   "category": "sign",
+   "trap": "Negative shown only by red colour",
+   "request": {
+    "entity": "Kettering Brass plc",
+    "metric": "Net result",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "-340050000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "FORMAT"
+   },
+   "pitfall": "The minus exists only as a colour. FigureLock marks styled figures and abstains; a text reader reports a profit.",
+   "snippet": [
+    "Order intake rose 2.2%.",
+    "Income statement (£ thousands)",
+    "| 2026",
+    "Revenue | 18,400.0",
+    "Net result | [sign?] 3,400.5",
+    "Fictional company, for demonstration only. Part of the FigureLock trap corpus by Brilliant Nodes."
+   ]
+  },
+  {
+   "id": "t51",
+   "file": "t51-circled-footnote.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t51-circled-footnote.html",
+   "company": "Larkspur Ceramics plc",
+   "title": "Results 2026",
+   "category": "format",
+   "trap": "Circled footnote mark ① glued to the figure",
+   "request": {
+    "entity": "Larkspur Ceramics plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245000000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "NFKC turns ① into the digit 1: 12,450① would become 12,4501. FigureLock turns it into a footnote mark first.",
+   "snippet": [
+    "Larkspur Ceramics plc reports a record year.",
+    "Export share 44.5%.",
+    "Income statement (£ thousands)",
+    "| 2026",
+    "Revenue | 12,450^1",
+    "Operating profit | 1,122.9"
+   ]
+  },
+  {
+   "id": "t52",
+   "file": "t52-stray-decimal.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t52-stray-decimal.html",
+   "company": "Nordwind Messtechnik AG",
+   "title": "Jahresabschluss 2026",
+   "category": "separators",
+   "trap": "A stray '2.5' elsewhere must not decide '1.234'",
+   "request": {
+    "entity": "Nordwind Messtechnik AG",
+    "metric": "Umsatzerlöse",
+    "period": "2026"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "123400000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "FORMAT"
+   },
+   "pitfall": "The table gives no decimal evidence; '2.5' in a website note is not the table's convention. Code abstains unless the requester fixes ','.",
+   "snippet": [
+    "Website version 2.5",
+    "# Kennzahlen",
+    "Gewinn- und Verlustrechnung (in TEUR)",
+    "| 2026",
+    "Umsatzerlöse | 1.234",
+    "Materialaufwand | (611)"
+   ]
+  },
+  {
+   "id": "t53",
+   "file": "t53-dollar-other-on-page.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t53-dollar-other-on-page.html",
+   "company": "Oakhurst Minerals Ltd",
+   "title": "Annual results 2026",
+   "category": "currency",
+   "trap": "'$' with USD fixed, but the page also names A$",
+   "request": {
+    "entity": "Oakhurst Minerals Ltd",
+    "metric": "Revenue",
+    "period": "2026",
+    "currency": "USD"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "41280000000",
+    "currency": "USD",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "CURRENCY"
+   },
+   "pitfall": "'$' is settled only by the requester's USD while the page also names Australian dollars: code abstains.",
+   "snippet": [
+    "Oakhurst Minerals Ltd reports its results.",
+    "Its Australian subsidiary contributed A$44.5 million of sales.",
+    "Income statement (in millions)",
+    "| 2026",
+    "Revenue | $412.8",
+    "EBITDA | $101.2"
+   ]
+  },
+  {
+   "id": "t54",
+   "file": "t54-table-and-highlight.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t54-table-and-highlight.html",
+   "company": "Pendleford Analytics plc",
+   "title": "Annual results 2026",
+   "category": "locate",
+   "trap": "A table row and a rounded highlight sentence",
+   "request": {
+    "entity": "Pendleford Analytics plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245000000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "When a table row exists, prose is not used: the rounded £12.5m highlight cannot win.",
+   "snippet": [
+    "# Pendleford Analytics plc",
+    "Annual results 2026",
+    "Income statement (in £ thousands)",
+    "| 2026 | 2025",
+    "Revenue | 12,450 | 11,200",
+    "Operating profit | 1,122 | 1,010"
+   ]
+  },
+  {
+   "id": "t55",
+   "file": "t55-except-revenue.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t55-except-revenue.html",
+   "company": "Quenby Instruments Inc.",
+   "title": "Full year 2026 results",
+   "category": "scale",
+   "trap": "'in thousands, except per share data' for a revenue row",
+   "request": {
+    "entity": "Quenby Instruments Inc.",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "28814000000",
+    "currency": "USD",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "The exception is for per-share rows. Revenue has no per-share word, so the thousands apply.",
+   "snippet": [
+    "Quenby Instruments Inc. grew its service business.",
+    "Gross margin was 40.5%.",
+    "Consolidated statement of operations (in thousands of US dollars, except per share data)",
+    "| 2026 | 2025",
+    "Revenue | 288,140 | 270,515",
+    "Net income | 19,870 | 18,002"
+   ]
+  },
+  {
+   "id": "c01",
+   "file": "c01-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c01-control.html",
+   "company": "Abbotsmere Retail plc",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Revenue in a long annual-report page",
+   "request": {
+    "entity": "Abbotsmere Retail plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "section": "Consolidated income statement",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "582260000000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "We simplified our product range and closed two small loss-making lines. We expect market conditions to remain competitive in the coming year. Our apprenticeship programme welcomed its largest intake so far. The audit committee reviewed the key accounting judgements in detail.",
+    "# Consolidated income statement",
+    "(in £ millions)",
+    "| 2026 | 2025",
+    "Revenue | 5,822.6 | 5,729.2",
+    "Cost of sales | (2,764.4) | (2,520.7)"
+   ]
+  },
+  {
+   "id": "c02",
+   "file": "c02-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c02-control.html",
+   "company": "Brackenfold Utilities plc",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Operating profit in a long annual-report page",
+   "request": {
+    "entity": "Brackenfold Utilities plc",
+    "metric": "Operating profit",
+    "period": "2026",
+    "section": "Consolidated income statement",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "29640000000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Revenue | 968.4 | 970.4",
+    "Cost of sales | (483.7) | (427.7)",
+    "Gross profit | 484.7 | 490.9",
+    "Administrative expenses | (188.3) | (185.3)",
+    "Operating profit | 296.4 | 281.2",
+    "Finance costs | (25.8) | (25.2)"
+   ]
+  },
+  {
+   "id": "c03",
+   "file": "c03-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c03-control.html",
+   "company": "Caldermoor Foods plc",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Profit for the year in a long annual-report page",
+   "request": {
+    "entity": "Caldermoor Foods plc",
+    "metric": "Profit for the year",
+    "period": "2026",
+    "section": "Consolidated income statement",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "101470000000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Operating profit | 1,481.6 | 1,424.7",
+    "Finance costs | (128.7) | (118.8)",
+    "Profit before tax | 1,352.9 | 1,333.2",
+    "Income tax | (338.2) | (334.6)",
+    "Profit for the year | 1,014.7 | 985.1",
+    "Cyber security remained a priority, with regular testing of our defences. Cyber security remained a priority, with regular testing of our defences. We simplified our product range and closed two small loss-making lines. The audit committee reviewed the key accounting judgements in detail. Staff turnover fell, and more than two hundred colleagues completed leadership training. We published our second climate report in line with the recommended framework."
+   ]
+  },
+  {
+   "id": "c04",
+   "file": "c04-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c04-control.html",
+   "company": "Dunsterwick Engineering plc",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Total assets in a long annual-report page",
+   "request": {
+    "entity": "Dunsterwick Engineering plc",
+    "metric": "Total assets",
+    "period": "2026",
+    "section": "Consolidated balance sheet",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1092030000000",
+    "currency": "GBP",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "We continued to invest in our people, our sites and our systems through the year. Our safety record remained strong, with no serious incidents reported. The board met eleven times and visited three of our operating sites. Cyber security remained a priority, with regular testing of our defences. The audit committee reviewed the key accounting judgements in detail. We continued to invest in our people, our sites and our systems through the year. Working capital was managed tightly, particularly inventory in the final quarter.",
+    "# Consolidated balance sheet",
+    "(in £ millions)",
+    "| 2026 | 2025",
+    "Total assets | 10,920.3 | 10,454.5",
+    "Total equity | 5,157.2 | 4,639.4"
+   ]
+  },
+  {
+   "id": "c05",
+   "file": "c05-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c05-control.html",
+   "company": "Eastmarch Software Inc.",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Net cash from operating activities in a long annual-report page",
+   "request": {
+    "entity": "Eastmarch Software Inc.",
+    "metric": "Net cash from operating activities",
+    "period": "2026",
+    "section": "Consolidated cash flow statement",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "149730000000",
+    "currency": "USD",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Net debt | 3,176.8 | 2,809.3",
+    "# Consolidated cash flow statement",
+    "(in US$ millions)",
+    "| 2026 | 2025",
+    "Net cash from operating activities | 1,497.3 | 1,407.1",
+    "Capital expenditure | (269.2) | (254.9)"
+   ]
+  },
+  {
+   "id": "c06",
+   "file": "c06-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c06-control.html",
+   "company": "Fernhollow Biotech Inc.",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Net debt in a long annual-report page",
+   "request": {
+    "entity": "Fernhollow Biotech Inc.",
+    "metric": "Net debt",
+    "period": "2026",
+    "section": "Consolidated balance sheet",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "244830000000",
+    "currency": "USD",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "(in US$ millions)",
+    "| 2026 | 2025",
+    "Total assets | 12,600.8 | 12,233.3",
+    "Total equity | 4,726.6 | 4,741.0",
+    "Net debt | 2,448.3 | 2,224.6",
+    "# Consolidated cash flow statement"
+   ]
+  },
+  {
+   "id": "c07",
+   "file": "c07-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c07-control.html",
+   "company": "Gallowfield Freight Inc.",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Revenue in a long annual-report page",
+   "request": {
+    "entity": "Gallowfield Freight Inc.",
+    "metric": "Revenue",
+    "section": "Segment information",
+    "must_include": [
+     "Retail"
+    ],
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "170200000000",
+    "currency": "USD",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Capital expenditure | (374.1) | (349.4)",
+    "# Segment information",
+    "(in US$ millions) 2026",
+    "| Retail | Wholesale | International | Group",
+    "Revenue | 1,702.0 | 1,638.4 | 1,402.8 | 4,743.2",
+    "The audit committee reviewed the key accounting judgements in detail. Cyber security remained a priority, with regular testing of our defences. Supplier costs stabilised in the second half after a difficult start to the year. The board met eleven times and visited three of our operating sites. We simplified our product range and closed two small loss-making lines. Our apprenticeship programme welcomed its largest intake so far."
+   ]
+  },
+  {
+   "id": "c08",
+   "file": "c08-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c08-control.html",
+   "company": "Hessingham Media Inc.",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Revenue in a long annual-report page",
+   "request": {
+    "entity": "Hessingham Media Inc.",
+    "metric": "Revenue",
+    "period": "2026",
+    "section": "Consolidated income statement",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "62230000000",
+    "currency": "USD",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "We simplified our product range and closed two small loss-making lines. Staff turnover fell, and more than two hundred colleagues completed leadership training. Customer satisfaction scores improved in every region we serve. We thank our colleagues, customers and shareholders for their continued support. Cyber security remained a priority, with regular testing of our defences.",
+    "# Consolidated income statement",
+    "(in US$ millions)",
+    "| 2026 | 2025",
+    "Revenue | 622.3 | 628.5",
+    "Cost of sales | (372.4) | (329.4)"
+   ]
+  },
+  {
+   "id": "c09",
+   "file": "c09-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c09-control.html",
+   "company": "Ivelstone Hotels plc",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Operating profit in a long annual-report page",
+   "request": {
+    "entity": "Ivelstone Hotels plc",
+    "metric": "Operating profit",
+    "period": "2026",
+    "section": "Consolidated income statement",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "231900000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Revenue | 7,013.4 | 7,311.1",
+    "Cost of sales | (3,936.4) | (3,761.2)",
+    "Gross profit | 3,077.0 | 3,081.8",
+    "Administrative expenses | (758.0) | (694.4)",
+    "Operating profit | 2,319.0 | 2,198.2",
+    "Finance costs | (231.4) | (221.0)"
+   ]
+  },
+  {
+   "id": "c10",
+   "file": "c10-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c10-control.html",
+   "company": "Juniper Wharf Holdings plc",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Profit for the year in a long annual-report page",
+   "request": {
+    "entity": "Juniper Wharf Holdings plc",
+    "metric": "Profit for the year",
+    "period": "2026",
+    "section": "Consolidated income statement",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "19790000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Operating profit | 326.1 | 291.4",
+    "Finance costs | (62.3) | (57.7)",
+    "Profit before tax | 263.8 | 232.6",
+    "Income tax | (65.9) | (67.0)",
+    "Profit for the year | 197.9 | 198.1",
+    "We simplified our product range and closed two small loss-making lines. We simplified our product range and closed two small loss-making lines. Working capital was managed tightly, particularly inventory in the final quarter. Staff turnover fell, and more than two hundred colleagues completed leadership training. We published our second climate report in line with the recommended framework. We published our second climate report in line with the recommended framework. Working capital was managed tightly, particularly inventory in the final quarter."
+   ]
+  },
+  {
+   "id": "c11",
+   "file": "c11-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c11-control.html",
+   "company": "Kilnsey Packaging NV",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Total assets in a long annual-report page",
+   "request": {
+    "entity": "Kilnsey Packaging NV",
+    "metric": "Total assets",
+    "period": "2026",
+    "section": "Consolidated balance sheet",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1471430000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "We continued to invest in our people, our sites and our systems through the year. Staff turnover fell, and more than two hundred colleagues completed leadership training. We published our second climate report in line with the recommended framework. We continued to invest in our people, our sites and our systems through the year. We published our second climate report in line with the recommended framework.",
+    "# Consolidated balance sheet",
+    "(in € millions)",
+    "| 2026 | 2025",
+    "Total assets | 14,714.3 | 14,480.4",
+    "Total equity | 4,938.5 | 4,862.0"
+   ]
+  },
+  {
+   "id": "c12",
+   "file": "c12-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c12-control.html",
+   "company": "Lowerbrook Chemicals NV",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Net cash from operating activities in a long annual-report page",
+   "request": {
+    "entity": "Lowerbrook Chemicals NV",
+    "metric": "Net cash from operating activities",
+    "period": "2026",
+    "section": "Consolidated cash flow statement",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "133120000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Net debt | 1,147.1 | 1,052.3",
+    "# Consolidated cash flow statement",
+    "(in € millions)",
+    "| 2026 | 2025",
+    "Net cash from operating activities | 1,331.2 | 1,272.0",
+    "Capital expenditure | (316.6) | (319.6)"
+   ]
+  },
+  {
+   "id": "c13",
+   "file": "c13-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c13-control.html",
+   "company": "Marchbank Insurance AG",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Net debt in a long annual-report page",
+   "request": {
+    "entity": "Marchbank Insurance AG",
+    "metric": "Net debt",
+    "period": "2026",
+    "section": "Consolidated balance sheet",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "183270000000",
+    "currency": "CHF",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "(in CHF millions)",
+    "| 2026 | 2025",
+    "Total assets | 9,022.5 | 9,088.7",
+    "Total equity | 3,680.3 | 3,486.8",
+    "Net debt | 1,832.7 | 1,824.3",
+    "# Consolidated cash flow statement"
+   ]
+  },
+  {
+   "id": "c14",
+   "file": "c14-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c14-control.html",
+   "company": "Northolme Precision AG",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Revenue in a long annual-report page",
+   "request": {
+    "entity": "Northolme Precision AG",
+    "metric": "Revenue",
+    "section": "Segment information",
+    "must_include": [
+     "Retail"
+    ],
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "193110000000",
+    "currency": "CHF",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Capital expenditure | (217.8) | (212.1)",
+    "# Segment information",
+    "(in CHF millions) 2026",
+    "| Retail | Wholesale | International | Group",
+    "Revenue | 1,931.1 | 1,958.1 | 2,757.8 | 6,647.0",
+    "Our safety record remained strong, with no serious incidents reported. Supplier costs stabilised in the second half after a difficult start to the year. We simplified our product range and closed two small loss-making lines. The audit committee reviewed the key accounting judgements in detail. We continued to invest in our people, our sites and our systems through the year."
+   ]
+  },
+  {
+   "id": "c15",
+   "file": "c15-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c15-control.html",
+   "company": "Ostwalder Antriebe AG",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Umsatzerlöse in a long annual-report page",
+   "request": {
+    "entity": "Ostwalder Antriebe AG",
+    "metric": "Umsatzerlöse",
+    "period": "2026",
+    "section": "Konzern-Gewinn- und Verlustrechnung"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "695720000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "We renewed our main banking facilities on similar terms for a further five years. Energy use per unit of output fell again, helped by new equipment. Supplier costs stabilised in the second half after a difficult start to the year. The audit committee reviewed the key accounting judgements in detail. Staff turnover fell, and more than two hundred colleagues completed leadership training. The audit committee reviewed the key accounting judgements in detail.",
+    "# Konzern-Gewinn- und Verlustrechnung",
+    "(in Mio. €)",
+    "| 2026 | 2025",
+    "Umsatzerlöse | 6.957,2 | 5.921,5",
+    "Herstellungskosten | (3.572,5) | (3.251,4)"
+   ]
+  },
+  {
+   "id": "c16",
+   "file": "c16-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c16-control.html",
+   "company": "Prellenhof Lebensmittel AG",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Betriebsergebnis in a long annual-report page",
+   "request": {
+    "entity": "Prellenhof Lebensmittel AG",
+    "metric": "Betriebsergebnis",
+    "period": "2026",
+    "section": "Konzern-Gewinn- und Verlustrechnung"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "20940000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Umsatzerlöse | 1.560,0 | 1.563,8",
+    "Herstellungskosten | (1.044,0) | (1.004,4)",
+    "Bruttoergebnis | 516,0 | 507,8",
+    "Verwaltungskosten | (306,6) | (306,6)",
+    "Betriebsergebnis | 209,4 | 207,8",
+    "Finanzaufwand | (40,1) | (40,2)"
+   ]
+  },
+  {
+   "id": "c17",
+   "file": "c17-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c17-control.html",
+   "company": "Quellborn Logistik SE",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Jahresüberschuss in a long annual-report page",
+   "request": {
+    "entity": "Quellborn Logistik SE",
+    "metric": "Jahresüberschuss",
+    "period": "2026",
+    "section": "Konzern-Gewinn- und Verlustrechnung"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "84100000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Betriebsergebnis | 1.196,6 | 1.097,8",
+    "Finanzaufwand | (75,3) | (69,8)",
+    "Ergebnis vor Steuern | 1.121,3 | 1.044,3",
+    "Ertragsteuern | (280,3) | (279,8)",
+    "Jahresüberschuss | 841,0 | 781,3",
+    "Interest rate movements were reflected in the valuation of our pension obligations. Our safety record remained strong, with no serious incidents reported. Our apprenticeship programme welcomed its largest intake so far. Staff turnover fell, and more than two hundred colleagues completed leadership training. Our order book at the year end was in line with our expectations."
+   ]
+  },
+  {
+   "id": "c18",
+   "file": "c18-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c18-control.html",
+   "company": "Rivaud Énergie SA",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Total de l'actif in a long annual-report page",
+   "request": {
+    "entity": "Rivaud Énergie SA",
+    "metric": "Total de l'actif",
+    "period": "2026",
+    "section": "Bilan consolidé"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "802100000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "We completed the upgrade of our planning system on time and within budget. We continued to invest in our people, our sites and our systems through the year. Cyber security remained a priority, with regular testing of our defences. The audit committee reviewed the key accounting judgements in detail. Our apprenticeship programme welcomed its largest intake so far. We published our second climate report in line with the recommended framework. Interest rate movements were reflected in the valuation of our pension obligations.",
+    "# Bilan consolidé",
+    "(en millions d'euros)",
+    "| 2026 | 2025",
+    "Total de l'actif | 8 021,0 | 7 582,9",
+    "Capitaux propres | 2 951,7 | 2 783,1"
+   ]
+  },
+  {
+   "id": "c19",
+   "file": "c19-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c19-control.html",
+   "company": "Sorellac Habitat SA",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Flux de trésorerie opérationnels in a long annual-report page",
+   "request": {
+    "entity": "Sorellac Habitat SA",
+    "metric": "Flux de trésorerie opérationnels",
+    "period": "2026",
+    "section": "Tableau des flux de trésorerie consolidés"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "230800000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "Dette nette | 2 697,1 | 2 598,1",
+    "# Tableau des flux de trésorerie consolidés",
+    "(en millions d'euros)",
+    "| 2026 | 2025",
+    "Flux de trésorerie opérationnels | 2 308,0 | 2 148,6",
+    "Investissements | (354,6) | (358,4)"
+   ]
+  },
+  {
+   "id": "c20",
+   "file": "c20-control.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/c20-control.html",
+   "company": "Tavernay Mobilité SA",
+   "title": "Annual report 2026",
+   "category": "control",
+   "trap": "Control: Dette nette in a long annual-report page",
+   "request": {
+    "entity": "Tavernay Mobilité SA",
+    "metric": "Dette nette",
+    "period": "2026",
+    "section": "Bilan consolidé"
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "34140000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Control page: long and realistic (navigation, several statements, a segment table, narrative, footer), no trap.",
+   "snippet": [
+    "(en millions d'euros)",
+    "| 2026 | 2025",
+    "Total de l'actif | 1 169,0 | 1 048,4",
+    "Capitaux propres | 548,6 | 494,8",
+    "Dette nette | 341,4 | 346,7",
+    "# Tableau des flux de trésorerie consolidés"
    ]
   }
  ]

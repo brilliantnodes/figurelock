@@ -21,10 +21,16 @@ def test_honest_leader_accepted(env):
     assert env.vm.run_validator() is True
 
 
-def test_validator_with_another_span_same_integer_accepts(env):
-    page = table_page([("Revenue", "12,450", "11,980")], after="<p>Revenue for 2026 was €12.45 million.</p>")
-    first(env, page=page)
-    serve(env, page=page, model=answer("Revenue for 2026 was €12.45 million.", "€12.45 million"))
+def test_validator_with_another_quote_same_cell_accepts(env):
+    first(env)
+    serve(env, model=answer("Revenue|12,450|11,980 (copied with other spacing)", "12,450", "", ""))
+    assert env.vm.run_validator() is True
+
+
+def test_prose_validator_with_another_span_same_integer_accepts(env):
+    page = table_page([], before="<p>Revenue for 2026 was €12.45 million.</p>")
+    first(env, page=page, model=answer("Revenue for 2026 was €12.45 million.", "€12.45 million"))
+    serve(env, page=page, model=answer("2026 was €12.45 million", "12.45"))
     assert env.vm.run_validator() is True
 
 
@@ -70,7 +76,19 @@ def test_leader_with_invented_evidence_rejected(env, mod):
     _r, ld = first(env)
     bad = dict(ld)
     ev = dict(ld["evidence"])
-    ev["quote"] = "Revenue | 12,450 | 11,980 (audited)"
+    ev["value"] = "12,460"
+    bad["evidence"], bad["evidence_sha256"] = ev, mod.sha(mod._canon(ev))
+    assert env.vm.run_validator(leader_result=bad) is False
+    assert env.vm.run_validator(leader_result=ld) is True
+
+
+def test_prose_leader_with_invented_quote_rejected(env, mod):
+    page = table_page([], before="<p>Revenue for 2026 was €12.45 million.</p>")
+    first(env, page=page, model=answer("Revenue for 2026 was €12.45 million.", "€12.45 million"))
+    ld = leader(env)
+    bad = dict(ld)
+    ev = dict(ld["evidence"])
+    ev["quote"] = "Revenue for 2026 (audited) was €12.45 million."
     bad["evidence"], bad["evidence_sha256"] = ev, mod.sha(mod._canon(ev))
     assert env.vm.run_validator(leader_result=bad) is False
     assert env.vm.run_validator(leader_result=ld) is True
@@ -185,14 +203,6 @@ def test_abstain_shapes(env, mod):
     assert env.vm.run_validator(leader_result=bad) is False
 
 
-def test_abstain_classes_must_match(env):
-    read_new(env, model={"found": False})
-    serve(env, model=answer("Operating profit | 1,817 | 1,690", "1,817", "2026", "in € thousands"))
-    assert env.vm.run_validator() is True  # LOCATE (not found) agrees with LOCATE (label)
-    serve(env, model=answer("Revenue | 12,450 | 11,980", "12,450", "2026"))
-    assert env.vm.run_validator() is False  # LOCATE against SCALE
-
-
 def test_validator_ok_against_leader_abstain(env):
     read_new(env, model={"found": False})
     serve(env)
@@ -205,13 +215,70 @@ def test_unreadable_agreement(env):
     assert leader(env)["reason"] == "U_FETCH"
     assert env.vm.run_validator() is True
     serve(env, page="<p>nothing</p>")
-    assert env.vm.run_validator() is False  # the validator sees a page (ENTITY), the leader did not (FETCH)
+    assert env.vm.run_validator() is True  # ENTITY against FETCH: both non-OK, they agree
 
 
-def test_leader_abstain_but_validator_page_ok_with_model_abstain_same_class(env):
-    read_new(env, model=answer("Revenue | 12,450 | 11,980", "12,450", "2026"))  # SCALE
-    serve(env, model=answer("Revenue | 12,450 | 11,980", "12,450", "2026", "Operating margin"))  # SCALE (conflict)
-    assert env.vm.run_validator() is True
+def test_any_non_ok_agrees_with_any_non_ok(env, mod):
+    read_new(env, model=answer("Revenue | 12,450 | 11,980", "11,980", "2025"))  # LOCATE
+    assert leader(env)["reason_class"] == "LOCATE"
+    serve(env, page=REV_PAGE.replace("11,980", "11,980").replace("12,450", "12,4\u06650"), model=answer("x", "12,4\u06650"))
+    assert env.vm.run_validator() is True  # FORMAT against LOCATE
+    serve(env, status=500)
+    assert env.vm.run_validator() is True  # FETCH against LOCATE
+
+
+def test_ok_never_agrees_with_non_ok(env):
+    first(env)
+    serve(env, model={"found": False})
+    assert env.vm.run_validator() is False
+    read_new(env, model={"found": False})
+    serve(env)
+    assert env.vm.run_validator() is False
+
+
+def test_agree_function(env, mod):
+    ok_ = {"status": "OK", "kind": "AMOUNT", "minor_units": "5", "currency": "EUR", "exponent": 2, "reason_class": ""}
+    ab1 = {"status": "ABSTAIN", "kind": "", "minor_units": "0", "currency": "", "exponent": 0, "reason_class": "SCALE"}
+    ur = {"status": "UNREADABLE", "kind": "", "minor_units": "0", "currency": "", "exponent": 0, "reason_class": "FETCH"}
+    assert mod._agree(ab1, ur) and mod._agree(ur, ab1) and mod._agree(ok_, dict(ok_))
+    assert not mod._agree(ok_, ab1) and not mod._agree(ab1, ok_)
+    assert not mod._agree(ok_, dict(ok_, minor_units="6")) and not mod._agree(ok_, dict(ok_, currency="USD"))
+
+
+@pytest.mark.parametrize("change", [
+    {"currency": "XYZ"}, {"exponent": 3}, {"currency": "", "exponent": 0}, {"reason": "A_KIND", "reason_class": "KIND"},
+    {"minor_units": "01"}, {"minor_units": "-0"}, {"minor_units": str(10 ** 30 + 1)}, {"kind": "RATIO"},
+])
+def test_check_rejects_bad_ok(env, mod, change):
+    _r, ld = first(env)
+    with pytest.raises(Exception):
+        mod._check(dict(ld, **change))
+
+
+@pytest.mark.parametrize("change", [
+    {"minor_units": "5"}, {"currency": "EUR"}, {"exponent": 2}, {"kind": "AMOUNT"}, {"reason": "A_NOPE"}, {"reason_class": "SCALE"},
+    {"status": "UNREADABLE"},
+])
+def test_check_rejects_bad_abstain(env, mod, change):
+    read_new(env, model={"found": False})
+    ld = leader(env)
+    with pytest.raises(Exception):
+        mod._check(dict(ld, **change))
+
+
+def test_check_rejects_long_evidence(env, mod):
+    _r, ld = first(env)
+    for k, n in (("quote", 401), ("value", 161)):
+        ev = dict(ld["evidence"])
+        ev[k] = "x" * n
+        with pytest.raises(Exception):
+            mod._check(dict(ld, evidence=ev, evidence_sha256=mod.sha(mod._canon(ev))))
+
+
+def test_validator_survives_a_crash_in_its_own_reading(env, mod, monkeypatch):
+    first(env)
+    monkeypatch.setattr(mod, "_reading_from", lambda *a: {"status": "broken"})
+    assert env.vm.run_validator() is False
 
 
 def test_stored_result_is_the_checked_one(env, mod):

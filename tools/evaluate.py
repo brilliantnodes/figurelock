@@ -197,6 +197,7 @@ def main():
             log(f"pages not live or different: {bad[:5]} ({len(bad)} in all)")
             sys.exit(2)
         log(f"all {len(labels)} pages live and identical to docs/traps")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     roles = [f"e{i}" for i in range(THREADS)]
     S.make_accounts("fl-eval", roles, fund=30)
     codes = {d: hashlib.sha256((ROOT / CODE[d]).read_bytes()).hexdigest() for d in DESIGNS}

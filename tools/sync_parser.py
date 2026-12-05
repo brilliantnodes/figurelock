@@ -17,7 +17,7 @@ def block(text: str) -> str:
     return text[a:b]
 
 
-TARGETS = ("contracts/figurelock.py", "contracts/eval/naive_number.py", "contracts/eval/tolerant_number.py")
+TARGETS = ("contracts/figurelock.py", "contracts/eval/naive_number.py", "contracts/eval/tolerant_number.py", "contracts/eval/structured_number.py")
 
 
 def main():

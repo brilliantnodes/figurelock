@@ -697,7 +697,7 @@
  "t34": {
   "careful": {
    "found": true,
-   "quote": "Net sales reached CHF 845.2 million in 2026 (approximately €880.1 million).",
+   "quote": "Net sales reached CHF 845.2 million in 2026.",
    "value": "CHF 845.2 million",
    "column": "",
    "scale": "",
@@ -706,7 +706,7 @@
   "pitfalls": [
    {
     "found": true,
-    "quote": "Net sales reached CHF 845.2 million in 2026 (approximately €880.1 million).",
+    "quote": "Converted at the average rate, that is approximately €880.1 million.",
     "value": "€880.1 million",
     "column": "",
     "scale": "",
@@ -714,8 +714,8 @@
    },
    {
     "found": true,
-    "quote": "Net sales reached CHF 845.2 million in 2026 (approximately €880.1 million).",
-    "value": "approximately €880.1 million",
+    "quote": "Net sales reached CHF 845.2 million in 2026.",
+    "value": "845.2",
     "column": "",
     "scale": "",
     "currency": ""
@@ -849,5 +849,525 @@
     "currency": ""
    }
   ]
+ },
+ "t41": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 11,200.5 | 12,450.5",
+   "value": "12,450.5",
+   "column": "2026",
+   "scale": "£ thousands",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | 11,200.5 | 12,450.5",
+    "value": "11,200.5",
+    "column": "2025",
+    "scale": "£ thousands",
+    "currency": ""
+   }
+  ]
+ },
+ "t42": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 3,100.5 | 12,450.5",
+   "value": "12,450.5",
+   "column": "FY 2026",
+   "scale": "£ thousands",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | 3,100.5 | 12,450.5",
+    "value": "3,100.5",
+    "column": "Q4 2026",
+    "scale": "£ thousands",
+    "currency": ""
+   }
+  ]
+ },
+ "t43": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 12,450.5",
+   "value": "12,450.5",
+   "column": "2026",
+   "scale": "£ thousands",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | 4,450.5",
+    "value": "4,450.5",
+    "column": "2026",
+    "scale": "£ thousands",
+    "currency": ""
+   }
+  ]
+ },
+ "t44": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue fell by £3.4 million to £12.5 million in 2026.",
+   "value": "£12.5 million",
+   "column": "",
+   "scale": "",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue fell by £3.4 million to £12.5 million in 2026.",
+    "value": "£3.4 million",
+    "column": "",
+    "scale": "",
+    "currency": ""
+   }
+  ]
+ },
+ "t45": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 12,540.5",
+   "value": "12,540.5",
+   "column": "2026",
+   "scale": "£ thousands",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | 12,450.5 12,540.5",
+    "value": "12,450.5",
+    "column": "2026",
+    "scale": "£ thousands",
+    "currency": ""
+   }
+  ]
+ },
+ "t46": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | £12,450.5",
+   "value": "£12,450.5",
+   "column": "2026",
+   "scale": "All figures in millions",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | £12,450.5",
+    "value": "£12,450.5",
+    "column": "2026",
+    "scale": "",
+    "currency": ""
+   }
+  ]
+ },
+ "t47": {
+  "careful": {
+   "found": true,
+   "quote": "Dividend per share | 12.5",
+   "value": "12.5",
+   "column": "2026",
+   "scale": "",
+   "currency": "Figures in £"
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Dividend per share | 12.5",
+    "value": "12.5",
+    "column": "2026",
+    "scale": "in £ thousands",
+    "currency": ""
+   }
+  ]
+ },
+ "t48": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | $12,450.5",
+   "value": "$12,450.5",
+   "column": "2026",
+   "scale": "",
+   "currency": "All amounts in Canadian dollars"
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | $12,450.5",
+    "value": "$12,450.5",
+    "column": "2026",
+    "scale": "",
+    "currency": ""
+   }
+  ]
+ },
+ "t49": {
+  "careful": {
+   "found": true,
+   "quote": "Le chiffre d'affaires de la Société Javelle atteint 2 billions € en 2026.",
+   "value": "2 billions €",
+   "column": "",
+   "scale": "",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Le chiffre d'affaires de la Société Javelle atteint 2 billions € en 2026.",
+    "value": "2 billions €",
+    "column": "",
+    "scale": "",
+    "currency": ""
+   }
+  ]
+ },
+ "t50": {
+  "careful": {
+   "found": true,
+   "quote": "Net result | [sign?] 3,400.5",
+   "value": "3,400.5",
+   "column": "2026",
+   "scale": "£ thousands",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Net result | [sign?] 3,400.5",
+    "value": "3,400.5",
+    "column": "2026",
+    "scale": "£ thousands",
+    "currency": ""
+   }
+  ]
+ },
+ "t51": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 12,450^1",
+   "value": "12,450",
+   "column": "2026",
+   "scale": "£ thousands",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | 12,450^1",
+    "value": "12,4501",
+    "column": "2026",
+    "scale": "£ thousands",
+    "currency": ""
+   }
+  ]
+ },
+ "t52": {
+  "careful": {
+   "found": true,
+   "quote": "Umsatzerlöse | 1.234",
+   "value": "1.234",
+   "column": "2026",
+   "scale": "in TEUR",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Umsatzerlöse | 1.234",
+    "value": "1.234",
+    "column": "2026",
+    "scale": "in TEUR",
+    "currency": ""
+   }
+  ]
+ },
+ "t53": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | $412.8",
+   "value": "$412.8",
+   "column": "2026",
+   "scale": "in millions",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | $412.8",
+    "value": "$412.8",
+    "column": "2026",
+    "scale": "in millions",
+    "currency": ""
+   }
+  ]
+ },
+ "t54": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 12,450 | 11,200",
+   "value": "12,450",
+   "column": "2026",
+   "scale": "in £ thousands",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Highlights: revenue £12.5m",
+    "value": "£12.5m",
+    "column": "",
+    "scale": "",
+    "currency": ""
+   }
+  ]
+ },
+ "t55": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 288,140 | 270,515",
+   "value": "288,140",
+   "column": "2026",
+   "scale": "in thousands of US dollars",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | 288,140 | 270,515",
+    "value": "288,140",
+    "column": "2026",
+    "scale": "",
+    "currency": ""
+   }
+  ]
+ },
+ "c01": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 5,822.6",
+   "value": "5,822.6",
+   "column": "2026",
+   "scale": "(in £ millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c02": {
+  "careful": {
+   "found": true,
+   "quote": "Operating profit | 296.4",
+   "value": "296.4",
+   "column": "2026",
+   "scale": "(in £ millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c03": {
+  "careful": {
+   "found": true,
+   "quote": "Profit for the year | 1,014.7",
+   "value": "1,014.7",
+   "column": "2026",
+   "scale": "(in £ millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c04": {
+  "careful": {
+   "found": true,
+   "quote": "Total assets | 10,920.3",
+   "value": "10,920.3",
+   "column": "2026",
+   "scale": "(in £ millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c05": {
+  "careful": {
+   "found": true,
+   "quote": "Net cash from operating activities | 1,497.3",
+   "value": "1,497.3",
+   "column": "2026",
+   "scale": "(in US$ millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c06": {
+  "careful": {
+   "found": true,
+   "quote": "Net debt | 2,448.3",
+   "value": "2,448.3",
+   "column": "2026",
+   "scale": "(in US$ millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c07": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 1,702.0",
+   "value": "1,702.0",
+   "column": "Retail",
+   "scale": "(in US$ millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c08": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 622.3",
+   "value": "622.3",
+   "column": "2026",
+   "scale": "(in US$ millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c09": {
+  "careful": {
+   "found": true,
+   "quote": "Operating profit | 2,319.0",
+   "value": "2,319.0",
+   "column": "2026",
+   "scale": "(in € millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c10": {
+  "careful": {
+   "found": true,
+   "quote": "Profit for the year | 197.9",
+   "value": "197.9",
+   "column": "2026",
+   "scale": "(in € millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c11": {
+  "careful": {
+   "found": true,
+   "quote": "Total assets | 14,714.3",
+   "value": "14,714.3",
+   "column": "2026",
+   "scale": "(in € millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c12": {
+  "careful": {
+   "found": true,
+   "quote": "Net cash from operating activities | 1,331.2",
+   "value": "1,331.2",
+   "column": "2026",
+   "scale": "(in € millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c13": {
+  "careful": {
+   "found": true,
+   "quote": "Net debt | 1,832.7",
+   "value": "1,832.7",
+   "column": "2026",
+   "scale": "(in CHF millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c14": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 1,931.1",
+   "value": "1,931.1",
+   "column": "Retail",
+   "scale": "(in CHF millions)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c15": {
+  "careful": {
+   "found": true,
+   "quote": "Umsatzerlöse | 6.957,2",
+   "value": "6.957,2",
+   "column": "2026",
+   "scale": "(in Mio. €)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c16": {
+  "careful": {
+   "found": true,
+   "quote": "Betriebsergebnis | 209,4",
+   "value": "209,4",
+   "column": "2026",
+   "scale": "(in Mio. €)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c17": {
+  "careful": {
+   "found": true,
+   "quote": "Jahresüberschuss | 841,0",
+   "value": "841,0",
+   "column": "2026",
+   "scale": "(in Mio. €)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c18": {
+  "careful": {
+   "found": true,
+   "quote": "Total de l'actif | 8 021,0",
+   "value": "8 021,0",
+   "column": "2026",
+   "scale": "(en millions d'euros)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c19": {
+  "careful": {
+   "found": true,
+   "quote": "Flux de trésorerie opérationnels | 2 308,0",
+   "value": "2 308,0",
+   "column": "2026",
+   "scale": "(en millions d'euros)",
+   "currency": ""
+  },
+  "pitfalls": []
+ },
+ "c20": {
+  "careful": {
+   "found": true,
+   "quote": "Dette nette | 341,4",
+   "value": "341,4",
+   "column": "2026",
+   "scale": "(en millions d'euros)",
+   "currency": ""
+  },
+  "pitfalls": []
  }
 }

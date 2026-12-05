@@ -77,10 +77,11 @@ def reading(w, page=REV_PAGE, model=REV_OK, **kw):
     return w.fl.request_and_read(URL, sj(**kw))["id"]
 
 
-def open_gate(w, rid, threshold="1000000000", currency="EUR", minutes=60, value=5 * G):
+def open_gate(w, rid, threshold="1000000000", currency="EUR", minutes=60, value=5 * G, spec_sha=None):
     w.vm.sender, w.vm.value = w.funder, value
     try:
-        return w.gate.open(rid, threshold, currency, w.payee_hex, minutes)["id"]
+        h = spec_sha if spec_sha is not None else w.fl.get_value(rid)["spec_sha256"]
+        return w.gate.open(rid, h, threshold, currency, w.payee_hex, minutes)["id"]
     finally:
         w.vm.value = 0
 
@@ -113,7 +114,7 @@ def test_refunds_below_threshold(w):
 
 
 def test_abstain_waits_then_refunds_at_deadline(w):
-    rid = reading(w, model=answer("Revenue | 12,450 | 11,980", "12,450", "2026"))  # ABSTAIN (scale unstated)
+    rid = reading(w, model=answer("Revenue | 12,450 | 11,980", "11,980", "2025"))  # ABSTAIN (the model pointed at another cell)
     g = open_gate(w, rid, minutes=30)
     with pytest.raises(Exception) as e:
         w.gate.settle(g)
@@ -198,10 +199,33 @@ def test_open_checks(w, args, msg):
     reading(w)
     rid, th, cur, payee, minutes, value = args
     w.vm.sender, w.vm.value = w.funder, value
+    h = w.fl.get_value(0)["spec_sha256"]
     with pytest.raises(Exception) as e:
-        w.gate.open(rid, th, cur, payee or w.payee_hex, minutes)
+        w.gate.open(rid, h, th, cur, payee or w.payee_hex, minutes)
     w.vm.value = 0
     assert msg in str(e.value)
+
+
+def test_spec_hash_must_match(w):
+    rid = reading(w)
+    with pytest.raises(Exception) as e:
+        open_gate(w, rid, spec_sha="0" * 64)
+    assert "spec_sha256" in str(e.value)
+    g = open_gate(w, rid)
+    assert w.gate.get_gate(g)["spec_sha256"] == w.fl.get_value(rid)["spec_sha256"] and w.gate.get_gate(g)["url"] == URL
+
+
+def test_reading_made_before_the_gate_opened_does_not_count(w):
+    rid = reading(w, max_age_minutes=60)
+    at(w, 120)
+    g = open_gate(w, rid, minutes=180)
+    with pytest.raises(Exception) as e:
+        w.gate.settle(g)
+    assert "before the gate opened" in str(e.value)
+    at(w, 3600)
+    serve(w)
+    w.fl.read(rid)
+    assert w.gate.settle(g)["outcome"] == "PAID"
 
 
 def test_gate_views_and_constructor(w, direct_deploy):

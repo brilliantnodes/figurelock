@@ -1,0 +1,116 @@
+caught    1 superscripts folded by NFKC (no '^' marker)
+caught    2 direction controls stripped instead of made visible
+caught    3 zero-width characters kept
+caught    4 no NFKC
+caught    5 hidden elements kept
+caught    6 script and style kept
+caught    7 colspan ignored
+caught    8 <sup> not marked
+caught    9 a literal pipe can fake a cell
+caught   10 headings not marked
+caught   11 page size uncapped
+caught   12 fence can be imitated
+caught   13 non-ASCII digits accepted
+caught   14 ambiguous separator read as a decimal
+caught   15 leading-zero group allowed
+caught   16 group sizes not checked
+caught   17 auto: decimal mark may repeat
+caught   18 fixed decimal: decimal mark used as group
+caught   19 brackets not negative
+caught   20 minus signs not negative
+caught   21 double sign allowed
+caught   22 trailing minus ignored
+caught   23 em dash read as minus
+caught   24 nil dash read as a number
+caught   25 approximations accepted
+caught   26 two numbers in one value accepted
+caught   27 unknown words ignored
+caught   28 scale word thousand = 10^6
+caught   29 bn = million
+caught   30 letter k not a scale
+caught   31 TEUR not thousands
+caught   32 two scale words in a value allowed
+caught   33 footnote '(1)' stripped silently
+caught   34 footnote symbols kept
+caught   35 number words: 'hundred' adds
+caught   36 number words: scales in any order
+caught   37 basis points read as percent
+caught   38 percent accepted for an AMOUNT
+caught   39 percent without a marker
+caught   40 precision rounded away
+caught   41 no upper bound
+caught   42 JPY with two decimals
+caught   43 '$' means USD
+caught   44 currency conflict ignored
+caught   45 request currency trusted over the page
+caught   46 ambiguous currency resolved by sorting
+caught   47 no currency defaults to EUR
+caught   48 page convention ignored
+caught   49 mixed page conventions resolved
+caught   50 entity not checked
+caught   51 found flag not required
+caught   52 quote need not be on the page
+caught   53 quote need not be unique
+caught   54 value may repeat in the quote
+caught   55 fragments of a figure accepted
+caught   56 glued sign or bracket not a fragment
+caught   57 glued percent or bracket on the right not a fragment
+caught   58 digit group on the left not a fragment
+caught   59 lines addressed to models accepted
+caught   60 other spans need not be on the page
+caught   61 value may span cells
+caught   62 value in the label cell
+caught   63 row label not checked
+caught   64 row label by containment
+caught   65 prose label not checked
+caught   66 duplicate rows allowed
+caught   67 column span not checked
+caught   68 column path from the wrong column
+caught   69 colspan header not inherited
+caught   70 period not checked
+caught   71 section not checked
+caught   72 must_include not checked
+caught   73 must_exclude not checked
+caught   74 sign words ignored
+caught   75 no binding scale heading
+caught   76 table-block scale statements ignored
+caught   77 missing scale span allowed
+caught   78 model scale not compared
+caught   79 conflicting headings allowed
+caught   80 'except' headings applied
+caught   81 inline scale vs model scale not compared
+caught   82 fixed scale vs inline not compared
+caught   83 a number's own suffix counts as a heading
+caught   84 value not blanked on its own line
+caught   85 column currencies ignored
+caught   86 currency phrase lines ignored
+caught   87 value cell currency ignored
+caught   88 validator accepts any tuple
+caught   89 validator compares status only
+caught   90 evidence check skipped
+caught   91 evidence check trusts the leader
+caught   92 validator accepts errors
+caught   93 evidence hash not checked
+MISSED   94 OK currency not checked
+MISSED   95 abstain zeros not checked
+MISSED   96 minor units leading zeros allowed
+MISSED   97 evidence length not checked
+caught   98 wrong page still asks the model
+caught   99 non-200 pages read
+caught  100 raw HTML uncapped
+caught  101 prompt not fenced
+caught  102 OK re-read before expiry
+caught  103 OK without expiry re-readable
+caught  104 no cooldown for abstentions
+caught  105 reads uncapped
+caught  106 abstentions expire
+caught  107 expiry in seconds not minutes
+caught  108 clock may run backwards
+caught  109 private hosts allowed
+caught  110 http allowed
+caught  111 unknown spec keys allowed
+caught  112 any scale value allowed
+caught  113 percent request with a currency
+caught  114 requester text may hold braces
+caught  115 log not written on read
+111 of 115 mutants caught: missed OK currency not checked; abstain zeros not checked; minor units leading zeros allowed; evidence length not checked

@@ -10,6 +10,9 @@ keeps the gate open until its deadline, then the funder gets the escrow back.
 
 This contract makes no model call and fetches no page: the judgment lives in FigureLock,
 the money lives here. Payouts are credited and sent with withdraw() (the pattern of MAC Desk).
+Against griefing (a funder who triggers reads before the page is published so that the
+abstentions run out the clock), the FigureLock request should name the payee in `readers`
+or be made by the payee: FigureLock then lets only them read.
 Test GEN only.
 """
 import json
@@ -100,9 +103,10 @@ class CovenantGate(gl.Contract):
         return json.loads(self.gates[str(i)])
 
     @gl.public.write.payable
-    def open(self, reading_id: int, threshold_minor: str, currency: str, payee: str, deadline_minutes: int) -> dict:
+    def open(self, reading_id: int, spec_sha256: str, threshold_minor: str, currency: str, payee: str, deadline_minutes: int) -> dict:
         """Escrow the value sent: the payee is paid if FigureLock reading `reading_id` is OK, an AMOUNT in `currency`,
-        fresh, and at least `threshold_minor` minor units; otherwise the funder is refunded."""
+        read after this gate opened, fresh, and at least `threshold_minor` minor units; otherwise the funder is refunded.
+        `spec_sha256` pins the exact field spec the funder agreed to (FigureLock's get_value shows it)."""
         now = self._tick()
         amount = int(gl.message.value or 0)
         if amount <= 0:
@@ -119,12 +123,15 @@ class CovenantGate(gl.Contract):
         v = self._reading(reading_id)
         if v.get("kind") != "AMOUNT":
             raise gl.vm.UserError("the FigureLock request must be for an AMOUNT")
+        if not isinstance(spec_sha256, str) or v.get("spec_sha256") != spec_sha256.lower():
+            raise gl.vm.UserError("spec_sha256 does not match the FigureLock request")
         i = int(self.count)
         if i >= MAX_GATES:
             raise gl.vm.UserError("full")
         self.count = u256(i + 1)
         g = {"id": i, "reading_id": reading_id, "threshold_minor": str(th), "currency": currency, "payee": payee.lower(),
              "funder": gl.message.sender_address.as_hex.lower(), "amount": str(amount), "opened_at": now,
+             "spec_sha256": v["spec_sha256"], "url": v.get("url", ""), "requested_by": v.get("requested_by", ""),
              "deadline_at": now + deadline_minutes * 60, "state": "OPEN", "outcome": "", "settled_at": 0, "basis": {}}
         self.gates[str(i)] = _canon(g)
         self.escrow = u256(int(self.escrow) + amount)
@@ -147,6 +154,10 @@ class CovenantGate(gl.Contract):
             problem = f"the reading is in {v.get('currency')}, not {g['currency']}"
         elif v.get("expires_at") and now >= int(v["expires_at"]):
             problem = "the reading has expired"
+        elif int(v.get("read_at") or 0) < g["opened_at"]:
+            problem = "the reading was made before the gate opened; read it again"
+        elif v.get("spec_sha256") != g["spec_sha256"]:
+            problem = "the request's spec changed"
         elif _minor(v.get("minor_units")) is None:
             problem = "the reading's amount is malformed"
         basis = {"status": v.get("status"), "minor_units": v.get("minor_units"), "currency": v.get("currency"),

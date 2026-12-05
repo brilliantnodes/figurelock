@@ -95,7 +95,10 @@ def test_cell_outside_row(P):
     ("﻿Revenue", "Revenue"),
     ("‮054,21", "�054,21"),
     ("a⁦b⁩c", "a�b�c"),
-    ("a‏b", "ab"),
+    ("a\u200fb", "a\ufffdb"),
+    ("12,450\u2460", "12,450^1"),
+    ("12,450\u2474", "12,450^(1)"),
+    ("12\u00bd", "12\ufffd"),
     ("  a \t\n b  ", "a b"),
     ("a\x07b", "a b"),
     ("﹣ 5", "- 5"),
@@ -122,25 +125,28 @@ def test_norm_span_and_fence(P):
     assert P.fence_safe("a=====b==c") == "a=b=c"
 
 
-@pytest.mark.parametrize("lines,want", [
-    (["Revenue 1,234.5"], "."),
-    (["Revenue 1.234,5"], ","),
-    (["margin 14.6%"], "."),
-    (["Marge 18,4 %"], ","),
-    (["1,234,567"], "."),
-    (["1.234.567"], ","),
-    (["1,234"], "auto"),
-    (["2026", "12 450"], "auto"),
-    (["margin 14.6%", "Marge 18,4 %"], "auto"),
-    (["0,125"], ","),
-    (["1,234", "rate 3.25%"], "."),
-    (["1'234.50"], "auto"),
-    (["1,23,456"], "auto"),
-    (["31.12.2026"], "auto"),
-    ([], "auto"),
+@pytest.mark.parametrize("line,want", [
+    ("Revenue 1,234.5", {".": 1, ",": 0}),
+    ("Revenue 1.234,5", {".": 0, ",": 1}),
+    ("margin 14.6% and 18,4 %", {".": 1, ",": 1}),
+    ("1,234,567", {".": 1, ",": 0}),
+    ("1.234.567", {".": 0, ",": 1}),
+    ("1,234", {".": 0, ",": 0}),
+    ("0,125", {".": 0, ",": 1}),
+    ("1'234.50", {".": 0, ",": 0}),
+    ("31.12.2026", {".": 0, ",": 0}),
 ])
-def test_infer_decimal(P, lines, want):
-    assert P.infer_decimal(lines) == want
+def test_infer_votes(P, line, want):
+    assert P.infer_votes(line) == want
+
+
+def test_page_decimal_needs_three_votes_and_none_against(P):
+    assert P.page_decimal(["a 1,234.5", "b 2.5", "c 3.25"], [0, 1, 2]) == "."
+    assert P.page_decimal(["a 1,234.5", "b 2.5"], [0, 1]) == "auto"
+    assert P.page_decimal(["a 1,234.5", "b 2.5", "c 3.25", "d 4,5"], [0, 1, 2, 3]) == "auto"
+    assert P.page_decimal(["a 1.234,5", "b 2,5", "c 3,25"], [0, 1, 2]) == ","
+    assert P.page_decimal(["Website version 2.5", "x 1.234"], [0, 1]) == "auto"
+    assert P.page_decimal(["a 1,234.5", "b 2.5", "c 3.25"], [0]) == "auto"
 
 
 def test_find_bounded(P):
