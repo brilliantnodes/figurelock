@@ -11,3 +11,5 @@
 - DESIGN.md v2, README, results page, report and verify tools written; mutation: all survivors killed (full rerun at the end).
 
 Next: finish Studio run, report, verify, results page, final mutation run, README numbers, push.
+- 11:36 Studio evaluation done (900 runs); 11:55 92 runs that hit Studio's deploy rate limit redone. Report built (docs/results.json): FigureLock 0 wrong of 219 scored runs (95% CI 0-1.7%), baselines 10/14/13 wrong; coverage 78% vs ~95%.
+- 12:00 final mutation run: 133/133 caught. 867 direct tests pass. README results filled. Sampled on-chain verification running (Studio rate limit 500 requests/hour).

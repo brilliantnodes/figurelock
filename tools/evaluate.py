@@ -116,7 +116,7 @@ def send_wait(role, addr, fn, fargs, seconds):
 def attempt(role, design, t, n, run=0):
     code = (ROOT / CODE[design]).read_text()
     try:
-        dtx, addr, dr = S.deploy(role, code, [])
+        dtx, addr, dr = S._backoff(lambda: S.deploy(role, code, []), "deploy")
         if dr.get("execution") != "SUCCESS" or not addr:
             raise RuntimeError(f"deploy {dr.get('status')} {dr.get('execution')}")
     except Exception as e:
@@ -213,17 +213,32 @@ def main():
         old = json.loads(OUT.read_text())
         if old.get("labels_sha256") == rec["labels_sha256"] and all(old["designs"].get(d, {}).get("code_sha256") == codes[d] for d in DESIGNS):
             rec["runs"], rec["started"] = old["runs"], old["started"]
+            rec["validators"] = old.get("validators") or rec["validators"]
             rec.setdefault("resumed", []).append(utc())
-            done = {(r["design"], r["trap"], r.get("run", 0)) for r in old["runs"]}
+            if "--redo-infra" in args:  # runs whose last attempt failed on Studio's side (never taken) are done again
+                last = {}
+                for r in sorted(old["runs"], key=lambda r: r["attempt"]):
+                    last[(r["design"], r["trap"], r.get("run", 0))] = r
+                redo = {k for k, r in last.items() if r["status"] in SC.INFRA[:3]}
+                rec["runs"] = [r for r in old["runs"] if (r["design"], r["trap"], r.get("run", 0)) not in redo]
+                rec.setdefault("redone_after_studio_failure", []).extend(sorted(f"{a}:{b}:{c}" for a, b, c in redo))
+                log(f"redoing {len(redo)} runs whose last attempt was a Studio failure (their failed attempts are dropped)")
+            done = {(r["design"], r["trap"], r.get("run", 0)) for r in rec["runs"]}
             jobs = [j for j in jobs if (j[0], j[1]["id"], j[2]) not in done]
             log(f"resuming: {len(done)} runs recorded, {len(jobs)} to do")
         else:
             log("record from different labels or code: not resumed")
             sys.exit(2)
 
+    local = threading.local()
+    free = list(roles)
+
     def one(i_job):
         i, (d, t, k) = i_job
-        role = roles[i % THREADS]
+        if not hasattr(local, "role"):  # one account per worker thread: no two sends share a nonce sequence
+            with LOCK:
+                local.role = free.pop()
+        role = local.role
         rows = [attempt(role, d, t, 0, k)]
         if rows[-1]["status"] in SC.INFRA[:3] + SC.NO_CONSENSUS:  # not taken: resend once on a fresh contract, keep both
             rows.append(attempt(role, d, t, 1, k))

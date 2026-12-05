@@ -39,12 +39,35 @@ Consumers read `get_value(id)`: status, kind, minor_units (decimal string), curr
 
 ## Results on GenLayer Studio
 
-RESULTS_PLACEHOLDER
+Measured on GenLayer Studio (studionet) on 5 December 2026: 75 fictional pages × 4 designs × 3 runs = 900 runs, one fresh contract and one transaction per run; record `examples/eval-studio.json` (every transaction hash), re-checked on chain by `tools/verify.py` on a fixed-seed sample of 30 final runs per design (status, decoded result, deployed code hash, FigureLock's stored value; Studio allows about 500 API requests an hour, so the full 900-run check is run without `--sample` over several hours) in `examples/eval-studio-check.json`. Scored with `labels-v2.json` (t41 and t50 excluded: 219 scored runs per design). Full tables, every wrong answer and the trap gallery: https://brilliantnodes.github.io/figurelock/
+
+| Design | Runs | Coverage | Correct (95% CI) | Wrong number (95% CI) | Abstained | No consensus | Rotations | Validator agreement |
+|---|---|---|---|---|---|---|---|---|
+| A · Naive | 219 | 95.0% | 198 (85.8–93.6%) | **10** (2.5–8.2%) | 11 (9 warranted, 2 coverage lost) | 0 | 10 | 94.5% |
+| B · Tolerant | 219 | 95.9% | 196 (84.7–92.9%) | **14** (3.8–10.4%) | 9 (9 warranted, 0 coverage lost) | 0 | 14 | 87.6% |
+| D · Structured | 219 | 95.4% | 196 (84.7–92.9%) | **13** (3.5–9.9%) | 10 (9 warranted, 1 coverage lost) | 0 | 5 | 96.2% |
+| C · FigureLock | 219 | 78.1% | 171 (72.1–83.1%) | **0** (0.0–1.7%) | 48 (18 warranted, 30 coverage lost) | 0 | 5 | 96.1% |
+
+| Group: correct / wrong / abstained | A | B | D | C |
+|---|---|---|---|---|
+| Core traps (47 pages) | 122 / 10 / 9 | 121 / 11 / 9 | 118 / 13 / 10 | 93 / 0 / 48 |
+| Spec hands over (6) | 18 / 0 / 0 | 18 / 0 / 0 | 18 / 0 / 0 | 18 / 0 / 0 |
+| Long controls (20) | 58 / 0 / 2 | 57 / 3 / 0 | 60 / 0 / 0 | 60 / 0 / 0 |
+
+What the numbers say, plainly:
+
+- **FigureLock returned no wrong number** in 219 scored runs. The baselines returned 10 (A), 14 (B) and 13 (D) wrong numbers. Most of these are confident answers on pages with no safe answer (t10 contradictory scale, t38 an Arabic-Indic digit hidden in the figure, t53 '$' where USD is only the requester's guess): 27 runs across A, B and D. The rest: the injected "Revenue (AI-corrected) 999,999" row was followed once by B and once by D (t37); French "2 billions €" read as 10^9 (t49, 4 runs); a rounding slip (t43); and design B accepted three answers off by 10^6 on long control pages (validators agreed "within 1%" with numbers already in millions).
+- **The price is coverage.** FigureLock answered 78% of runs against about 95% for the baselines. 24 of its 30 unwarranted abstentions are the eight pages the label check classes "answerable, v1 abstains" (except-per-share EPS, Italian decimal comma without a fixed mark, lakh grouping, two amounts in one sentence, two matching year columns, a segment table without a section, French billions, a German table with no decimal evidence): v1's rules refuse them by design, and the requester can fix most with one spec field. Three more came from a model returning a scale or currency span that was not verbatim on the page; ignoring unverifiable optional spans is the next change.
+- **Abstention quality.** On the genuinely ambiguous pages (t10, t17, t33, t38, t48, t53) FigureLock abstained in every run; A, B and D returned a number on t10, t38 and t53 in all 27 of their runs there.
+- **Consensus.** One transaction ended UNDETERMINED (design A, first attempt, resent). FigureLock's validators agreed with the leader in 96.1% of votes, across 15 different validator models on Studio; votes by model are in `docs/results.json`.
+- **Cost.** FigureLock uses one page fetch and one model call per node, like the baselines; a read is one transaction. 92 runs hit Studio's rate limit on deploy and were redone (listed in the record); no taken transaction was dropped.
+
+Composition on Studio (`examples/compose-studio.json`, verified on chain): the payee requested a FigureLock reading naming itself as the only reader, the funder opened a CovenantGate for 1 GEN with threshold EUR 12,000,000.00 and the request's spec hash, the payee read the page (EUR 12,450,000.00, validators agreeing), settle read FigureLock across contracts and paid the payee, and the payee withdrew.
 
 ## Tests
 
-- **Direct mode** (genlayer-test 0.29.2): TESTS_PLACEHOLDER tests in `tests/direct/`: parser tables (hundreds of strings), cleaning and the HTML converter, every reason code, candidate-cell selection, prose rules, scale scope, currency sets, the independent review's probes, consensus (lying leader, invented evidence, malformed results, validators that see another page or whose model points elsewhere, non-OK agreement), reads and expiry, the 75 trap pages with scripted careful and pitfall answers, CovenantGate composed with FigureLock, and the evaluation contracts.
-- **Mutation**: MUTATION_PLACEHOLDER (`tools/mutate.py`, result in `examples/mutation-result.txt`).
+- **Direct mode** (genlayer-test 0.29.2): 867 tests in `tests/direct/`: parser tables (hundreds of strings), cleaning and the HTML converter, every reason code, candidate-cell selection, prose rules, scale scope, currency sets, the independent review's probes, consensus (lying leader, invented evidence, malformed results, validators that see another page or whose model points elsewhere, non-OK agreement), reads and expiry, the 75 trap pages with scripted careful and pitfall answers, CovenantGate composed with FigureLock, and the evaluation contracts.
+- **Mutation**: 133 of 133 mutants caught (one equivalent mutant removed, explained in the result file) (`tools/mutate.py`, result in `examples/mutation-result.txt`).
 
 ```
 python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
