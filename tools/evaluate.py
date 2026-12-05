@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The FigureLock evaluation on GenLayer Studio (adapted from Brilliant Nodes' MAC Desk tools/probe.py):
-three designs over the same 40 fictional trap pages, one fresh contract per run.
+designs over the same fictional pages (83 since the final audit), one fresh contract per run.
 
   A  naive: the model returns the number; gl.eq_principle.prompt_non_comparative   contracts/eval/naive_number.py
   B  the model returns the number; validators accept within 1%                    contracts/eval/tolerant_number.py

@@ -144,7 +144,7 @@ fetch("results.json").then(r=>r.json()).then(R=>{
   const S=R.summary||{}, measured=R.status==="measured";
   const tiles=document.getElementById("tiles");
   function tile(b,s){const t=el("div",{class:"tile"});t.appendChild(el("b",{},b));t.appendChild(el("span",{},s));tiles.appendChild(t);}
-  if(!measured){tile("83","fictional pages: 63 traps and 20 long controls");tile("4","designs compared, 3 runs each");tile("pending","Studio results are being recorded");
+  if(!measured){tile("83","fictional pages: 62 traps and 21 controls");tile("4","designs compared, 3 runs each");tile("pending","Studio results are being recorded");
     document.getElementById("results-sub").innerHTML+=' <span class="pending">Studio run pending: the numbers below fill in when it is recorded.</span>';}
   else{
     const c=S.C, base=["A","B","D"].map(d=>S[d]).filter(Boolean);
