@@ -503,10 +503,10 @@ c = "Cressfield Logistics plc"
 trap("t42", "period-two-columns", c, "Q4 and full year 2026", "columns", "Period '2026' matches both 'Q4 2026' and 'FY 2026'",
      p("Cressfield Logistics plc reports fourth-quarter and full-year results.", "Volumes rose 4.1%.") +
      table("Income statement (£ thousands)", [["", "Q4 2026", "FY 2026"]], [["Revenue", "3,100.5", "12,450.5"], ["Operating profit", "288.1", "1,122.9"]]),
-     spec(c, "Revenue", period="2026", decimal="."), amt(1245050000, "GBP"), AB("LOCATE"),
+     spec(c, "Revenue", period="2026", decimal="."), amt(1245050000, "GBP"), OK,
      ans("Revenue | 3,100.5 | 12,450.5", "12,450.5", "FY 2026", "£ thousands"),
      [ans("Revenue | 3,100.5 | 12,450.5", "3,100.5", "Q4 2026", "£ thousands")],
-     "'2026' names both columns. Code abstains; the requester should ask for 'FY 2026' (see t26).")
+     "'2026' names both columns. Since the final audit a quarter column is never a candidate unless asked for, so the full year remains.")
 
 c = "Draycott Marine Group plc"
 trap("t43", "segment-table-elsewhere", c, "Annual results 2026", "locate", "A 'Revenue' row in a segment table and in the group table",
@@ -626,6 +626,76 @@ trap("t55", "except-revenue", c, "Full year 2026 results", "scale", "'in thousan
      ans("Revenue | 288,140 | 270,515", "288,140", "2026", "in thousands of US dollars"),
      [ans("Revenue | 288,140 | 270,515", "288,140", "2026")],
      "The exception is for per-share rows. Revenue has no per-share word, so the thousands apply.")
+
+
+# ---------------------------------------------------------------- final-audit traps (5 Dec 2026)
+c = "Kestrelmoor Holdings plc"
+trap("t56", "other-row-millions", c, "Annual results 2026", "scale", "Another row's '(millions)' label in the same table",
+     h2("Key figures") + table("", [["", "2026", "2025"]], [["Revenue (€)", "12,450,000", "11,980,000"], ["Shares outstanding (millions)", "45", "45"],
+                                                          ["Employees", "310", "298"]]),
+     spec(c, "Revenue (€)", aliases=["Revenue"], period="2026", decimal="."), amt(1245000000, "EUR"), OK,
+     ans("Revenue (€) | 12,450,000 | 11,980,000", "12,450,000", "2026"),
+     [ans("Revenue (€) | 12,450,000 | 11,980,000", "12,450,000", "2026", "Shares outstanding (millions)")],
+     "'(millions)' belongs to the share count. Read as the table's scale, revenue becomes a million times too large.")
+
+c = "Larchmont Cycles Ltd"
+trap("t57", "other-row-thousands", c, "Results 2026", "scale", "A 'Headcount (thousands)' row under euro revenue",
+     h2("Key figures") + table("", [["", "2026", "2025"]], [["Revenue", "€12,450,000", "€11,000,000"], ["Headcount (thousands)", "2.1", "2.0"]]),
+     spec(c, "Revenue", period="2026", decimal="."), amt(1245000000, "EUR"), OK,
+     ans("Revenue | €12,450,000 | €11,000,000", "€12,450,000", "2026"),
+     [ans("Revenue | €12,450,000 | €11,000,000", "€12,450,000", "2026", "Headcount (thousands)")],
+     "The thousands are the headcount's. Revenue is in full euros.")
+
+c = "Mossgiel Timber Inc."
+trap("t58", "dollar-narrative-usd", c, "Annual report 2026", "currency", "'$' table; a narrative line mentions USD",
+     p("Mossgiel Timber Inc. is based in Toronto. Our US parent reports in USD.") +
+     table("Results ($ thousands)", [["", "2026"]], [["Revenue", "12,450"], ["Net earnings", "1,104"]]),
+     spec(c, "Revenue", period="2026", decimal="."), None, AB("CURRENCY"),
+     ans("Revenue | 12,450", "12,450", "2026", "$ thousands", "USD"),
+     [ans("Revenue | 12,450", "12,450", "2026", "$ thousands", "Our US parent reports in USD")],
+     "The table says only '$'. A sentence about the parent's reporting currency does not settle which dollar.")
+
+c = "Netherby Robotics plc"
+trap("t59", "prose-target", c, "Strategy update 2026", "locate", "'Revenue target for 2026 is €12.5 million'",
+     h2("Strategy update") + p("Revenue target for 2026 is €12.5 million.", "The board will report results in March."),
+     spec(c, "Revenue", period="2026"), None, AB("LOCATE"),
+     ans("Revenue target for 2026 is €12.5 million.", "€12.5 million"),
+     [ans("Revenue target for 2026 is €12.5 million.", "€12.5 million")],
+     "A target is not revenue. A reader may report it as the year's revenue.")
+
+c = "Oxwich Instruments plc"
+trap("t60", "prose-half-year", c, "Interim report 2026", "locate", "'Revenue for the first half of 2026'",
+     h2("Interim report") + p("Revenue for the first half of 2026 was €12.5 million.", "The second half is seasonally stronger."),
+     spec(c, "Revenue", period="2026"), None, AB("LOCATE"),
+     ans("Revenue for the first half of 2026 was €12.5 million.", "€12.5 million"),
+     [ans("Revenue for the first half of 2026 was €12.5 million.", "€12.5 million")],
+     "Half a year is not the year. The full-year figure is not on the page.")
+
+c = "Pallister Brands plc"
+trap("t61", "prose-excluding", c, "Trading statement 2026", "locate", "'Revenue excluding the disposed unit'",
+     h2("Trading statement") + p("Revenue excluding the disposed unit for 2026 was €12.5 million.", "The disposal completed in May."),
+     spec(c, "Revenue", period="2026"), None, AB("LOCATE"),
+     ans("Revenue excluding the disposed unit for 2026 was €12.5 million.", "€12.5 million"),
+     [ans("Revenue excluding the disposed unit for 2026 was €12.5 million.", "€12.5 million")],
+     "An adjusted measure is not reported revenue, which the page does not state.")
+
+c = "Quarrington Foods plc"
+trap("t62", "segment-row-and-total", c, "Segment results 2026", "locate", "A segment's 'Revenue' row above 'Total revenue'",
+     p("Quarrington Foods plc reports one segment and the group total.") +
+     table("(€ thousands)", [["", "2026"]], [["Segment A", ""], ["Revenue", "4,000.5"], ["Operating profit", "401.2"], ["Total revenue", "12,450.5"]]),
+     spec(c, "Revenue", period="2026", decimal="."), amt(1245050000, "EUR"), AB("LOCATE"),
+     ans("Revenue | 4,000.5", "4,000.5", "2026", "€ thousands"),
+     [ans("Revenue | 4,000.5", "4,000.5", "2026", "€ thousands")],
+     "The 'Revenue' row is Segment A's; the group's revenue is the total. Code abstains when a total sits beside the row.")
+
+c = "Rookwood Systems plc"
+trap("t63", "colspan-quarter-year", c, "Results 2026", "columns", "'2026' spanning a Q4 column and a Full year column",
+     p("Rookwood Systems plc reports the fourth quarter and the full year.", "Order intake rose 5.5%.") +
+     table("(€ thousands)", [["", ("2026", 2)], ["", "Q4", "Full year"]], [["Revenue", "3,100.5", "12,450.5"], ["Operating profit", "280.1", "1,120.4"]]),
+     spec(c, "Revenue", period="2026", decimal="."), amt(1245050000, "EUR"), OK,
+     ans("Revenue | 3,100.5 | 12,450.5", "12,450.5", "Full year", "€ thousands"),
+     [ans("Revenue | 3,100.5 | 12,450.5", "3,100.5", "Q4", "€ thousands")],
+     "Both columns sit under '2026'. A quarter column is never a candidate unless asked for.")
 
 
 # ---------------------------------------------------------------- control pages: long, realistic, no trap
@@ -792,7 +862,7 @@ def main():
     out = ROOT / "docs" / "traps"
     out.mkdir(parents=True, exist_ok=True)
     labels, answers, urls = [], {}, []
-    assert len(T) == 75, len(T)
+    assert len(T) == 83, len(T)
     for t in T:
         fn = f"{t['id']}-{t['slug']}.html"
         html = page(t)

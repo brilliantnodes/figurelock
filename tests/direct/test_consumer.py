@@ -73,6 +73,7 @@ def at(w, seconds):
 
 
 def reading(w, page=REV_PAGE, model=REV_OK, **kw):
+    kw.setdefault("max_age_minutes", 600)
     serve(w, page, model)
     return w.fl.request_and_read(URL, sj(**kw))["id"]
 
@@ -226,6 +227,24 @@ def test_reading_made_before_the_gate_opened_does_not_count(w):
     serve(w)
     w.fl.read(rid)
     assert w.gate.settle(g)["outcome"] == "PAID"
+
+
+def test_final_reading_refused_at_open(w):
+    rid = reading(w, max_age_minutes=0)
+    with pytest.raises(Exception) as e:
+        open_gate(w, rid)
+    assert "never expires" in str(e.value)
+
+
+def test_payee_must_be_able_to_read(w):
+    serve(w)
+    rid = w.fl.request(URL, sj(readers=["0x" + "33" * 20]))["id"]
+    with pytest.raises(Exception) as e:
+        open_gate(w, rid)
+    assert "payee cannot read" in str(e.value)
+    serve(w)
+    rid2 = w.fl.request(URL, sj(readers=[w.payee_hex]))["id"]
+    assert open_gate(w, rid2) >= 0
 
 
 def test_gate_views_and_constructor(w, direct_deploy):

@@ -17,7 +17,9 @@ def block(text: str) -> str:
     return text[a:b]
 
 
-TARGETS = ("contracts/figurelock.py", "contracts/eval/naive_number.py", "contracts/eval/tolerant_number.py", "contracts/eval/structured_number.py")
+# The evaluation contracts (designs A, B, D) keep the parser block they were measured with (commit c39659f): they use only
+# its page cleaning, which has not changed since, and keeping them byte-identical keeps that evaluation valid.
+TARGETS = ("contracts/figurelock.py",)
 
 
 def main():

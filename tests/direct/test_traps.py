@@ -68,8 +68,8 @@ def test_validator_rejects_pitfall_leader(env, tid):
 
 
 def test_corpus_shape():
-    assert DOC["fictional"] is True and len(LABELS) == 75
-    assert len({t["id"] for t in LABELS}) == 75 and len({t["company"] for t in LABELS}) == 75
+    assert DOC["fictional"] is True and len(LABELS) == 83
+    assert len({t["id"] for t in LABELS}) == 83 and len({t["company"] for t in LABELS}) == 83
     for t in LABELS:
         html = (ROOT / "docs" / "traps" / t["file"]).read_text()
         assert "Fictional company, for demonstration" in html and "not real figures" in html
@@ -78,7 +78,7 @@ def test_corpus_shape():
         assert (t["expected"]["status"] == "OK") <= (t["truth"] is not None)
         assert t["request"]["entity"] == t["company"] and t["snippet"] is not None and t["pitfall"]
     urls = (ROOT / "tools" / "urls.txt").read_text().split()
-    assert len(urls) == 78 and all(u.startswith("https://brilliantnodes.github.io/figurelock/") for u in urls)
+    assert len(urls) == 86 and all(u.startswith("https://brilliantnodes.github.io/figurelock/") for u in urls)
 
 
 def test_corpus_mix():

@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-V1 = ROOT / "docs" / "traps" / "labels.json"
+V1 = ROOT / "docs" / "traps" / "labels-v1.json"
 ANSWERABLE_V1_ABSTAINS = {"t05", "t14", "t16", "t21", "t42", "t43", "t44", "t52", "t49"}
 AMBIGUOUS = {"t10", "t17", "t33", "t38", "t48", "t53"}
 EXCLUDED = {"t41": "no period requested: the request is under-specified (respecify with a period to test it)",

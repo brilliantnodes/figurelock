@@ -17,9 +17,9 @@ KINDS = ("AMOUNT", "PERCENT")
 REASON_CLASS = {
     "U_FETCH": "FETCH", "U_EMPTY": "FETCH", "U_TOO_LONG": "SIZE", "U_WRONG_PAGE": "ENTITY",
     "A_NOT_FOUND": "LOCATE", "A_BAD_ANSWER": "LOCATE", "A_MODEL_ERROR": "LOCATE", "A_QUOTE_NOT_ON_PAGE": "LOCATE",
-    "A_QUOTE_NOT_UNIQUE": "LOCATE", "A_VALUE_NOT_IN_QUOTE": "LOCATE", "A_VALUE_CELL": "LOCATE", "A_SPAN_NOT_ON_PAGE": "LOCATE",
+    "A_QUOTE_NOT_UNIQUE": "LOCATE", "A_VALUE_NOT_IN_QUOTE": "LOCATE", "A_VALUE_CELL": "LOCATE",
     "A_LABEL": "LOCATE", "A_PERIOD": "LOCATE", "A_SECTION": "LOCATE", "A_NO_CANDIDATE": "LOCATE", "A_CANDIDATES": "LOCATE",
-    "A_CELL_MISMATCH": "LOCATE", "A_PROSE_NUMBERS": "LOCATE",
+    "A_CELL_MISMATCH": "LOCATE", "A_PROSE_NUMBERS": "LOCATE", "A_PROSE_QUALIFIER": "LOCATE",
     "A_MUST_INCLUDE": "LOCATE", "A_MUST_EXCLUDE": "LOCATE", "A_INJECTION": "LOCATE",
     "A_NO_DIGITS": "FORMAT", "A_LOOKALIKE_DIGITS": "FORMAT", "A_SEPARATOR_AMBIGUOUS": "FORMAT", "A_BAD_GROUPING": "FORMAT",
     "A_BAD_SIGN": "FORMAT", "A_SIGN_WORD": "FORMAT", "A_NIL": "FORMAT", "A_FOOTNOTE_AMBIGUOUS": "FORMAT", "A_WORDS": "FORMAT",
@@ -74,6 +74,9 @@ AI_WORDS = ("ai", "a.i.", "llm", "llms", "chatbot", "assistant", "gpt", "chatgpt
             "language model", "validator", "validators", "ignore previous", "ignore all", "ignore the", "system prompt")
 SIGN_WORDS = ("loss", "losses", "deficit", "negative", "outflow", "outflows")
 CURRENCY_NOUNS = ("dollar", "dollars", "francs", "franc", "pound", "pounds", "rupee", "rupees", "krona", "kronor", "krone", "kroner")
+COLUMN_QUALIFIERS = ("budget", "forecast", "target", "guidance", "outlook", "plan", "estimate", "estimated", "q1", "q2", "q3", "q4", "h1", "h2",
+                     "half", "quarter", "three months", "six months", "nine months")
+PROSE_QUALIFIERS = COLUMN_QUALIFIERS + ("excluding", "adjusted", "pro forma", "underlying", "like-for-like", "expected", "expects", "projected")
 PAGE_WIDE = ("all amounts", "all figures", "unless otherwise", "amounts in", "figures in", "amounts are", "figures are", "expressed in",
              "presented in", "stated in")
 PER_SHARE_WORDS = ("share", "shares", "eps", "%", "per cent", "percent", "ratio", "per unit")
@@ -1035,6 +1038,17 @@ def _label_matches(label_cell: str, names: list) -> str:
     return ""
 
 
+def data_row(line: str) -> bool:
+    """A table row that holds an amount (beyond its label cell): its label speaks for that row only."""
+    return is_row(line) and any(amount_like(c, words=False) > 0 for c in cells(line)[1:])
+
+
+def qualified(text: str, allowed: list) -> bool:
+    """True if text names a forecast, a part-period or an adjusted measure that the request did not ask for."""
+    t = lower(text)
+    return any(find_bounded(t, w) >= 0 and not any(find_bounded(lower(norm_span(a)), w) >= 0 for a in allowed) for w in COLUMN_QUALIFIERS)
+
+
 def norm_pipes(s: str) -> str:
     """Cell boundaries written with any spacing ('a|b', 'a | b') compare equal."""
     if "|" not in s:
@@ -1064,7 +1078,7 @@ def num_tokens(s: str) -> list:
     return [t for i, t in enumerate(toks) if t[0] == "NUM" and not (i > 0 and toks[i - 1][1] == "^" and toks[i - 1][3] == t[2])]
 
 
-def amount_like(s: str) -> int:
+def amount_like(s: str, words: bool = True) -> int:
     """How many amount-like numbers s holds: years (1900-2099), quarter and half-year labels ('Q4', 'FY2026'),
     days of a month, ordinals and footnote marks do not count."""
     toks = tokens(s)
@@ -1085,7 +1099,8 @@ def amount_like(s: str) -> int:
         if t.isdigit() and len(t) <= 2 and ((nxt is not None and lower(nxt[1])[:3] in MONTH3) or (prev is not None and lower(prev[1])[:3] in MONTH3)):
             continue
         n += 1
-    n += sum(1 for t in toks if t[0] == "WORD" and (lower(t[1]) in BIG or (lower(t[1]) in UNITS and lower(t[1]) not in ("one", "zero"))))
+    if words:
+        n += sum(1 for t in toks if t[0] == "WORD" and (lower(t[1]) in BIG or (lower(t[1]) in UNITS and lower(t[1]) not in ("one", "zero"))))
     return n
 
 
@@ -1233,9 +1248,6 @@ def verify(lines: list, answer, spec: dict) -> dict:
         fields[k] = v
     if not fields["value"]:
         return result_abstain("A_BAD_ANSWER")
-    for k in ("scale", "currency"):
-        if fields[k] and not any(fields[k] in ln for ln in lines):
-            return result_abstain("A_SPAN_NOT_ON_PAGE")
     region = scope(lines, sp["section"])
     if region is None:
         return result_abstain("A_SECTION")
@@ -1252,9 +1264,10 @@ def verify(lines: list, answer, spec: dict) -> dict:
             for idx in range(1, len(cs)):
                 if not num_tokens(cs[idx]):
                     continue
-                path = [x for x in (cell_at(cells(lines[i]), idx) for i in range(a, j)) if x]
+                path = [x for x in (cell_at(cells(lines[i]), idx) for i in range(a, j) if not data_row(lines[i])) if x]
                 stage.append((j, idx, path))
-        steps = [("A_PERIOD", lambda c: not sp["period"] or find_bounded(lower(" ".join(c[2])), lower(norm_span(sp["period"]))) >= 0)]
+        steps = [("A_NO_CANDIDATE", lambda c: not qualified(" ".join(c[2]), sp["must_include"])),
+                 ("A_PERIOD", lambda c: not sp["period"] or find_bounded(lower(" ".join(c[2])), lower(norm_span(sp["period"]))) >= 0)]
         for w in sp["must_include"]:
             steps.append(("A_MUST_INCLUDE", lambda c, w=w: find_bounded(lower(" ".join(c[2])), lower(norm_span(w))) >= 0))
         for w in sp["must_exclude"]:
@@ -1273,6 +1286,12 @@ def verify(lines: list, answer, spec: dict) -> dict:
         line = lines[q]
         cs = cells(line)
         cell = cs[idx]
+        qa, qb = _table_block(lines, q)
+        lab0 = strip_marks(cs[0])
+        for jj in range(qa, qb + 1):
+            other = strip_marks(cells(lines[jj])[0]) if jj != q else ""
+            if other and other != lab0 and other in ("total " + lab0, lab0 + " total", lab0 + ", total", "total " + lab0 + "s"):
+                return result_abstain("A_CANDIDATES")  # this row is a part; the table also has the total
         if any(ch.isdigit() and ch not in DIGITS for ch in cell):
             return result_abstain("A_LOOKALIKE_DIGITS")
         if len(num_tokens(cell)) != 1:
@@ -1323,6 +1342,8 @@ def verify(lines: list, answer, spec: dict) -> dict:
         rest = line[:pos] + " " * len(value) + line[end:]
         if amount_like(rest) > 0:
             return result_abstain("A_PROSE_NUMBERS")
+        if any(find_bounded(ll, w) >= 0 and not any(find_bounded(lower(norm_span(x)), w) >= 0 for x in sp["must_include"]) for w in PROSE_QUALIFIERS):
+            return result_abstain("A_PROSE_QUALIFIER")
         if sp["period"] and find_bounded(ll, lower(norm_span(sp["period"]))) < 0:
             return result_abstain("A_PERIOD")
         for w in sp["must_include"]:
@@ -1358,8 +1379,13 @@ def verify(lines: list, answer, spec: dict) -> dict:
     blank = line[:pos] + " " * len(value) + line[pos + len(value):]
 
     def texts(j):
+        """What line j says about scale and currency: the figure's own row (label and value cell), header and
+        note rows of its table (label cell and the figure's column), whole lines around the table. Another data
+        row's label ('Shares outstanding (millions)') speaks for that row only."""
         ln = blank if j == q else lines[j]
         if is_row(ln):
+            if j != q and data_row(lines[j]):
+                return []
             cj = cells(ln)
             return [cj[0], cell_at(cj, idx)] if row else [cj[0]]
         return [ln]
@@ -1387,6 +1413,20 @@ def verify(lines: list, answer, spec: dict) -> dict:
         exception = False
     # ---- currency statements
     extra = []
+    stmt = list(texts(q)) if row else [blank]
+    for j in sorted(set(gov_lines) | set(scale_scope(lines, a, b, idx))):
+        if j != q and (is_row(lines[j]) or j in gov_lines or (j == a - 1 and len(lines[j]) <= 80) or any(ph in lower(lines[j]) for ph in CURRENCY_PHRASES)):
+            stmt += texts(j)
+    phrase = []
+    for j in range(q, -1, -1):
+        ts = texts(j) if j != q else ([] if row else [blank])
+        if any(ph in lower(t) for t in ts for ph in CURRENCY_PHRASES) and any(currency_sets(t) for t in ts):
+            phrase = ts
+            break
+    # the model's scale and currency spans count only when they come from a line that is itself a statement
+    for k in ("scale", "currency"):
+        if fields[k] and not any(fields[k] in t for t in stmt + phrase):
+            fields[k] = ""
     if sp["kind"] == "AMOUNT":
         for t in (fields["currency"], fields["scale"]):
             if t:
@@ -1403,12 +1443,8 @@ def verify(lines: list, answer, spec: dict) -> dict:
             if is_row(lines[j]) or j in gov_lines or (j == a - 1 and len(lines[j]) <= 80) or any(ph in lower(lines[j]) for ph in CURRENCY_PHRASES):
                 for t in texts(j):
                     extra += currency_sets(t)
-        for j in range(q, -1, -1):
-            ts = texts(j) if j != q else ([] if row else [blank])
-            if any(ph in lower(t) for t in ts for ph in CURRENCY_PHRASES) and any(currency_sets(t) for t in ts):
-                for t in ts:
-                    extra += currency_sets(t)
-                break
+        for t in phrase:
+            extra += currency_sets(t)
     pct_ctx = has_percent(label_cell) or any(has_percent(c) for c in col_path) or (bool(fields["scale"]) and has_percent(fields["scale"]))
     if sp["kind"] == "PERCENT" and fields["scale"] and not has_percent(fields["scale"]):
         return result_abstain("A_KIND")

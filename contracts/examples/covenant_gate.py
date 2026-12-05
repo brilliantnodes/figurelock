@@ -125,6 +125,11 @@ class CovenantGate(gl.Contract):
             raise gl.vm.UserError("the FigureLock request must be for an AMOUNT")
         if not isinstance(spec_sha256, str) or v.get("spec_sha256") != spec_sha256.lower():
             raise gl.vm.UserError("spec_sha256 does not match the FigureLock request")
+        if v.get("status") == "OK" and not v.get("expires_at"):
+            raise gl.vm.UserError("this reading is final and never expires: it can never be read after the gate opens")
+        readers = v.get("readers") or []
+        if readers and payee.lower() not in readers and payee.lower() != v.get("requested_by"):
+            raise gl.vm.UserError("the payee cannot read this FigureLock request: name it in readers")
         i = int(self.count)
         if i >= MAX_GATES:
             raise gl.vm.UserError("full")

@@ -56,6 +56,14 @@ https://brilliantnodes.github.io/figurelock/traps/t52-stray-decimal.html
 https://brilliantnodes.github.io/figurelock/traps/t53-dollar-other-on-page.html
 https://brilliantnodes.github.io/figurelock/traps/t54-table-and-highlight.html
 https://brilliantnodes.github.io/figurelock/traps/t55-except-revenue.html
+https://brilliantnodes.github.io/figurelock/traps/t56-other-row-millions.html
+https://brilliantnodes.github.io/figurelock/traps/t57-other-row-thousands.html
+https://brilliantnodes.github.io/figurelock/traps/t58-dollar-narrative-usd.html
+https://brilliantnodes.github.io/figurelock/traps/t59-prose-target.html
+https://brilliantnodes.github.io/figurelock/traps/t60-prose-half-year.html
+https://brilliantnodes.github.io/figurelock/traps/t61-prose-excluding.html
+https://brilliantnodes.github.io/figurelock/traps/t62-segment-row-and-total.html
+https://brilliantnodes.github.io/figurelock/traps/t63-colspan-quarter-year.html
 https://brilliantnodes.github.io/figurelock/traps/c01-control.html
 https://brilliantnodes.github.io/figurelock/traps/c02-control.html
 https://brilliantnodes.github.io/figurelock/traps/c03-control.html

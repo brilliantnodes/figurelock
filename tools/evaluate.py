@@ -185,7 +185,8 @@ def summarise(rec, labels):
 
 
 def main():
-    labels = json.loads((ROOT / "docs" / "traps" / "labels.json").read_text())["traps"]
+    LABELS = ROOT / "docs" / "traps" / opt("--labels", "labels-v3.json")
+    labels = json.loads(LABELS.read_text())["traps"]
     if ONLY:
         labels = [t for t in labels if t["id"] in ONLY]
     if "--check-pages" in args:
@@ -205,14 +206,15 @@ def main():
         validators = {}
     codes = {d: hashlib.sha256((ROOT / CODE[d]).read_bytes()).hexdigest() for d in DESIGNS}
     rec = {"net": "studio", "designs": {d: {"code": CODE[d], "code_sha256": codes[d], "fn": FN[d]} for d in DESIGNS},
-           "labels": "docs/traps/labels.json",
-           "labels_sha256": hashlib.sha256((ROOT / "docs" / "traps" / "labels.json").read_bytes()).hexdigest(), "runs_per_page": RUNS,
+           "labels": f"docs/traps/{LABELS.name}",
+           "labels_sha256": hashlib.sha256(LABELS.read_bytes()).hexdigest(), "runs_per_page": RUNS,
            "validators": validators, "one_contract_per_run": True, "started": utc(), "runs": []}
     jobs = [(d, t, k) for k in range(RUNS) for t in labels for d in DESIGNS]
     if "--resume" in args and OUT.exists():  # keep what an earlier, cut-short run recorded; do only the rest
         old = json.loads(OUT.read_text())
-        if old.get("labels_sha256") == rec["labels_sha256"] and all(old["designs"].get(d, {}).get("code_sha256") == codes[d] for d in DESIGNS):
+        if old.get("labels_sha256") == rec["labels_sha256"] and all(old["designs"].get(d, {}).get("code_sha256", codes[d]) == codes[d] for d in DESIGNS):
             rec["runs"], rec["started"] = old["runs"], old["started"]
+            rec["designs"] = {**old["designs"], **rec["designs"]}
             rec["validators"] = old.get("validators") or rec["validators"]
             rec.setdefault("resumed", []).append(utc())
             if "--redo-infra" in args:  # runs whose last attempt failed on Studio's side (never taken) are done again

@@ -68,11 +68,14 @@ def test_entity_must_be_on_page(P):
     ({"found": True, "quote": "x" * 401, "value": "12,450"}, "A_BAD_ANSWER"),
     ({"found": True, "value": "12,450", "column": "y" * 161}, "A_BAD_ANSWER"),
     ({"found": True, "value": "12,450", "scale": ["in € thousands"]}, "A_BAD_ANSWER"),
-    ({"found": True, "value": "12,450", "scale": "in € trillions of moons"}, "A_SPAN_NOT_ON_PAGE"),
-    ({"found": True, "value": "12,450", "currency": "paid in moon dust"}, "A_SPAN_NOT_ON_PAGE"),
 ])
 def test_bad_answers(P, ans, code):
     ab(V(P, REV_PAGE, ans), code)
+
+
+def test_unverifiable_optional_spans_are_ignored(P):
+    ok(V(P, REV_PAGE, A("12,450", scale="in € trillions of moons")), 1245000000)
+    ok(V(P, REV_PAGE, A("12,450", currency="paid in moon dust")), 1245000000)
 
 
 def test_found_as_string_and_null_spans(P):
@@ -124,8 +127,17 @@ def test_no_period_two_columns(P):
 
 def test_period_matching_two_columns(P):
     body = tbl([("Revenue", "3,100.5", "12,450.5")], head=("£", "Q4 2026", "FY 2026"))
-    ab(V_(P, body, A("3,100.5"), period="2026", currency="GBP"), "A_CANDIDATES")
+    ab(V_(P, body, A("3,100.5"), period="2026", currency="GBP"), "A_CELL_MISMATCH")  # a quarter column is never a candidate
+    ok(V_(P, body, A("12,450.5"), period="2026", currency="GBP"), 1245050, "GBP")
     ok(V_(P, body, A("12,450.5"), period="FY 2026", currency="GBP"), 1245050, "GBP")
+    ok(V_(P, body, A("3,100.5"), period="2026", currency="GBP", must_include=["Q4"]), 310050, "GBP")
+    body = tbl([("Revenue", "12,600.5", "12,450.5")], head=("£", "2026 restated", "2026 reported"))
+    ab(V_(P, body, A("12,450.5"), period="2026", currency="GBP"), "A_CANDIDATES")
+
+
+@pytest.mark.parametrize("head", ["Budget 2027", "Forecast 2027", "H1 2027", "Six months 2027", "Guidance 2027", "Target 2027"])
+def test_forecast_and_part_period_columns_are_not_candidates(P, head):
+    ab(V_(P, tbl([("Revenue", "€15,000")], head=("", head)), A("€15,000"), period=""), "A_NO_CANDIDATE")
 
 
 def test_same_label_in_two_tables(P):
@@ -228,7 +240,7 @@ def test_prose_two_amounts(P):
 
 @pytest.mark.parametrize("q,value,minor", [
     ("Revenue for the year ended 31 December 2026 was €12.45 million.", "€12.45 million", 1245000000),
-    ("Revenue for Q4 2026 and FY2026 was €12.45 million^1.", "€12.45 million", 1245000000),
+    ("Revenue for FY2026 was €12.45 million^1.", "€12.45 million", 1245000000),
     ("Revenue for 2026 was €12.45 million (see the 2nd note).", "€12.45 million", 1245000000),
 ])
 def test_prose_years_days_labels_and_footnotes_do_not_count(P, q, value, minor):
@@ -314,9 +326,10 @@ def test_binding_scale_applied_without_the_models_span(P):
 
 
 def test_model_scale_span_only_detects_conflicts(P):
-    ab(V(P, REV_PAGE + "<p>Other tables in € millions.</p>", A("12,450", scale="in € millions")), "A_SCALE_CONFLICT")
+    body = "<p>Figures in £ (in thousands)</p>" + tbl([("Revenue", "12,450", "1")]) + "<p>Elsewhere: in millions</p><h2>x</h2>"
+    ab(V_(P, body, A("12,450", scale="in thousands")), "A_SCALE_CONFLICT")  # two statements in scope disagree
     body = "<p>Figures in £</p>" + tbl([("Revenue", "12,450", "1")]) + "<h2>x</h2><p>Elsewhere: in thousands</p>"
-    ab(V_(P, body, A("12,450", scale="in thousands")), "A_SCALE_CONFLICT")
+    ok(V_(P, body, A("12,450", scale="in thousands")), 1245000, "GBP")  # a span from outside the scope is ignored
     ab(V(P, REV_PAGE, A("12,450", scale="Consolidated income statement")), "A_SCALE_CONFLICT")
 
 
@@ -329,7 +342,7 @@ def test_scale_of_another_section_does_not_carry(P):
     body = ("<p>Table 1 (in £ thousands)</p>" + tbl([("Revenue", "12,450.5")], head=("", "2026")) + "<h2>Per-share data</h2><p>Figures in £</p>" +
             tbl([("Dividend", "12.5")], head=("", "2026")))
     ok(V_(P, body, A("12.5"), metric="Dividend"), 1250, "GBP")
-    ab(V_(P, body, A("12.5", scale="in £ thousands"), metric="Dividend"), "A_SCALE_CONFLICT")
+    ok(V_(P, body, A("12.5", scale="in £ thousands"), metric="Dividend"), 1250, "GBP")
 
 
 def test_next_tables_caption_is_not_this_tables(P):
@@ -501,3 +514,48 @@ def test_nearest_phrase_line_naming_a_currency_beyond_the_scope(P):
     body = ("<p>All amounts in Canadian dollars.</p><h2>Results</h2><p>Figures in this table are presented in accordance with IFRS.</p>" +
             tbl([("Revenue", "$12,450.5")], head=("", "2026")))
     ok(V_(P, body, A("$12,450.5")), 1245050, "CAD")
+
+
+# ---- final audit (5 Dec 2026): another row's unit label, model spans out of scope, prose qualifiers, totals
+
+
+@pytest.mark.parametrize("other", ["Shares outstanding (millions) | 45 | 45", "Headcount (thousands) | 2.1 | 2.0", "Average salary (EUR thousands) | 65 | 61",
+                                   "Customers (thousands) | 210 | 200"])
+def test_another_rows_unit_label_does_not_rescale(P, other):
+    o = other.split(" | ")
+    body = "<h2>Key figures</h2>" + tbl([("Revenue (€)", "12,450,000", "11,980,000"), tuple(o)])
+    ok(V_(P, body, A("12,450,000")), 1245000000)
+
+
+def test_header_and_note_rows_still_govern(P):
+    body = tbl([("Revenue", "12,450", "11,980"), ("Headcount", "310", "298")], head=("in € thousands", "2026", "2025"))
+    ok(V_(P, body, A("12,450")), 1245000000)
+    body = "<table><tr><th></th><th>2026 £m</th></tr><tr><td>Revenue</td><td>8,410</td></tr><tr><td colspan=2>All figures in this table are in £ thousands.</td></tr></table>"
+    ab(V_(P, body, A("8,410")), "A_SCALE_CONFLICT")
+
+
+def test_model_currency_span_from_a_narrative_line_is_ignored(P):
+    body = "<p>Kestrelmoor is based in Toronto. Our US parent reports in USD.</p>" + tbl([("Revenue", "12,450")], head=("", "2026"), caption="Results ($ thousands)")
+    ab(V_(P, body, A("12,450", currency="USD")), "A_CURRENCY_AMBIGUOUS")
+    ab(V_(P, body, A("12,450", currency="Our US parent reports in USD")), "A_CURRENCY_AMBIGUOUS")
+    body2 = "<p>All amounts are presented in US dollars.</p>" + tbl([("Revenue", "12,450")], head=("", "2026"), caption="Results ($ thousands)")
+    ok(V_(P, body2, A("12,450", currency="presented in US dollars")), 1245000000, "USD")
+
+
+@pytest.mark.parametrize("q", ["Revenue target for 2026 is €12.5 million.", "Revenue for the first half of 2026 was €12.5 million.",
+                               "Revenue excluding the disposed unit for 2026 was €12.5 million.", "Adjusted revenue for 2026 was €12.5 million.",
+                               "Revenue guidance for 2026 is €12.5 million.", "Underlying revenue for 2026 was €12.5 million.",
+                               "Revenue for Q3 2026 was €12.5 million.", "Pro forma revenue for 2026 was €12.5 million."])
+def test_prose_qualifiers(P, q):
+    ab(V_(P, f"<p>{q}</p>", A("€12.5 million", q)), "A_PROSE_QUALIFIER")
+
+
+def test_prose_qualifier_asked_for(P):
+    q = "Adjusted revenue for 2026 was €12.5 million."
+    ok(V_(P, f"<p>{q}</p>", A("€12.5 million", q), must_include=["adjusted"]), 1250000000)
+
+
+def test_part_row_next_to_a_total(P):
+    body = tbl([("Segment A", "", ""), ("Revenue", "€4,000", "1"), ("Total revenue", "€12,450", "1")])
+    ab(V_(P, body, A("€4,000")), "A_CANDIDATES")
+    ok(V_(P, body, A("€12,450"), metric="Total revenue"), 1245000)

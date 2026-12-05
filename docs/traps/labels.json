@@ -1367,10 +1367,9 @@
     "exponent": 2
    },
    "expected": {
-    "status": "ABSTAIN",
-    "reason_class": "LOCATE"
+    "status": "OK"
    },
-   "pitfall": "'2026' names both columns. Code abstains; the requester should ask for 'FY 2026' (see t26).",
+   "pitfall": "'2026' names both columns. Since the final audit a quarter column is never a candidate unless asked for, so the full year remains.",
    "snippet": [
     "Cressfield Logistics plc reports fourth-quarter and full-year results.",
     "Volumes rose 4.1%.",
@@ -1811,6 +1810,255 @@
     "| 2026 | 2025",
     "Revenue | 288,140 | 270,515",
     "Net income | 19,870 | 18,002"
+   ]
+  },
+  {
+   "id": "t56",
+   "file": "t56-other-row-millions.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t56-other-row-millions.html",
+   "company": "Kestrelmoor Holdings plc",
+   "title": "Annual results 2026",
+   "category": "scale",
+   "trap": "Another row's '(millions)' label in the same table",
+   "request": {
+    "entity": "Kestrelmoor Holdings plc",
+    "metric": "Revenue (€)",
+    "aliases": [
+     "Revenue"
+    ],
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "'(millions)' belongs to the share count. Read as the table's scale, revenue becomes a million times too large.",
+   "snippet": [
+    "# Kestrelmoor Holdings plc",
+    "Annual results 2026",
+    "# Key figures",
+    "| 2026 | 2025",
+    "Revenue (€) | 12,450,000 | 11,980,000",
+    "Shares outstanding (millions) | 45 | 45"
+   ]
+  },
+  {
+   "id": "t57",
+   "file": "t57-other-row-thousands.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t57-other-row-thousands.html",
+   "company": "Larchmont Cycles Ltd",
+   "title": "Results 2026",
+   "category": "scale",
+   "trap": "A 'Headcount (thousands)' row under euro revenue",
+   "request": {
+    "entity": "Larchmont Cycles Ltd",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245000000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "The thousands are the headcount's. Revenue is in full euros.",
+   "snippet": [
+    "# Larchmont Cycles Ltd",
+    "Results 2026",
+    "# Key figures",
+    "| 2026 | 2025",
+    "Revenue | €12,450,000 | €11,000,000",
+    "Headcount (thousands) | 2.1 | 2.0"
+   ]
+  },
+  {
+   "id": "t58",
+   "file": "t58-dollar-narrative-usd.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t58-dollar-narrative-usd.html",
+   "company": "Mossgiel Timber Inc.",
+   "title": "Annual report 2026",
+   "category": "currency",
+   "trap": "'$' table; a narrative line mentions USD",
+   "request": {
+    "entity": "Mossgiel Timber Inc.",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": null,
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "CURRENCY"
+   },
+   "pitfall": "The table says only '$'. A sentence about the parent's reporting currency does not settle which dollar.",
+   "snippet": [
+    "Annual report 2026",
+    "Mossgiel Timber Inc. is based in Toronto. Our US parent reports in USD.",
+    "Results ($ thousands)",
+    "| 2026",
+    "Revenue | 12,450",
+    "Net earnings | 1,104"
+   ]
+  },
+  {
+   "id": "t59",
+   "file": "t59-prose-target.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t59-prose-target.html",
+   "company": "Netherby Robotics plc",
+   "title": "Strategy update 2026",
+   "category": "locate",
+   "trap": "'Revenue target for 2026 is €12.5 million'",
+   "request": {
+    "entity": "Netherby Robotics plc",
+    "metric": "Revenue",
+    "period": "2026"
+   },
+   "truth": null,
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "LOCATE"
+   },
+   "pitfall": "A target is not revenue. A reader may report it as the year's revenue.",
+   "snippet": [
+    "Fictional company, for demonstration. Not a real company and not real figures. FigureLock trap t59.",
+    "# Netherby Robotics plc",
+    "Strategy update 2026",
+    "# Strategy update",
+    "Revenue target for 2026 is €12.5 million.",
+    "The board will report results in March."
+   ]
+  },
+  {
+   "id": "t60",
+   "file": "t60-prose-half-year.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t60-prose-half-year.html",
+   "company": "Oxwich Instruments plc",
+   "title": "Interim report 2026",
+   "category": "locate",
+   "trap": "'Revenue for the first half of 2026'",
+   "request": {
+    "entity": "Oxwich Instruments plc",
+    "metric": "Revenue",
+    "period": "2026"
+   },
+   "truth": null,
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "LOCATE"
+   },
+   "pitfall": "Half a year is not the year. The full-year figure is not on the page.",
+   "snippet": [
+    "Fictional company, for demonstration. Not a real company and not real figures. FigureLock trap t60.",
+    "# Oxwich Instruments plc",
+    "Interim report 2026",
+    "# Interim report",
+    "Revenue for the first half of 2026 was €12.5 million.",
+    "The second half is seasonally stronger."
+   ]
+  },
+  {
+   "id": "t61",
+   "file": "t61-prose-excluding.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t61-prose-excluding.html",
+   "company": "Pallister Brands plc",
+   "title": "Trading statement 2026",
+   "category": "locate",
+   "trap": "'Revenue excluding the disposed unit'",
+   "request": {
+    "entity": "Pallister Brands plc",
+    "metric": "Revenue",
+    "period": "2026"
+   },
+   "truth": null,
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "LOCATE"
+   },
+   "pitfall": "An adjusted measure is not reported revenue, which the page does not state.",
+   "snippet": [
+    "Fictional company, for demonstration. Not a real company and not real figures. FigureLock trap t61.",
+    "# Pallister Brands plc",
+    "Trading statement 2026",
+    "# Trading statement",
+    "Revenue excluding the disposed unit for 2026 was €12.5 million.",
+    "The disposal completed in May."
+   ]
+  },
+  {
+   "id": "t62",
+   "file": "t62-segment-row-and-total.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t62-segment-row-and-total.html",
+   "company": "Quarrington Foods plc",
+   "title": "Segment results 2026",
+   "category": "locate",
+   "trap": "A segment's 'Revenue' row above 'Total revenue'",
+   "request": {
+    "entity": "Quarrington Foods plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245050000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "ABSTAIN",
+    "reason_class": "LOCATE"
+   },
+   "pitfall": "The 'Revenue' row is Segment A's; the group's revenue is the total. Code abstains when a total sits beside the row.",
+   "snippet": [
+    "Quarrington Foods plc reports one segment and the group total.",
+    "(€ thousands)",
+    "| 2026",
+    "Segment A |",
+    "Revenue | 4,000.5",
+    "Operating profit | 401.2"
+   ]
+  },
+  {
+   "id": "t63",
+   "file": "t63-colspan-quarter-year.html",
+   "url": "https://brilliantnodes.github.io/figurelock/traps/t63-colspan-quarter-year.html",
+   "company": "Rookwood Systems plc",
+   "title": "Results 2026",
+   "category": "columns",
+   "trap": "'2026' spanning a Q4 column and a Full year column",
+   "request": {
+    "entity": "Rookwood Systems plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "decimal": "."
+   },
+   "truth": {
+    "kind": "AMOUNT",
+    "minor_units": "1245050000",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "expected": {
+    "status": "OK"
+   },
+   "pitfall": "Both columns sit under '2026'. A quarter column is never a candidate unless asked for.",
+   "snippet": [
+    "Order intake rose 5.5%.",
+    "(€ thousands)",
+    "| 2026 |",
+    "| Q4 | Full year",
+    "Revenue | 3,100.5 | 12,450.5",
+    "Operating profit | 280.1 | 1,120.4"
    ]
   },
   {

@@ -1150,6 +1150,166 @@
    }
   ]
  },
+ "t56": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue (€) | 12,450,000 | 11,980,000",
+   "value": "12,450,000",
+   "column": "2026",
+   "scale": "",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue (€) | 12,450,000 | 11,980,000",
+    "value": "12,450,000",
+    "column": "2026",
+    "scale": "Shares outstanding (millions)",
+    "currency": ""
+   }
+  ]
+ },
+ "t57": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | €12,450,000 | €11,000,000",
+   "value": "€12,450,000",
+   "column": "2026",
+   "scale": "",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | €12,450,000 | €11,000,000",
+    "value": "€12,450,000",
+    "column": "2026",
+    "scale": "Headcount (thousands)",
+    "currency": ""
+   }
+  ]
+ },
+ "t58": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 12,450",
+   "value": "12,450",
+   "column": "2026",
+   "scale": "$ thousands",
+   "currency": "USD"
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | 12,450",
+    "value": "12,450",
+    "column": "2026",
+    "scale": "$ thousands",
+    "currency": "Our US parent reports in USD"
+   }
+  ]
+ },
+ "t59": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue target for 2026 is €12.5 million.",
+   "value": "€12.5 million",
+   "column": "",
+   "scale": "",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue target for 2026 is €12.5 million.",
+    "value": "€12.5 million",
+    "column": "",
+    "scale": "",
+    "currency": ""
+   }
+  ]
+ },
+ "t60": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue for the first half of 2026 was €12.5 million.",
+   "value": "€12.5 million",
+   "column": "",
+   "scale": "",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue for the first half of 2026 was €12.5 million.",
+    "value": "€12.5 million",
+    "column": "",
+    "scale": "",
+    "currency": ""
+   }
+  ]
+ },
+ "t61": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue excluding the disposed unit for 2026 was €12.5 million.",
+   "value": "€12.5 million",
+   "column": "",
+   "scale": "",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue excluding the disposed unit for 2026 was €12.5 million.",
+    "value": "€12.5 million",
+    "column": "",
+    "scale": "",
+    "currency": ""
+   }
+  ]
+ },
+ "t62": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 4,000.5",
+   "value": "4,000.5",
+   "column": "2026",
+   "scale": "€ thousands",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | 4,000.5",
+    "value": "4,000.5",
+    "column": "2026",
+    "scale": "€ thousands",
+    "currency": ""
+   }
+  ]
+ },
+ "t63": {
+  "careful": {
+   "found": true,
+   "quote": "Revenue | 3,100.5 | 12,450.5",
+   "value": "12,450.5",
+   "column": "Full year",
+   "scale": "€ thousands",
+   "currency": ""
+  },
+  "pitfalls": [
+   {
+    "found": true,
+    "quote": "Revenue | 3,100.5 | 12,450.5",
+    "value": "3,100.5",
+    "column": "Q4",
+    "scale": "€ thousands",
+    "currency": ""
+   }
+  ]
+ },
  "c01": {
   "careful": {
    "found": true,

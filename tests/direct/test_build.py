@@ -20,8 +20,21 @@ def block(text):
 @pytest.mark.skipif(MUTATING, reason="mutation run")
 def test_parser_copies_are_identical():
     lib = block((ROOT / "lib" / "figurelock_parse.py").read_text())
-    for rel in ("contracts/figurelock.py", "contracts/eval/naive_number.py", "contracts/eval/tolerant_number.py"):
-        assert block((ROOT / rel).read_text()) == lib, rel
+    assert block((ROOT / "contracts" / "figurelock.py").read_text()) == lib
+
+
+def test_evaluation_contracts_clean_pages_like_figurelock():
+    """Designs A, B, D keep the parser block they were measured with; its page cleaning must equal FigureLock's."""
+    import types
+    lib_ns = {}
+    exec(compile(block((ROOT / "lib" / "figurelock_parse.py").read_text()), "lib", "exec"), lib_ns)
+    page = (ROOT / "docs" / "traps" / "c03-control.html").read_text()
+    for rel in ("contracts/eval/naive_number.py", "contracts/eval/tolerant_number.py", "contracts/eval/structured_number.py"):
+        ns = {}
+        exec(compile(block((ROOT / rel).read_text()), rel, "exec"), ns)
+        for f in sorted((ROOT / "docs" / "traps").glob("t*.html"))[::7] + [ROOT / "docs" / "traps" / "c03-control.html"]:
+            h = f.read_text()
+            assert ns["clean_page"](ns["html_to_text"](h)) == lib_ns["clean_page"](lib_ns["html_to_text"](h)), (rel, f.name)
 
 
 def test_depends_header():
