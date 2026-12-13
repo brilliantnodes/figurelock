@@ -590,9 +590,9 @@ def _is_year(tok) -> bool:
 
 def percent_units(s: str, statement: bool = False) -> set:
     """The percent units a text states: "pct" (%, percent, per cent, pct) and "bp" (bp, bps, basis points).
-    An abbreviation bp/bps is a unit after "(" or "[" or after a year; a lower-case "bps" is one also as the whole
-    text or after "in", "," or "/". Elsewhere ("BP plc", a column "BP", "Stake in bp", "Spread BPS") it may be a
-    name and gives "?" (ambiguous). Any unit right after a number that is not a year ("+200 bp parallel up",
+    An abbreviation bp/bps is a unit after "(" or "["; a lower-case "bps" is one also as the whole text or after
+    "in", ",", "/" or a year. An upper-case "BP" is never one (BP plc, "2026 BP" for a business plan). Elsewhere
+    ("Stake in bp", "2026 bp", "Spread BPS", "2026 BPS") it may be a name and gives "?" (ambiguous). Any unit right after a number that is not a year ("+200 bp parallel up",
     "Up 1% scenario") is that number's unit, not the figure's, and gives "?" too.
     statement=True is for text around the figure (section rows, captions, notes, the rest of its line): only
     a unit stated as such counts, directly after "in", "(" or "[", and an ambiguous one is ignored."""
@@ -611,10 +611,10 @@ def percent_units(s: str, statement: bool = False) -> set:
         elif lt == "basis" and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("point", "points"):
             unit, n = "bp", 2
         elif lt in ("bp", "bps", "bp."):
-            definite = (prev in ("(", "[") or (i > 0 and _is_year(toks[i - 1]))
-                        or (t == "bps" and (len(toks) == 1 or prev in ("in", ",", "/"))))
-            if statement and t == "BP":
-                definite = False  # "(BP)" around a table is a ticker, not a unit statement
+            definite = (prev in ("(", "[")
+                        or (t == "bps" and (len(toks) == 1 or prev in ("in", ",", "/") or (i > 0 and _is_year(toks[i - 1])))))
+            if t == "BP":
+                definite = False  # BP plc, a "(BP)" ticker, "2026 BP" (business plan): never a unit
             unit = "bp" if definite else ("" if statement else "?")
         if unit and i > 0 and toks[i - 1][0] == "NUM" and not _is_year(toks[i - 1]):
             unit = "" if statement else "?"  # "+200 bp", "Up 1%": the unit of that number

@@ -219,6 +219,7 @@ def test_has_percent(P):
     assert P.percent_units("% change, in bps") == {"pct", "bp"} and P.percent_units("Revenue") == set()
     # abbreviations that may be names are ambiguous: "BP" as a whole cell, "bp" after "in" (the bp brand), "BPS"
     assert P.percent_units("BP") == {"?"} and P.percent_units("Stake in bp") == {"?"} and P.percent_units("Spread BPS") == {"?"}
+    assert P.percent_units("2026 BP") == {"?"} and P.percent_units("2026 (BP)") == {"?"} and P.percent_units("2026 BPS") == {"?"}
     assert P.percent_units("bps") == {"bp"} and P.percent_units("(BPS)") == {"bp"} and P.percent_units("+200 bp parallel up") == {"?"}
     assert not P.has_percent("Revenue") and not P.has_percent("per capita")
 

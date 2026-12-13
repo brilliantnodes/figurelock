@@ -76,7 +76,7 @@ A third independent check (another separate AI review agent) confirmed the stewa
 | 1 Must fix: the corner of the table's first row reached past later heading rows ("Capital ratios \| 2026 \| 2025") and section rows, so a "Spreads (bps)" corner turned CET1 14.2 into 0.142% | the corner is the label of the nearest heading row above the figure; a section row stops the walk with no corner |
 | 2 Must fix: the model's scale span could set the unit from a section row or caption (also below the figure), and three docs said that could not happen | for a PERCENT request the model's span can only disagree; docs corrected |
 | 3 Must fix: a column header "BP" (a company) was read as basis points | an abbreviation is definite only after "(" or "[", after a number, or as a lower-case "bps" alone or after "in", "," or "/"; "BP", "Stake in bp" and "Spread BPS" are ambiguous and abstain |
-| Should fix: docs said "the request" sets the unit; an ambiguous corner was silently dropped | docs say what the code does; an ambiguous corner abstains for PERCENT and is ignored for AMOUNT |
+| Should fix: docs said "the request" sets the unit; an ambiguous corner was silently dropped | docs say what the code does; an ambiguous corner abstains for PERCENT and is ignored for AMOUNT (superseded by the fourth check: the corner can now only disagree, and an ambiguous corner is ignored) |
 | Not changed | two HTML tables with nothing between them are one block in the cleaned text (true before this change for periods, scale and currency); stated as a limit |
 | Results | 916 direct tests; 170/170 mutants (superseded by the fourth check below) |
 
@@ -88,4 +88,13 @@ A fourth independent check (another separate AI review agent) confirmed the stew
 | 2 Must fix: a unit after a number in a label or heading ("+200 bp parallel up", "Sensitivity to +100 bps") was read as the figure's unit | a unit right after a number that is not a year is ambiguous and abstains |
 | Should fix: a corner "in %" with a basis-points footnote read Cost of risk 35 as 35% | the corner cell can now only disagree; it never sets the unit |
 | Should fix: docs (caption with a number is not read; "rest of its line", not sentence; the "Revenue (per cent)" claim compared with an intermediate commit) | DESIGN 6.2.1 and README corrected; the claim removed |
+| Results | 916 direct tests; 173/173 mutants (superseded by the fifth check below) |
+
+A fifth independent check (another separate AI review agent) confirmed the steward's cases, the sync, the Studio hash, 173/173 mutants and that AMOUNT requests can only abstain more than before, never answer newly. It found one more way to a wrong number:
+
+| Item | Change |
+|---|---|
+| 1 Must fix: "2026 BP" and "2026 (BP)" (business plan columns on European bank strategy tables) read as basis points, turning a CET1 target of 14.0% into 0.14% | an upper-case "BP" is never a unit; after a year only a lower-case "bps" is ("2026 bp" and "2026 BPS" abstain) |
+| 2 Docs: README said a "BP" that may be a name is never read as the unit | now true; README and DESIGN state the rule as coded |
+| Should fix: DESIGN's AMOUNT bullet ("as before") and "lines that hold no number" (a year does not count) | corrected |
 | Results | 916 direct tests (the probes are assertions in `test_units_around_the_table_must_agree` and `test_has_percent`); 173/173 mutants caught (161 contract, 12 CovenantGate); Studio run of u01–u03 on the final contract (`examples/units-studio.json`, all match) |

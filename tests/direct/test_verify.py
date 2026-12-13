@@ -552,6 +552,13 @@ def test_units_around_the_table_must_agree(P):
           kind="PERCENT"), "A_KIND")
     ab(V_(P, tbl([("Spread", "100", "90")], head=("", "2026 (%)", "2025 (%)"), caption="Spreads (in basis points)"),
           A("100", scale="in basis points"), metric="Spread", kind="PERCENT"), "A_UNIT_CONFLICT")
+    # fifth check: "2026 BP" and "2026 (BP)" are business-plan columns, not basis points; "2026 BPS" is ambiguous
+    plan = [("CET1 ratio", "15.1", "14.0"), ("RoTE", "16.2", "17.0")]
+    for h in ("2026 BP", "2026 (BP)", "Dec-2026 BP", "2026 BPS", "2026 bp"):
+        ab(V_(P, tbl(plan, head=("Key targets", "2025A", h)), A("14.0"), metric="CET1 ratio", period="2026", kind="PERCENT"), "A_UNIT_CONFLICT")
+    ab(V_(P, tbl(plan, head=("Key targets", "2025A (%)", "2026 BP (%)")), A("14.0"), metric="CET1 ratio", period="2026", kind="PERCENT"),
+       "A_UNIT_CONFLICT")  # an ambiguous "BP" next to "%" still abstains
+    ok(V_(P, tbl([("Spread", "100", "90")], head=("", "2026 bps", "2025 bps")), A("100"), metric="Spread", kind="PERCENT"), 10000, "")
     # third check: a column named BP, a stake in bp
     ab(V_(P, tbl([("Gearing", "18.0", "22.0", "15.0")], head=("", "Shell", "BP", "TotalEnergies")), A("22.0"), metric="Gearing",
           must_include=["BP"], period="", kind="PERCENT"), "A_UNIT_CONFLICT")

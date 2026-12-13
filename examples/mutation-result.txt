@@ -48,15 +48,15 @@ caught   47 the figure's own heading cells ignored
 caught   48 headings reach past a section row
 caught   49 headings reach past a later sub-heading row
 caught   50 a row of dashes read as a heading row
-caught   51 a unit after a number read as the figure's
-caught   52 a disagreeing note or section row ignored
-caught   53 section-row walk passes unit-less section rows
-caught   54 rows of dashes read as section rows
-caught   55 any mention around the table is a unit statement
-caught   56 model scale span sets a percent unit
-caught   57 whole-text BP and "in bp" read as units
-caught   58 acronyms BP/BPS read as units
-caught   59 a ticker (BP) near the table read as a unit statement
+caught   51 an upper-case BP read as basis points
+caught   52 a unit after a number read as the figure's
+caught   53 a disagreeing note or section row ignored
+caught   54 section-row walk passes unit-less section rows
+caught   55 rows of dashes read as section rows
+caught   56 any mention around the table is a unit statement
+caught   57 model scale span sets a percent unit
+caught   58 "in bp", "2026 bp" and "Spread BPS" read as units
+caught   59 acronyms BP/BPS read as units
 caught   60 percent label brackets hide AMOUNT rows
 caught   61 notes with a figure of their own read as unit statements
 caught   62 precision rounded away
