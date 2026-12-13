@@ -37,3 +37,21 @@ Confirmed: 867 tests, 133/133 mutants, the rescoring, and a separate 20-run on-c
 | 6 Evaluation | t56–t63 appended; labels-v3 frozen and pushed before runs; FigureLock re-run on all 83 pages, A/B/D on the new pages; the first evaluation kept as the superseded record |
 | Results | FigureLock 0 wrong of 243 scored runs (95% CI 0–1.6%), coverage 76.5%; baselines 17/21/20 wrong; 112-transaction on-chain sample all match; composition re-run on the final code and verified; mutation 151/151; 913 tests |
 | Coordinator, after the audit | FigureQuorum (phu1271997/quorum-oracles, commit 50186f0) read and credited in README, DESIGN section 9 and the results page as the closest prior work: same goal (exact integer agreed by validators, integer arithmetic, verbatim quotes), different mechanism (model-supplied value approved by a second model pass and folded over several pinned reports, against code-selected and code-parsed money figures from one live page with exact tuple agreement). QuoteCheck is Senjueth/genlayer-quotecheck, the portal project |
+
+## 4. Steward request and independent units check, 13 December 2026
+
+The portal steward asked for a fix: 100 under a "(basis points)" column header was read as 100%, not 1%, because the header's unit was kept only as a yes/no "percent" flag. Requested: track percent and basis points as units, abstain when they conflict, redeploy, resubmit. First fix (commit eaca06f): units kept as a set from the value, label, column path and the request's scale field; one unit or abstain (A_UNIT_CONFLICT); tests and three fictional pages (`docs/units/u01`–`u03`).
+
+An independent review by a separate AI review agent (not the one that wrote the fix) confirmed the steward's cases, the contract sync and no change on the 306 trap cases, and found:
+
+| Item | Change |
+|---|---|
+| 1 Must fix: mutation patterns for the parser were stale | patterns updated; 6 new mutants for the units logic (conflicting units accepted, header unit as a flag, last mark wins, context ignored, acronyms as units, notes with a figure read as unit statements); 157/157 caught |
+| 2 Must fix: a unit stated in the caption, the corner cell or a note above the table was ignored | for percent requests, the nearest section or header row above the figure, the caption and short statement lines in the scale scope (no amount, at most 160 characters) are read for units |
+| 3 "BP"/"BPS" as company names read as basis points | upper-case forms count only after "(", "[" or "in" |
+| 4 Section rows and the model's scale span | the nearest section row above governs; the model's span joins the set, so a disagreeing span abstains |
+| 5 A label "Net interest spread (bps)" did not match "Net interest spread" | a trailing unit bracket is ignored when matching the label, and still read as a unit |
+| 6 Two marks in one value ("1% bp"), and units in prose | two different marks abstain (A_UNIT_CONFLICT); prose sentences are read for units |
+| 7 Empty header cells take the nearest filled cell to the left | not changed (merged-header heuristic); stated as a limit in README and DESIGN 6.2.1 |
+| 8 Docs | DESIGN 4 and 6.2.1, README results, tests and limits, this section |
+| Results | 916 direct tests; 157/157 mutants; Studio run of u01–u03 on the final contract (`examples/units-studio.json`) |

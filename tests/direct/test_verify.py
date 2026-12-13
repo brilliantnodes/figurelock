@@ -473,6 +473,45 @@ def test_header_units_basis_points_and_percent(P):
     ab(V_(P, tbl([("Spread", "100", "90")], head=("", "2026 (basis points)", "2025 (basis points)")), A("100"), metric="Spread"), "A_KIND")
 
 
+
+def test_units_around_the_table_must_agree(P):
+    """Independent check (13 Dec 2026): units stated in the caption, the corner cell, a section row or a note
+    count too, for PERCENT requests; any disagreement abstains, and acronyms are not units."""
+    pct_head = ("", "2026 (%)", "2025 (%)")
+    ab(V_(P, tbl([("Spread", "100", "90")], head=pct_head, caption="Spreads (in basis points)"), A("100"), metric="Spread", kind="PERCENT"),
+       "A_UNIT_CONFLICT")
+    ab(V_(P, tbl([("Spread", "100", "90")], head=("in %", "2026 (bp)", "2025 (bp)")), A("100"), metric="Spread", kind="PERCENT"),
+       "A_UNIT_CONFLICT")
+    r = V_(P, tbl([("Spread", "100", "90")], head=("(basis points)", "2026", "2025")), A("100"), metric="Spread", kind="PERCENT")
+    assert r["status"] == "OK" and r["minor_units"] == 10000, r
+    r = V_(P, tbl([("Spread", "100", "90")]) + "<p>All spreads are in basis points.</p>", A("100"), metric="Spread", kind="PERCENT")
+    assert r["status"] == "OK" and r["minor_units"] == 10000, r
+    ab(V_(P, tbl([("Spread", "100", "90")], head=pct_head) + "<p>All spreads are in basis points.</p>", A("100"), metric="Spread",
+          kind="PERCENT"), "A_UNIT_CONFLICT")
+    # a nearby sentence with a figure of its own is narrative, not a unit statement
+    r = V_(P, "<p>Our margin rose 2.1% this year.</p>" + tbl([("Spread", "100", "90")], head=("", "2026 (bps)", "2025 (bps)")), A("100"),
+           metric="Spread", kind="PERCENT")
+    assert r["status"] == "OK" and r["minor_units"] == 10000, r
+    # section rows: the nearest one above the figure governs
+    rows = [("Ratios (%)", "", ""), ("CET1 ratio", "14.2", "13.8"), ("Spreads (bp)", "", ""), ("Net interest spread", "145", "150")]
+    r = V_(P, tbl(rows), A("14.2"), metric="CET1 ratio", kind="PERCENT")
+    assert r["status"] == "OK" and r["minor_units"] == 142000, r
+    r = V_(P, tbl(rows), A("145"), metric="Net interest spread", kind="PERCENT")
+    assert r["status"] == "OK" and r["minor_units"] == 14500, r
+    ab(V_(P, tbl(rows), A("14.2", scale="Spreads (bp)"), metric="CET1 ratio", kind="PERCENT"), "A_UNIT_CONFLICT")
+    # acronyms are not units: BP (a company), BPS (book value per share); "(BPS)" is
+    ab(V_(P, tbl([("Spread", "4.5", "4.1")], head=("", "BP 2026", "BP 2025")), A("4.5"), metric="Spread", period="2026", kind="PERCENT"), "A_KIND")
+    ab(V_(P, tbl([("BPS growth", "12.5", "9.0")]), A("12.5"), metric="BPS growth", kind="PERCENT"), "A_KIND")
+    r = V_(P, tbl([("Spread (BPS)", "100", "90")]), A("100"), metric="Spread", kind="PERCENT")
+    assert r["status"] == "OK" and r["minor_units"] == 10000, r
+    # a unit bracket on the row label does not hide the row from its metric
+    r = V_(P, tbl([("Net interest spread (basis points)", "100", "90")]), A("100"), metric="Net interest spread", kind="PERCENT")
+    assert r["status"] == "OK" and r["minor_units"] == 10000, r
+    # prose: the rest of the sentence counts
+    ab(V_(P, "<p>Net interest spread (%): 100 basis points for 2026.</p>", A("100 basis points", "Net interest spread (%): 100 basis points for 2026."),
+          metric="Net interest spread", kind="PERCENT"), "A_UNIT_CONFLICT")
+
+
 def test_precision(P):
     ab(V_(P, tbl([("Revenue", "€0.125", "€0.12")]), A("€0.125")), "A_PRECISION")
 

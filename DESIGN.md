@@ -86,7 +86,7 @@ Agreement: an OK must match the leader's tuple exactly. **Any non-OK agrees with
 | FORMAT | A_NO_DIGITS, A_LOOKALIKE_DIGITS, A_SEPARATOR_AMBIGUOUS, A_BAD_GROUPING, A_BAD_SIGN, A_SIGN_WORD, A_NIL, A_FOOTNOTE_AMBIGUOUS, A_WORDS, A_APPROXIMATE, A_CSS_SIGN, A_UNPARSEABLE |
 | SCALE | A_SCALE_CONFLICT, A_SCALE_AMBIGUOUS, A_SCALE_EXCEPTION |
 | CURRENCY | A_CURRENCY_CONFLICT, A_CURRENCY_MISMATCH, A_CURRENCY_AMBIGUOUS, A_NO_CURRENCY |
-| KIND / RANGE | A_KIND / A_PRECISION, A_TOO_LARGE |
+| KIND / RANGE | A_KIND, A_UNIT_CONFLICT / A_PRECISION, A_TOO_LARGE |
 
 ## 5. Page cleaning (identical on every node)
 
@@ -143,7 +143,21 @@ Sign words ("loss", "deficit", "negative", "outflow") outside the matched label,
 | Approximation | "approximately", "about", "c.", "~", "over", "up to" … → A_APPROXIMATE |
 | Number words | English, "twelve million four hundred and fifty thousand"; anything else → A_WORDS |
 | Scale words | thousand(s), k, '000, (000), tsd, TEUR/k€; million(s), m, mn, mm, mio; billion, bn, b, mrd; trillion, tn. A single letter counts only glued to a number or next to a currency. **"billions"/"trillions" after a number abstain** (A_SCALE_AMBIGUOUS: French and Spanish long scale) |
-| Percent | "%", "per cent", "percent", "pct"; "bp", "bps", "basis points"; kind must match → A_KIND |
+| Percent | "%", "per cent", "percent", "pct" (unit **percent**); "bp", "bps", "basis points" (unit **basis point**). A value keeps the unit it carries; two different marks on one value ("1% bp") → A_UNIT_CONFLICT. Kind must match → A_KIND. See 6.2.1 |
+
+### 6.2.1 Percent units (steward request, 13 December 2026)
+
+A percent figure's unit can be stated on the value itself or around it. FigureLock collects every unit stated for the figure and needs exactly one:
+
+- **Where units are read**: the value cell or prose figure; the row's label; the figure's column path (header rows above it, corner cell included); the request's `scale` field; for PERCENT requests also the nearest section or header row above the figure, the table caption, and short statement lines in the figure's scale scope (at most 160 characters, no amount on them). In prose, the sentence itself.
+- **Values**: percent → exponent 4 (1% = 10,000; 0.01% steps); basis point → exponent 2 relative to percent (100 bp = 1% = 10,000).
+- **One unit or abstain**: no unit → A_KIND; percent and basis points both stated (for example a value "1.00%" under a "(basis points)" header) → **A_UNIT_CONFLICT**. An AMOUNT request whose figure carries any percent unit → A_KIND.
+- **Acronyms**: an upper-case "BP" or "BPS" counts as a unit only directly after "(", "[" or "in"; otherwise it is read as a name (BP plc), not a unit.
+- **Labels**: a label's trailing unit bracket ("Net interest spread (bps)") is ignored when matching the label, and still read as a unit.
+
+Before this change the header's unit was a yes/no flag meaning "percent", so 100 under a "(basis points)" header was read as 100% instead of 1% (portal steward, 13 December 2026). Pages `docs/units/u01`–`u03` show the three cases on Studio ([`examples/units-studio.json`](examples/units-studio.json)).
+
+**Limit**: an empty header cell takes the text of the nearest filled cell to its left (merged-header heuristic), so a unit stated over a neighbouring column can be read for the figure's column too; where that unit conflicts with the figure's own, FigureLock abstains.
 
 ### 6.3 Scale
 

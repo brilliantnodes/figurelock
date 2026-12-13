@@ -565,6 +565,8 @@ def percent_units(s: str) -> set:
     out = set()
     for i, (kind, t, _a, _b) in enumerate(toks):
         lt = lower(t)
+        if lt in ("bp", "bps", "bp.") and t != lt and not (i > 0 and (toks[i - 1][1] in ("(", "[") or lower(toks[i - 1][1]) == "in")):
+            continue  # "BP 2026", "BPS growth": a name or an acronym, not a unit; "(BPS)" and "in BPS" are units
         if t == "%" or lt in PERCENT_WORDS:
             out.add(PERCENT_WORDS.get(lt, "pct"))
         elif lt == "per" and i + 1 < len(toks) and lower(toks[i + 1][1]) == "cent":
@@ -576,6 +578,33 @@ def percent_units(s: str) -> set:
 
 def has_percent(s: str) -> bool:
     return bool(percent_units(s))
+
+
+def _unit(have: str, new: str) -> str:
+    """A value's percent mark: one unit, or "?" when the value carries two different ones ("1% bp")."""
+    return new if have in ("", new) else "?"
+
+
+def context_units(lines: list, q: int, a: int, b: int, idx: int, row: bool, rest: str) -> set:
+    """Percent units stated around a figure, beyond its row label and column headers: in a table, the nearest
+    header or section row above it whose label cell names a unit (a corner cell 'in %', a section row 'Spreads
+    (bp)'); in prose, the rest of its sentence; and the caption and notes in its scale scope that hold no figure
+    of their own ('All spreads are in basis points.'). Used for PERCENT requests: every stated unit must agree."""
+    out = set()
+    if row:
+        for j in range(q - 1, a - 1, -1):
+            if not is_row(lines[j]) or data_row(lines[j]):
+                continue
+            u = percent_units(cells(lines[j])[0])
+            if u:
+                out |= u
+                break
+    else:
+        out |= percent_units(rest)
+    for j in scale_scope(lines, a, b, idx):
+        if (j < a or j > b) and not is_row(lines[j]) and len(lines[j]) <= 160 and amount_like(lines[j]) == 0:
+            out |= percent_units(lines[j])
+    return out
 
 
 # ------------------------------------------------------------------ parse_amount (the number in a value span)
@@ -809,7 +838,7 @@ def parse_value(span: str, decimal: str = "auto") -> dict:
             elif t in ("€", "$", "£", "¥", "₹", "₩"):
                 r["currencies"].append(CURRENCY_TOKENS[t])
             elif t == "%":
-                r["percent"] = "pct"
+                r["percent"] = _unit(r["percent"], "pct")
             elif t in ("~", "≈", "±", "<", ">", "≤", "≥"):
                 r["reason"] = "A_APPROXIMATE"
                 return r
@@ -835,15 +864,15 @@ def parse_value(span: str, decimal: str = "auto") -> dict:
             i += 2
             continue
         if lt == "per" and i + 1 < len(toks) and lower(toks[i + 1][1]) == "cent":
-            r["percent"] = "pct"
+            r["percent"] = _unit(r["percent"], "pct")
             i += 2
             continue
         if lt == "basis" and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("point", "points"):
-            r["percent"] = "bp"
+            r["percent"] = _unit(r["percent"], "bp")
             i += 2
             continue
         if lt in PERCENT_WORDS:
-            r["percent"] = PERCENT_WORDS[lt]
+            r["percent"] = _unit(r["percent"], PERCENT_WORDS[lt])
         elif lt in SCALE_COMPOUND:
             scales.append(SCALE_COMPOUND[lt][0])
             r["currencies"].append((SCALE_COMPOUND[lt][1],))
@@ -966,7 +995,7 @@ def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_cur
     if kind == "PERCENT":
         if not units:
             return result_abstain("A_KIND")
-        if len(units) > 1:
+        if len(units) > 1 or "?" in units:
             return result_abstain("A_UNIT_CONFLICT")
         if p["currencies"] or p["scale"] is not None:
             return result_abstain("A_KIND")
@@ -1036,7 +1065,7 @@ def _table_block(lines: list, q: int) -> tuple:
 
 def _label_matches(label_cell: str, names: list) -> str:
     """The name the row label equals (footnote marks, a trailing colon and a trailing
-    currency/scale bracket ignored), or ''."""
+    currency/scale/unit bracket ignored), or ''."""
     lab = strip_marks(label_cell)
     variants = [lab]
     if lab.endswith(")") and "(" in lab:
@@ -1044,7 +1073,8 @@ def _label_matches(label_cell: str, names: list) -> str:
         inner = lab[k + 1:-1]
         toks = [t for t in tokens(inner) if not (t[0] == "SYM" and t[1] in ("'", "’", ",", "."))]
         if toks and all(lower(t[1]) in ("in", "of") or _is_currency_tok(t) or lower(t[1]) in SCALE_WORDS or lower(t[1]) in SCALE_LETTERS
-                        or lower(t[1]) in SCALE_COMPOUND or t[1] == "000" or t[1] == "%" for t in toks):
+                        or lower(t[1]) in SCALE_COMPOUND or t[1] == "000" or t[1] == "%"
+                        or lower(t[1]) in PERCENT_WORDS or lower(t[1]) in ("percent", "per", "cent", "basis", "point", "points") for t in toks):
             variants.append(lab[:k].strip())
     for nm in names:
         n = strip_marks(nm)
@@ -1465,6 +1495,8 @@ def verify(lines: list, answer, spec: dict) -> dict:
         pct_ctx |= percent_units(c)
     if fields["scale"]:
         pct_ctx |= percent_units(fields["scale"])
+    if sp["kind"] == "PERCENT":
+        pct_ctx |= context_units(lines, q, a, b, idx, row, "" if row else rest)
     if sp["kind"] == "PERCENT" and fields["scale"] and not has_percent(fields["scale"]):
         return result_abstain("A_KIND")
     specific = set()

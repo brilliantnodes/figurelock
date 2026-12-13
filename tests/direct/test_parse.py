@@ -412,3 +412,9 @@ def test_reason_classes_complete(P):
             assert code.startswith("A_") and cls in P.ABSTAIN_CLASSES
     assert P.result_abstain("U_FETCH")["status"] == "UNREADABLE"
     assert P.result_abstain("A_NIL")["status"] == "ABSTAIN"
+
+
+def test_two_units_in_one_value(P):
+    for v in ("1% bp", "100 bp %", "1 per cent bps"):
+        r = P.parse_amount(v, {"kind": "PERCENT"})
+        assert r["status"] == "ABSTAIN" and r["reason"] == "A_UNIT_CONFLICT", (v, r)
