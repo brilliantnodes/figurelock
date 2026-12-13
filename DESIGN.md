@@ -147,17 +147,18 @@ Sign words ("loss", "deficit", "negative", "outflow") outside the matched label,
 
 ### 6.2.1 Percent units (steward request, 13 December 2026)
 
-A percent figure's unit can be stated on the value itself or around it. FigureLock collects every unit stated for the figure and needs exactly one:
+A percent figure's unit can be stated on the value itself or around it. FigureLock keeps the unit itself (percent or basis point), not a yes/no flag, and needs exactly one.
 
-- **Where units are read**: the value cell or prose figure; the row's label; the figure's column path (header rows above it, corner cell included); the request's `scale` field; for PERCENT requests also the nearest section or header row above the figure, the table caption, and short statement lines in the figure's scale scope (at most 160 characters, no amount on them). In prose, the sentence itself.
-- **Values**: percent → exponent 4 (1% = 10,000; 0.01% steps); basis point → exponent 2 relative to percent (100 bp = 1% = 10,000).
-- **One unit or abstain**: no unit → A_KIND; percent and basis points both stated (for example a value "1.00%" under a "(basis points)" header) → **A_UNIT_CONFLICT**. An AMOUNT request whose figure carries any percent unit → A_KIND.
-- **Acronyms**: an upper-case "BP" or "BPS" counts as a unit only directly after "(", "[" or "in"; otherwise it is read as a name (BP plc), not a unit.
-- **Labels**: a label's trailing unit bracket ("Net interest spread (bps)") is ignored when matching the label, and still read as a unit.
+- **What sets the unit**: the value's own mark ("145 bps", "1.2%"); the row's label; the figure's column headers (the header rows above it in its column); the **corner cell** of the table's first row when that row holds column headings ("in % | 2026 | 2025"; not a row of dashes or "nm"); the model's scale span when it is a statement on the page. These count for AMOUNT requests too: an AMOUNT whose figure carries any percent unit → A_KIND.
+- **What can only disagree** (PERCENT requests): the nearest section row above the figure in its table (a row whose value cells are all empty; the walk stops there, whether or not it names a unit), the table's caption and short lines in the figure's scale scope that hold no figure of their own (at most 160 characters), and in prose the rest of the sentence. Only units stated as such count there: directly after "in", "(" or "[" ("All spreads are in basis points.", "Key ratios (%)"). If one of them names a unit the figure does not have, the reading abstains; none of them can set the unit on its own.
+- **Values**: percent → exponent 4 (1% = 10,000); basis points → 100 bp = 1% = 10,000.
+- **One unit or abstain**: no unit → A_KIND; two units (for example "1.00%" under a "(basis points)" header, or "1% bp") → **A_UNIT_CONFLICT**.
+- **Abbreviations**: "bp"/"bps" is a unit after "(" or "[", after a number, as the whole text, or in lower case after "in", "," or "/". Elsewhere ("BP plc", "Spread BPS", "bp Energy") it may be a name: where it sets the unit this is ambiguous and abstains; around the table it is ignored, and so is an upper-case "(BP)" (a ticker).
+- **Labels**: for a PERCENT request a label's trailing unit bracket ("Net interest spread (bps)") is ignored when matching the label, and still read as a unit. For an AMOUNT request only currency and scale brackets are ignored, so "Revenue (per cent)" is not "Revenue".
 
 Before this change the header's unit was a yes/no flag meaning "percent", so 100 under a "(basis points)" header was read as 100% instead of 1% (portal steward, 13 December 2026). Pages `docs/units/u01`–`u03` show the three cases on Studio ([`examples/units-studio.json`](examples/units-studio.json)).
 
-**Limit**: an empty header cell takes the text of the nearest filled cell to its left (merged-header heuristic), so a unit stated over a neighbouring column can be read for the figure's column too; where that unit conflicts with the figure's own, FigureLock abstains.
+**Limits**: an empty header cell takes the text of the nearest filled cell to its left (merged-header heuristic), so a unit stated over a neighbouring column can be read for the figure's column too. A unit statement around a table that does not belong to it ("% change is calculated on unrounded figures" is not one; "Changes are shown in basis points." is) makes a correct reading abstain. A unit stated only in a section row, caption or note gives no reading (A_KIND).
 
 ### 6.3 Scale
 

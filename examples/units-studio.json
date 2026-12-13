@@ -1,37 +1,37 @@
 {
  "net": "studio",
- "started": "2026-12-13 19:28:58",
- "contract_sha256": "6fe29437dc9255815caeba5dc15291c5677c3040c036d4f8cfb46ede2f3c1fa3",
+ "started": "2026-12-13 19:43:12",
+ "contract_sha256": "48e8b211d51ef819bda1f2e4972023f5069723c07660afe79b2e5778fcf8743b",
  "steps": [
   {
    "step": "deploy FigureLock (units fix)",
-   "tx": "0xa5483198e9667e6578944cbccc13471920347895f68dc2e09d68852125a57839",
+   "tx": "0x51dda67d60e64f8a86e27940cee78478b4228e130780b8d1f3a58883b7e189ff",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": null,
    "votes": {
-    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
     "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
-    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
-    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree"
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
    },
-   "address": "0x3E400Fb34422E13Cf76e4dc17ADB4822040FECc5"
+   "address": "0x646f57312157B9114651332324cf6f057680f5E0"
   },
   {
    "step": "request u01",
-   "tx": "0x00f2b093a00274e79042020646257bb04bcbcca8b6d596bec79eef7c7599f94b",
+   "tx": "0x4ceb4bf2f34a60d29899874fe5a6e3464b0e4ce0889326e7972eb1bdfff26bb4",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
     "id": 0
    },
    "votes": {
-    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
-    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
     "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
-    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
-    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
    },
    "page": "https://brilliantnodes.github.io/figurelock/units/u01-header-basis-points.html",
    "spec": {
@@ -43,7 +43,7 @@
   },
   {
    "step": "read u01 (validators agree)",
-   "tx": "0x299961738212d8beb72149303d69429fd5e7cead13aa4849f69a0ddaffd0ab8b",
+   "tx": "0xb0c379c211775929d8800dd8771cac1c802abb08da93d98be9d2bdda14dbdde7",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
@@ -56,38 +56,38 @@
     "metric": "Net interest spread",
     "minor_units": "10000",
     "period": "2026",
-    "read_at": 1797190155,
+    "read_at": 1797191009,
     "readers": [],
     "reason": "",
     "reason_class": "",
-    "requested_by": "0x5c0ecda2b6e0c9a77fd7bb803feb5f60ac203bea",
+    "requested_by": "0x72d8f40b625aa05dac7983b6d09bb30802910312",
     "spec_sha256": "9e7c11b2ac4aa92c10543442c261b19cf5b0b9ea9c56761b566a7fe800779100",
     "status": "OK",
     "url": "https://brilliantnodes.github.io/figurelock/units/u01-header-basis-points.html",
     "version": 1
    },
    "votes": {
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
     "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
-    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
     "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "disagree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
     "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
    }
   },
   {
    "step": "request u02",
-   "tx": "0x55491dadc8bf0516cd54086aa3c8b982e8c52dfe1ab4e71571d883c04b1d8279",
+   "tx": "0x03aa6f0fb51f10932fa7423b86641146297db40437c0e3e424086388fc5e561a",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
     "id": 1
    },
    "votes": {
-    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
-    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
-    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
-    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
-    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
    },
    "page": "https://brilliantnodes.github.io/figurelock/units/u02-header-percent.html",
    "spec": {
@@ -99,7 +99,7 @@
   },
   {
    "step": "read u02 (validators agree)",
-   "tx": "0xd151477e67cde1a8b045cd1b9b04977298378b370a9c6fbcc90f6c94ba6bf1b3",
+   "tx": "0x00325efb7e0df8c8f9ca1d5486cdcfc06367dbf53a6f49e2826de29ae0cf1595",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
@@ -112,38 +112,38 @@
     "metric": "Payout ratio",
     "minor_units": "1000000",
     "period": "2026",
-    "read_at": 1797190174,
+    "read_at": 1797191033,
     "readers": [],
     "reason": "",
     "reason_class": "",
-    "requested_by": "0x5c0ecda2b6e0c9a77fd7bb803feb5f60ac203bea",
+    "requested_by": "0x72d8f40b625aa05dac7983b6d09bb30802910312",
     "spec_sha256": "e9b1231fe57b0315cd299bb5e37fbc6a170862900ac9675b75e1184995bf4df3",
     "status": "OK",
     "url": "https://brilliantnodes.github.io/figurelock/units/u02-header-percent.html",
     "version": 1
    },
    "votes": {
-    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
-    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
-    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
-    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
-    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "disagree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
    }
   },
   {
    "step": "request u03",
-   "tx": "0x732cf8a815864cfe35f16cdc1f09366acb71b7a704986a90cc0180430bebe196",
+   "tx": "0x1870a68fdbd9b3540fab704d83d2c40f1855e00486f12bd518b2116d29b1753a",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
     "id": 2
    },
    "votes": {
-    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
-    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
-    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
-    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree"
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
    },
    "page": "https://brilliantnodes.github.io/figurelock/units/u03-unit-conflict.html",
    "spec": {
@@ -155,7 +155,7 @@
   },
   {
    "step": "read u03 (validators agree)",
-   "tx": "0x8d18d4a676226b13cae677b9ec2269f86be8bda41ceeffc7b494e9d2e7d0e06c",
+   "tx": "0xabec256d383becf2ee1321e7eb4f82e92eaa07b05f39ecadb5bb7b21f9da7bb9",
    "status": "ACCEPTED",
    "execution": "SUCCESS",
    "result": {
@@ -168,22 +168,22 @@
     "metric": "Net interest spread",
     "minor_units": "0",
     "period": "2026",
-    "read_at": 1797190194,
+    "read_at": 1797191070,
     "readers": [],
     "reason": "A_UNIT_CONFLICT",
     "reason_class": "KIND",
-    "requested_by": "0x5c0ecda2b6e0c9a77fd7bb803feb5f60ac203bea",
+    "requested_by": "0x72d8f40b625aa05dac7983b6d09bb30802910312",
     "spec_sha256": "31211acf5008c507749c2c169d3601312fce78208c338dc16f8bb750ca8db881",
     "status": "ABSTAIN",
     "url": "https://brilliantnodes.github.io/figurelock/units/u03-unit-conflict.html",
     "version": 1
    },
    "votes": {
-    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
-    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
-    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
-    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
-    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "timeout"
    }
   }
  ],
@@ -208,11 +208,11 @@
     "metric": "Net interest spread",
     "minor_units": "10000",
     "period": "2026",
-    "read_at": 1797190155,
+    "read_at": 1797191009,
     "readers": [],
     "reason": "",
     "reason_class": "",
-    "requested_by": "0x5c0ecda2b6e0c9a77fd7bb803feb5f60ac203bea",
+    "requested_by": "0x72d8f40b625aa05dac7983b6d09bb30802910312",
     "spec_sha256": "9e7c11b2ac4aa92c10543442c261b19cf5b0b9ea9c56761b566a7fe800779100",
     "status": "OK",
     "url": "https://brilliantnodes.github.io/figurelock/units/u01-header-basis-points.html",
@@ -240,11 +240,11 @@
     "metric": "Payout ratio",
     "minor_units": "1000000",
     "period": "2026",
-    "read_at": 1797190174,
+    "read_at": 1797191033,
     "readers": [],
     "reason": "",
     "reason_class": "",
-    "requested_by": "0x5c0ecda2b6e0c9a77fd7bb803feb5f60ac203bea",
+    "requested_by": "0x72d8f40b625aa05dac7983b6d09bb30802910312",
     "spec_sha256": "e9b1231fe57b0315cd299bb5e37fbc6a170862900ac9675b75e1184995bf4df3",
     "status": "OK",
     "url": "https://brilliantnodes.github.io/figurelock/units/u02-header-percent.html",
@@ -270,11 +270,11 @@
     "metric": "Net interest spread",
     "minor_units": "0",
     "period": "2026",
-    "read_at": 1797190194,
+    "read_at": 1797191070,
     "readers": [],
     "reason": "A_UNIT_CONFLICT",
     "reason_class": "KIND",
-    "requested_by": "0x5c0ecda2b6e0c9a77fd7bb803feb5f60ac203bea",
+    "requested_by": "0x72d8f40b625aa05dac7983b6d09bb30802910312",
     "spec_sha256": "31211acf5008c507749c2c169d3601312fce78208c338dc16f8bb750ca8db881",
     "status": "ABSTAIN",
     "url": "https://brilliantnodes.github.io/figurelock/units/u03-unit-conflict.html",
@@ -283,7 +283,7 @@
    "match": true
   }
  ],
- "contract": "0x3E400Fb34422E13Cf76e4dc17ADB4822040FECc5",
- "finished": "2026-12-13 19:30:04",
+ "contract": "0x646f57312157B9114651332324cf6f057680f5E0",
+ "finished": "2026-12-13 19:44:58",
  "all_match": true
 }

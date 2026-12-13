@@ -559,20 +559,37 @@ def scale_declarations(s: str) -> list:
     return out
 
 
-def percent_units(s: str) -> set:
-    """The percent units a text states: "pct" (%, percent, per cent, pct) and/or "bp" (bp, bps, basis points)."""
+def percent_units(s: str, statement: bool = False) -> set:
+    """The percent units a text states: "pct" (%, percent, per cent, pct) and "bp" (bp, bps, basis points).
+    An abbreviation bp/bps is a unit after "(" or "[", after a number, as the whole text, or in lower case after
+    "in", "," or "/"; elsewhere ("BP plc", "Spread BPS", "bp Energy") it may be a name and gives "?" (ambiguous).
+    statement=True is for text around the figure (section rows, captions, notes, the rest of a sentence): only
+    a unit stated as such counts, directly after "in", "(" or "[", and an ambiguous abbreviation is ignored."""
     toks = tokens(s)
     out = set()
-    for i, (kind, t, _a, _b) in enumerate(toks):
+    i = 0
+    while i < len(toks):
+        t = toks[i][1]
         lt = lower(t)
-        if lt in ("bp", "bps", "bp.") and t != lt and not (i > 0 and (toks[i - 1][1] in ("(", "[") or lower(toks[i - 1][1]) == "in")):
-            continue  # "BP 2026", "BPS growth": a name or an acronym, not a unit; "(BPS)" and "in BPS" are units
-        if t == "%" or lt in PERCENT_WORDS:
-            out.add(PERCENT_WORDS.get(lt, "pct"))
+        prev = lower(toks[i - 1][1]) if i > 0 else ""
+        unit, n = "", 1
+        if t == "%" or lt in ("percent", "pct", "pct."):
+            unit = "pct"
         elif lt == "per" and i + 1 < len(toks) and lower(toks[i + 1][1]) == "cent":
-            out.add("pct")
+            unit, n = "pct", 2
         elif lt == "basis" and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("point", "points"):
-            out.add("bp")
+            unit, n = "bp", 2
+        elif lt in ("bp", "bps", "bp."):
+            definite = (prev in ("(", "[") or (i > 0 and toks[i - 1][0] == "NUM") or len(toks) == 1
+                        or (t == lt and prev in ("in", ",", "/")))
+            if statement and t == "BP":
+                definite = False  # "(BP)" around a table is a ticker, not a unit statement
+            unit = "bp" if definite else ("" if statement else "?")
+        if unit and statement and prev not in ("in", "(", "["):
+            unit = ""
+        if unit:
+            out.add(unit)
+        i += n
     return out
 
 
@@ -585,25 +602,39 @@ def _unit(have: str, new: str) -> str:
     return new if have in ("", new) else "?"
 
 
+def corner_units(lines: list, a: int, q: int) -> set:
+    """Percent units in the corner cell of the table's heading row: its first row, when that row holds column
+    headings ("in % | 2026 | 2025"): no amount, at least one heading, and no dash or "nm" cell (a row of dashes
+    is a data row without data). The corner speaks for every column. An ambiguous abbreviation there
+    ("BP plc") is a name, not a unit."""
+    if q <= a or data_row(lines[a]):
+        return set()
+    vals = [lower(c.strip()) for c in cells(lines[a])[1:]]
+    if not any(vals) or any(v in NIL_WORDS or v in ("nm", "n/m", "n.m.") for v in vals if v):
+        return set()
+    return percent_units(cells(lines[a])[0]) - {"?"}
+
+
 def context_units(lines: list, q: int, a: int, b: int, idx: int, row: bool, rest: str) -> set:
-    """Percent units stated around a figure, beyond its row label and column headers: in a table, the nearest
-    header or section row above it whose label cell names a unit (a corner cell 'in %', a section row 'Spreads
-    (bp)'); in prose, the rest of its sentence; and the caption and notes in its scale scope that hold no figure
-    of their own ('All spreads are in basis points.'). Used for PERCENT requests: every stated unit must agree."""
+    """Percent units stated around a figure, beyond the figure, its row label, its column headers and the
+    table's corner: the nearest section row above it in its table (a row whose value cells are all empty; the
+    walk stops there, unit or not), in prose the rest of its sentence, and unit statements on the lines of its
+    scale scope that hold no figure ("All spreads are in basis points.", a caption "Key ratios (%)"). Only
+    units stated as such count (percent_units statement mode). These can make a PERCENT reading abstain when
+    they disagree with its unit; they never set the unit on their own."""
     out = set()
     if row:
         for j in range(q - 1, a - 1, -1):
-            if not is_row(lines[j]) or data_row(lines[j]):
-                continue
-            u = percent_units(cells(lines[j])[0])
-            if u:
-                out |= u
-                break
+            cs = cells(lines[j])
+            if any(c.strip() for c in cs[1:]):
+                continue  # a data row, a row of dashes or a header row: not a section row
+            out |= percent_units(cs[0], statement=True)
+            break
     else:
-        out |= percent_units(rest)
+        out |= percent_units(rest, statement=True)
     for j in scale_scope(lines, a, b, idx):
         if (j < a or j > b) and not is_row(lines[j]) and len(lines[j]) <= 160 and amount_like(lines[j]) == 0:
-            out |= percent_units(lines[j])
+            out |= percent_units(lines[j], statement=True)
     return out
 
 
@@ -982,11 +1013,12 @@ def result_abstain(code: str) -> dict:
 
 
 def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_currency: list, model_scale: str,
-           percent_ctx=False, exception: bool = False, specific=None) -> dict:
+           percent_ctx=False, exception: bool = False, specific=None, percent_around=None) -> dict:
     """Kind, scale, currency and range for a parsed value (rules K, S1-S7, C1-C5, R). Code applies the
     governing scale statement; the model's scale span can only reveal a conflict. percent_ctx is the set of
-    percent units ("pct", "bp") the validated context states (label, column headers, scale statement); a
-    bare True counts as "pct". The value's own mark and the context must name one unit, or the reading abstains."""
+    percent units ("pct", "bp") the figure's own context states (row label, column headers, the table's corner,
+    the model's scale span); a bare True counts as "pct". The value's own mark and that context must name one
+    unit, or the reading abstains. percent_around (section row, caption, notes) can only reveal a conflict."""
     if percent_ctx is True:
         percent_ctx = {"pct"}
     units = set(percent_ctx or ())
@@ -996,6 +1028,8 @@ def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_cur
         if not units:
             return result_abstain("A_KIND")
         if len(units) > 1 or "?" in units:
+            return result_abstain("A_UNIT_CONFLICT")
+        if percent_around and set(percent_around) - units:
             return result_abstain("A_UNIT_CONFLICT")
         if p["currencies"] or p["scale"] is not None:
             return result_abstain("A_KIND")
@@ -1063,9 +1097,9 @@ def _table_block(lines: list, q: int) -> tuple:
     return a, b
 
 
-def _label_matches(label_cell: str, names: list) -> str:
+def _label_matches(label_cell: str, names: list, kind: str = "AMOUNT") -> str:
     """The name the row label equals (footnote marks, a trailing colon and a trailing
-    currency/scale/unit bracket ignored), or ''."""
+    currency/scale bracket ignored, and for a PERCENT request a percent-unit bracket), or ''."""
     lab = strip_marks(label_cell)
     variants = [lab]
     if lab.endswith(")") and "(" in lab:
@@ -1074,7 +1108,7 @@ def _label_matches(label_cell: str, names: list) -> str:
         toks = [t for t in tokens(inner) if not (t[0] == "SYM" and t[1] in ("'", "’", ",", "."))]
         if toks and all(lower(t[1]) in ("in", "of") or _is_currency_tok(t) or lower(t[1]) in SCALE_WORDS or lower(t[1]) in SCALE_LETTERS
                         or lower(t[1]) in SCALE_COMPOUND or t[1] == "000" or t[1] == "%"
-                        or lower(t[1]) in PERCENT_WORDS or lower(t[1]) in ("percent", "per", "cent", "basis", "point", "points") for t in toks):
+                        or (kind == "PERCENT" and (lower(t[1]) in PERCENT_WORDS or lower(t[1]) in ("percent", "per", "cent", "basis", "point", "points"))) for t in toks):
             variants.append(lab[:k].strip())
     for nm in names:
         n = strip_marks(nm)
@@ -1297,7 +1331,7 @@ def verify(lines: list, answer, spec: dict) -> dict:
     if region is None:
         return result_abstain("A_SECTION")
     names = [sp["metric"]] + list(sp["aliases"])
-    labelled = [j for j in region if is_row(lines[j]) and _label_matches(cells(lines[j])[0], names)]
+    labelled = [j for j in region if is_row(lines[j]) and _label_matches(cells(lines[j])[0], names, sp["kind"])]
     if any(any(find_bounded(lower(lines[j]), w) >= 0 for w in AI_WORDS) for j in labelled):
         return result_abstain("A_INJECTION")
     if labelled:
@@ -1346,7 +1380,7 @@ def verify(lines: list, answer, spec: dict) -> dict:
         value = cell
         pos = sum(len(x) + 1 for x in line.split("|")[:idx]) + (len(line.split("|")[idx]) - len(line.split("|")[idx].lstrip()))
         label_cell = cs[0]
-        matched = _label_matches(label_cell, names)
+        matched = _label_matches(label_cell, names, sp["kind"])
         a, b = _table_block(lines, q)
         row = True
         sign_text = lower(" ".join(cs[1:idx] + cs[idx + 1:]))
@@ -1493,10 +1527,13 @@ def verify(lines: list, answer, spec: dict) -> dict:
     pct_ctx = percent_units(label_cell)
     for c in col_path:
         pct_ctx |= percent_units(c)
+    if row:
+        pct_ctx |= corner_units(lines, a, q)
     if fields["scale"]:
         pct_ctx |= percent_units(fields["scale"])
+    pct_around = set()
     if sp["kind"] == "PERCENT":
-        pct_ctx |= context_units(lines, q, a, b, idx, row, "" if row else rest)
+        pct_around = context_units(lines, q, a, b, idx, row, "" if row else rest)
     if sp["kind"] == "PERCENT" and fields["scale"] and not has_percent(fields["scale"]):
         return result_abstain("A_KIND")
     specific = set()
@@ -1504,7 +1541,7 @@ def verify(lines: list, answer, spec: dict) -> dict:
         for s in currency_sets(ln):
             if len(s) == 1:
                 specific.add(s[0])
-    return finish(p, sp["kind"], sp["currency"], sp["scale"], governing, extra, fields["scale"], pct_ctx, exception, specific)
+    return finish(p, sp["kind"], sp["currency"], sp["scale"], governing, extra, fields["scale"], pct_ctx, exception, specific, pct_around)
 
 
 def evidence_of(answer) -> dict:

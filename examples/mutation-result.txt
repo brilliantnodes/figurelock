@@ -41,118 +41,127 @@ caught   40 conflicting percent units accepted
 caught   41 header and label units ignored (a yes/no flag again)
 caught   42 two marks in one value: the last one wins
 caught   43 units around the table ignored
-caught   44 acronyms BP/BPS read as units
-caught   45 notes with a figure of their own read as unit statements
-caught   46 precision rounded away
-caught   47 no upper bound
-caught   48 JPY with two decimals
-caught   49 '$' means USD
-caught   50 currency conflict ignored
-caught   51 ambiguous currency resolved by sorting
-caught   52 no currency defaults to EUR
-caught   53 entity not checked
-caught   54 found flag not required
-caught   55 row label by containment
-caught   56 colspan header not inherited
-caught   57 conflicting headings allowed
-caught   58 'except' headings applied
-caught   59 fixed scale vs inline not compared
-caught   60 a number's own suffix counts as a heading
-caught   61 validator accepts errors
-caught   62 evidence hash not checked
-caught   63 OK currency not checked
-caught   64 abstain zeros not checked
-caught   65 minor units leading zeros allowed
-caught   66 evidence length not checked
-caught   67 wrong page still asks the model
-caught   68 non-200 pages read
-caught   69 raw HTML uncapped
-caught   70 prompt not fenced
-caught   71 OK re-read before expiry
-caught   72 OK without expiry re-readable
-caught   73 abstentions expire
-caught   74 expiry in seconds not minutes
-caught   75 clock may run backwards
-caught   76 private hosts allowed
-caught   77 http allowed
-caught   78 unknown spec keys allowed
-caught   79 any scale value allowed
-caught   80 percent request with a currency
-caught   81 requester text may hold braces
-caught   82 log not written on read
-caught   83 tie broken by the requester despite another code on the page
-caught   84 request currency trusted over the page
-caught   85 page convention ignored
-caught   86 one vote decides the convention
-caught   87 votes against ignored
-caught   88 convention from the whole page
-caught   89 section ignored
-caught   90 unknown section allowed
-caught   91 label by containment
-caught   92 injected rows on labelled lines allowed
-caught   93 period filter off
-caught   94 must_include filter off
-caught   95 must_exclude filter off
-caught   96 currency filter off
-caught   97 first candidate taken
-caught   98 column path from the wrong column
-caught   99 column path includes rows below
-caught  100 cell with two numbers accepted
-caught  101 lookalike cell accepted
-caught  102 model need not confirm the cell
-caught  103 footnote digits counted in the cell
-caught  104 prose quote need not be on the page
-caught  105 prose quote need not be unique
-caught  106 prose value may repeat
-caught  107 prose value not widened
-caught  108 prose lines addressed to models accepted
-caught  109 prose label not checked
-caught  110 two amounts in a sentence allowed
-caught  111 years counted as amounts
-caught  112 other candidate sentences ignored
-caught  113 prose period not checked
-caught  114 prose quote on a table row allowed
-caught  115 sign words ignored
-caught  116 scope runs past the previous table
-caught  117 next table's caption counted
-caught  118 no page-wide default
-caught  119 any earlier statement is page-wide
-caught  120 inline scale may contradict the table
-caught  121 'except' applied to per-share rows
-caught  122 model scale span unchecked
-caught  123 value's own suffix read as a heading
-caught  124 narrative near the table counted
-caught  125 caption currency ignored
-caught  126 phrase line without a currency stops the search
-caught  127 plural billions read as 10^9
-caught  128 colour-only signs parsed
-caught  129 circled digits glued by NFKC
-caught  130 validator accepts any reading
-caught  131 non-OK accepted against OK
-caught  132 evidence check skipped
-caught  133 evidence check trusts the leader
-caught  134 anyone may read a restricted request
-caught  135 no cooldown for abstentions
-caught  136 cooldown does not grow
-caught  137 abstentions uncapped
-caught  138 OK refreshes counted
-caught  139 another data row's label governs scale
-caught  140 data rows in the column path
-caught  141 number words make a header a data row
-caught  142 forecast and quarter columns are candidates
-caught  143 a part row beside a total accepted
-caught  144 prose qualifiers accepted
-caught  145 model spans from any line
-caught  146 CovenantGate: gate pays below the threshold
-caught  147 CovenantGate: gate ignores currency
-caught  148 CovenantGate: gate ignores expiry
-caught  149 CovenantGate: gate accepts readings made before it opened
-caught  150 CovenantGate: gate pays on an abstention
-caught  151 CovenantGate: gate does not pin the spec
-caught  152 CovenantGate: gate refunds before the deadline
-caught  153 CovenantGate: gate accepts final readings
-caught  154 CovenantGate: gate accepts payees that cannot read
-caught  155 CovenantGate: gate pays the funder on success
-caught  156 CovenantGate: gate accepts zero escrow
-caught  157 CovenantGate: withdraw leaves the credit
-157 of 157 mutants caught (equivalent mutants removed from the list: 1, 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway)
+caught   44 units around the table set the unit (notes, captions, section rows)
+caught   45 a disagreeing note or section row ignored
+caught   46 section-row walk passes unit-less section rows
+caught   47 rows of dashes read as section rows
+caught   48 any mention around the table is a unit statement
+caught   49 corner cell ignored
+caught   50 a first row of dashes read as a corner
+caught   51 acronyms BP/BPS read as units
+caught   52 a ticker (BP) near the table read as a unit statement
+caught   53 percent label brackets hide AMOUNT rows
+caught   54 notes with a figure of their own read as unit statements
+caught   55 precision rounded away
+caught   56 no upper bound
+caught   57 JPY with two decimals
+caught   58 '$' means USD
+caught   59 currency conflict ignored
+caught   60 ambiguous currency resolved by sorting
+caught   61 no currency defaults to EUR
+caught   62 entity not checked
+caught   63 found flag not required
+caught   64 row label by containment
+caught   65 colspan header not inherited
+caught   66 conflicting headings allowed
+caught   67 'except' headings applied
+caught   68 fixed scale vs inline not compared
+caught   69 a number's own suffix counts as a heading
+caught   70 validator accepts errors
+caught   71 evidence hash not checked
+caught   72 OK currency not checked
+caught   73 abstain zeros not checked
+caught   74 minor units leading zeros allowed
+caught   75 evidence length not checked
+caught   76 wrong page still asks the model
+caught   77 non-200 pages read
+caught   78 raw HTML uncapped
+caught   79 prompt not fenced
+caught   80 OK re-read before expiry
+caught   81 OK without expiry re-readable
+caught   82 abstentions expire
+caught   83 expiry in seconds not minutes
+caught   84 clock may run backwards
+caught   85 private hosts allowed
+caught   86 http allowed
+caught   87 unknown spec keys allowed
+caught   88 any scale value allowed
+caught   89 percent request with a currency
+caught   90 requester text may hold braces
+caught   91 log not written on read
+caught   92 tie broken by the requester despite another code on the page
+caught   93 request currency trusted over the page
+caught   94 page convention ignored
+caught   95 one vote decides the convention
+caught   96 votes against ignored
+caught   97 convention from the whole page
+caught   98 section ignored
+caught   99 unknown section allowed
+caught  100 label by containment
+caught  101 injected rows on labelled lines allowed
+caught  102 period filter off
+caught  103 must_include filter off
+caught  104 must_exclude filter off
+caught  105 currency filter off
+caught  106 first candidate taken
+caught  107 column path from the wrong column
+caught  108 column path includes rows below
+caught  109 cell with two numbers accepted
+caught  110 lookalike cell accepted
+caught  111 model need not confirm the cell
+caught  112 footnote digits counted in the cell
+caught  113 prose quote need not be on the page
+caught  114 prose quote need not be unique
+caught  115 prose value may repeat
+caught  116 prose value not widened
+caught  117 prose lines addressed to models accepted
+caught  118 prose label not checked
+caught  119 two amounts in a sentence allowed
+caught  120 years counted as amounts
+caught  121 other candidate sentences ignored
+caught  122 prose period not checked
+caught  123 prose quote on a table row allowed
+caught  124 sign words ignored
+caught  125 scope runs past the previous table
+caught  126 next table's caption counted
+caught  127 no page-wide default
+caught  128 any earlier statement is page-wide
+caught  129 inline scale may contradict the table
+caught  130 'except' applied to per-share rows
+caught  131 model scale span unchecked
+caught  132 value's own suffix read as a heading
+caught  133 narrative near the table counted
+caught  134 caption currency ignored
+caught  135 phrase line without a currency stops the search
+caught  136 plural billions read as 10^9
+caught  137 colour-only signs parsed
+caught  138 circled digits glued by NFKC
+caught  139 validator accepts any reading
+caught  140 non-OK accepted against OK
+caught  141 evidence check skipped
+caught  142 evidence check trusts the leader
+caught  143 anyone may read a restricted request
+caught  144 no cooldown for abstentions
+caught  145 cooldown does not grow
+caught  146 abstentions uncapped
+caught  147 OK refreshes counted
+caught  148 another data row's label governs scale
+caught  149 data rows in the column path
+caught  150 number words make a header a data row
+caught  151 forecast and quarter columns are candidates
+caught  152 a part row beside a total accepted
+caught  153 prose qualifiers accepted
+caught  154 model spans from any line
+caught  155 CovenantGate: gate pays below the threshold
+caught  156 CovenantGate: gate ignores currency
+caught  157 CovenantGate: gate ignores expiry
+caught  158 CovenantGate: gate accepts readings made before it opened
+caught  159 CovenantGate: gate pays on an abstention
+caught  160 CovenantGate: gate does not pin the spec
+caught  161 CovenantGate: gate refunds before the deadline
+caught  162 CovenantGate: gate accepts final readings
+caught  163 CovenantGate: gate accepts payees that cannot read
+caught  164 CovenantGate: gate pays the funder on success
+caught  165 CovenantGate: gate accepts zero escrow
+caught  166 CovenantGate: withdraw leaves the credit
+166 of 166 mutants caught (equivalent mutants removed from the list: 1, 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway)

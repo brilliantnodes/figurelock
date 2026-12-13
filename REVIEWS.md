@@ -47,11 +47,24 @@ An independent review by a separate AI review agent (not the one that wrote the 
 | Item | Change |
 |---|---|
 | 1 Must fix: mutation patterns for the parser were stale | patterns updated; 6 new mutants for the units logic (conflicting units accepted, header unit as a flag, last mark wins, context ignored, acronyms as units, notes with a figure read as unit statements); 157/157 caught |
-| 2 Must fix: a unit stated in the caption, the corner cell or a note above the table was ignored | for percent requests, the nearest section or header row above the figure, the caption and short statement lines in the scale scope (no amount, at most 160 characters) are read for units |
+| 2 Must fix: a unit stated in the caption, the corner cell or a note above the table was ignored | for percent requests, the nearest section row, the caption and short statement lines in the scale scope (no amount, at most 160 characters) are read for units (narrowed after the second check, below) |
 | 3 "BP"/"BPS" as company names read as basis points | upper-case forms count only after "(", "[" or "in" |
-| 4 Section rows and the model's scale span | the nearest section row above governs; the model's span joins the set, so a disagreeing span abstains |
+| 4 Section rows and the model's scale span | the nearest section row above is read; the model's span joins the set, so a disagreeing span abstains |
 | 5 A label "Net interest spread (bps)" did not match "Net interest spread" | a trailing unit bracket is ignored when matching the label, and still read as a unit |
 | 6 Two marks in one value ("1% bp"), and units in prose | two different marks abstain (A_UNIT_CONFLICT); prose sentences are read for units |
 | 7 Empty header cells take the nearest filled cell to the left | not changed (merged-header heuristic); stated as a limit in README and DESIGN 6.2.1 |
 | 8 Docs | DESIGN 4 and 6.2.1, README results, tests and limits, this section |
-| Results | 916 direct tests; 157/157 mutants; Studio run of u01–u03 on the final contract (`examples/units-studio.json`) |
+| Results | 916 direct tests; 157/157 mutants (superseded by the second check below) |
+
+A second independent check (a separate AI review agent, not the one that wrote either round) confirmed the steward's three cases, the contract sync and the Studio record's contract hash, and found that the first round's context reading could itself produce confident wrong numbers. All its items were applied:
+
+| Item | Change |
+|---|---|
+| 1 Must fix: the section-row walk skipped unit-less section rows and treated a row of dashes or "nm" as a section row, so a farther "Spreads (bp)" turned a bare 14.2 under "in %" into 0.142% | the walk stops at the nearest section row (value cells all empty), unit or not; rows with any value, dashes included, are skipped; the corner cell of the heading row is read directly (not a first row of dashes) |
+| 2 Must fix: a note with no figure ("Our stake in BP is unchanged.", "Source: bp Energy Outlook.", the next table's intro "spreads in basis points") could set a bare value's unit | units around the table (section row, caption, notes, the rest of a sentence) can only make a reading abstain, never set its unit; only units stated as such count there (after "in", "(" or "["), and an ambiguous abbreviation or an upper-case "(BP)" ticker is ignored |
+| 3 Docs claimed the corner cell was in the column path, and that the nearest section row governs | DESIGN 6.2.1, README and this section rewritten to what the code does; the corner cell now counts for AMOUNT requests too (a corner "in %" over an amount table abstains, A_KIND) |
+| Should fix: AMOUNT readings changed ("Spread BPS" in a € thousands table read as €145,000; a "Revenue (per cent)" row taken as "Revenue") | an abbreviation that may be a name gives an ambiguous unit, so an AMOUNT abstains (A_KIND) and a PERCENT abstains (A_UNIT_CONFLICT); percent-unit label brackets are ignored only for PERCENT requests |
+| Should fix: "upper-case BP/BPS" in the docs did not match the code (any spelling not all lower case) | docs state the rule as coded |
+| Should fix: a "%" in passing ("% change is calculated on unrounded figures") made the steward's table abstain | only units stated after "in", "(" or "[" count around the table; that note is now ignored |
+| Should fix: ordinary % tables abstain when a nearby note states basis points | kept (safe abstention), stated as a limit in DESIGN 6.2.1 and README |
+| Results | 916 direct tests (every probe above is now an assertion in `test_units_around_the_table_must_agree`); 166/166 mutants caught (154 contract, 12 CovenantGate); Studio run of u01–u03 on the final contract (`examples/units-studio.json`, all match) |
