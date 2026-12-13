@@ -444,6 +444,35 @@ def test_percent(P):
     ab(V_(P, body, A("18.4%", scale="EBITDA margin"), metric="EBITDA margin", kind="PERCENT"), "A_KIND")
 
 
+
+def test_header_units_basis_points_and_percent(P):
+    """Steward request (13 Dec 2026): the unit a header or row label states is kept, not just a percent flag.
+    A bare 100 under "2026 (basis points)" is 1% (minor_units 10000, exponent 4); under "2026 (%)" it stays 100%."""
+    bp = V_(P, tbl([("Spread", "100", "90")], head=("", "2026 (basis points)", "2025 (basis points)")), A("100"),
+            metric="Spread", kind="PERCENT")
+    assert bp["status"] == "OK" and bp["minor_units"] == 10000 and bp["exponent"] == 4 and bp["kind"] == "PERCENT", bp
+    pct = V_(P, tbl([("Spread", "100", "90")], head=("", "2026 (%)", "2025 (%)")), A("100"), metric="Spread", kind="PERCENT")
+    assert pct["status"] == "OK" and pct["minor_units"] == 1000000 and pct["exponent"] == 4, pct
+    # the unit in the row label counts the same way, in both spellings
+    for label in ("Spread (bps)", "Spread, basis points", "Spread (bp)"):
+        r = V_(P, tbl([(label, "100", "90")]), A("100"), metric=label, kind="PERCENT")
+        assert r["status"] == "OK" and r["minor_units"] == 10000, (label, r)
+    r = V_(P, tbl([("Spread (per cent)", "100", "90")]), A("100"), metric="Spread (per cent)", kind="PERCENT")
+    assert r["status"] == "OK" and r["minor_units"] == 1000000, r
+    # conflicting units abstain: header in basis points, cell marked %, or label and header disagree
+    ab(V_(P, tbl([("Spread", "1.00%", "0.90%")], head=("", "2026 (basis points)", "2025 (basis points)")), A("1.00%"),
+          metric="Spread", kind="PERCENT"), "A_UNIT_CONFLICT")
+    ab(V_(P, tbl([("Spread (%)", "100", "90")], head=("", "2026 (bps)", "2025 (bps)")), A("100"),
+          metric="Spread (%)", kind="PERCENT"), "A_UNIT_CONFLICT")
+    ab(V_(P, tbl([("Spread", "100 bp", "90 bp")], head=("", "2026 (%)", "2025 (%)")), A("100 bp"),
+          metric="Spread", kind="PERCENT"), "A_UNIT_CONFLICT")
+    # agreeing marks are fine
+    r = V_(P, tbl([("Spread", "100 bp", "90 bp")], head=("", "2026 (bps)", "2025 (bps)")), A("100 bp"), metric="Spread", kind="PERCENT")
+    assert r["status"] == "OK" and r["minor_units"] == 10000, r
+    # an AMOUNT request under a basis-point header is still the wrong kind
+    ab(V_(P, tbl([("Spread", "100", "90")], head=("", "2026 (basis points)", "2025 (basis points)")), A("100"), metric="Spread"), "A_KIND")
+
+
 def test_precision(P):
     ab(V_(P, tbl([("Revenue", "€0.125", "€0.12")]), A("€0.125")), "A_PRECISION")
 

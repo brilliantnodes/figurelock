@@ -26,7 +26,7 @@ REASON_CLASS = {
     "A_APPROXIMATE": "FORMAT", "A_CSS_SIGN": "FORMAT", "A_UNPARSEABLE": "FORMAT",
     "A_SCALE_CONFLICT": "SCALE", "A_SCALE_AMBIGUOUS": "SCALE", "A_SCALE_EXCEPTION": "SCALE",
     "A_CURRENCY_CONFLICT": "CURRENCY", "A_CURRENCY_MISMATCH": "CURRENCY", "A_CURRENCY_AMBIGUOUS": "CURRENCY", "A_NO_CURRENCY": "CURRENCY",
-    "A_KIND": "KIND", "A_PRECISION": "RANGE", "A_TOO_LARGE": "RANGE",
+    "A_KIND": "KIND", "A_UNIT_CONFLICT": "KIND", "A_PRECISION": "RANGE", "A_TOO_LARGE": "RANGE",
 }
 UNREADABLE_CLASSES = ("FETCH", "SIZE", "ENTITY")
 ABSTAIN_CLASSES = ("LOCATE", "FORMAT", "SCALE", "CURRENCY", "KIND", "RANGE")
@@ -559,17 +559,23 @@ def scale_declarations(s: str) -> list:
     return out
 
 
-def has_percent(s: str) -> bool:
+def percent_units(s: str) -> set:
+    """The percent units a text states: "pct" (%, percent, per cent, pct) and/or "bp" (bp, bps, basis points)."""
     toks = tokens(s)
+    out = set()
     for i, (kind, t, _a, _b) in enumerate(toks):
         lt = lower(t)
-        if t == "%" or lt in ("percent", "pct", "pct.", "bp", "bps", "bp."):
-            return True
-        if lt == "per" and i + 1 < len(toks) and lower(toks[i + 1][1]) == "cent":
-            return True
-        if lt == "basis" and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("point", "points"):
-            return True
-    return False
+        if t == "%" or lt in PERCENT_WORDS:
+            out.add(PERCENT_WORDS.get(lt, "pct"))
+        elif lt == "per" and i + 1 < len(toks) and lower(toks[i + 1][1]) == "cent":
+            out.add("pct")
+        elif lt == "basis" and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("point", "points"):
+            out.add("bp")
+    return out
+
+
+def has_percent(s: str) -> bool:
+    return bool(percent_units(s))
 
 
 # ------------------------------------------------------------------ parse_amount (the number in a value span)
@@ -947,20 +953,29 @@ def result_abstain(code: str) -> dict:
 
 
 def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_currency: list, model_scale: str,
-           percent_ctx: bool = False, exception: bool = False, specific=None) -> dict:
+           percent_ctx=False, exception: bool = False, specific=None) -> dict:
     """Kind, scale, currency and range for a parsed value (rules K, S1-S7, C1-C5, R). Code applies the
-    governing scale statement; the model's scale span can only reveal a conflict."""
+    governing scale statement; the model's scale span can only reveal a conflict. percent_ctx is the set of
+    percent units ("pct", "bp") the validated context states (label, column headers, scale statement); a
+    bare True counts as "pct". The value's own mark and the context must name one unit, or the reading abstains."""
+    if percent_ctx is True:
+        percent_ctx = {"pct"}
+    units = set(percent_ctx or ())
+    if p["percent"]:
+        units.add(p["percent"])
     if kind == "PERCENT":
-        if not (p["percent"] or percent_ctx):
+        if not units:
             return result_abstain("A_KIND")
+        if len(units) > 1:
+            return result_abstain("A_UNIT_CONFLICT")
         if p["currencies"] or p["scale"] is not None:
             return result_abstain("A_KIND")
-        power = 2 if p["percent"] == "bp" else 4
+        power = 2 if "bp" in units else 4
         reason, v = to_minor(p["mantissa"], p["frac"], power)
         if reason:
             return result_abstain(reason)
         return result_ok("PERCENT", -v if p["neg"] else v, "", 4)
-    if p["percent"] or percent_ctx:
+    if units:
         return result_abstain("A_KIND")
     model_scales = scale_declarations(model_scale) if model_scale else []
     if model_scale and not model_scales:
@@ -1445,7 +1460,11 @@ def verify(lines: list, answer, spec: dict) -> dict:
                     extra += currency_sets(t)
         for t in phrase:
             extra += currency_sets(t)
-    pct_ctx = has_percent(label_cell) or any(has_percent(c) for c in col_path) or (bool(fields["scale"]) and has_percent(fields["scale"]))
+    pct_ctx = percent_units(label_cell)
+    for c in col_path:
+        pct_ctx |= percent_units(c)
+    if fields["scale"]:
+        pct_ctx |= percent_units(fields["scale"])
     if sp["kind"] == "PERCENT" and fields["scale"] and not has_percent(fields["scale"]):
         return result_abstain("A_KIND")
     specific = set()

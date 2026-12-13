@@ -214,6 +214,9 @@ def test_currency_sets(P, s, want):
 
 def test_has_percent(P):
     assert P.has_percent("margin (%)") and P.has_percent("18 per cent") and P.has_percent("35 bps") and P.has_percent("basis points")
+    assert P.percent_units("margin (%)") == {"pct"} and P.percent_units("18 per cent") == {"pct"}
+    assert P.percent_units("35 bps") == {"bp"} and P.percent_units("2026 (basis points)") == {"bp"}
+    assert P.percent_units("% change, in bp") == {"pct", "bp"} and P.percent_units("Revenue") == set()
     assert not P.has_percent("Revenue") and not P.has_percent("per capita")
 
 
