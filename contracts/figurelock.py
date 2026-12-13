@@ -586,8 +586,9 @@ def scale_declarations(s: str) -> list:
 
 def percent_units(s: str, statement: bool = False) -> set:
     """The percent units a text states: "pct" (%, percent, per cent, pct) and "bp" (bp, bps, basis points).
-    An abbreviation bp/bps is a unit after "(" or "[", after a number, as the whole text, or in lower case after
-    "in", "," or "/"; elsewhere ("BP plc", "Spread BPS", "bp Energy") it may be a name and gives "?" (ambiguous).
+    An abbreviation bp/bps is a unit after "(" or "[" or after a number; a lower-case "bps" is one also as the whole
+    text or after "in", "," or "/". Elsewhere ("BP plc", a column "BP", "Stake in bp", "Spread BPS") it may be a
+    name and gives "?" (ambiguous).
     statement=True is for text around the figure (section rows, captions, notes, the rest of a sentence): only
     a unit stated as such counts, directly after "in", "(" or "[", and an ambiguous abbreviation is ignored."""
     toks = tokens(s)
@@ -605,8 +606,8 @@ def percent_units(s: str, statement: bool = False) -> set:
         elif lt == "basis" and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("point", "points"):
             unit, n = "bp", 2
         elif lt in ("bp", "bps", "bp."):
-            definite = (prev in ("(", "[") or (i > 0 and toks[i - 1][0] == "NUM") or len(toks) == 1
-                        or (t == lt and prev in ("in", ",", "/")))
+            definite = (prev in ("(", "[") or (i > 0 and toks[i - 1][0] == "NUM")
+                        or (t == "bps" and (len(toks) == 1 or prev in ("in", ",", "/"))))
             if statement and t == "BP":
                 definite = False  # "(BP)" around a table is a ticker, not a unit statement
             unit = "bp" if definite else ("" if statement else "?")
@@ -628,16 +629,20 @@ def _unit(have: str, new: str) -> str:
 
 
 def corner_units(lines: list, a: int, q: int) -> set:
-    """Percent units in the corner cell of the table's heading row: its first row, when that row holds column
-    headings ("in % | 2026 | 2025"): no amount, at least one heading, and no dash or "nm" cell (a row of dashes
-    is a data row without data). The corner speaks for every column. An ambiguous abbreviation there
-    ("BP plc") is a name, not a unit."""
-    if q <= a or data_row(lines[a]):
-        return set()
-    vals = [lower(c.strip()) for c in cells(lines[a])[1:]]
-    if not any(vals) or any(v in NIL_WORDS or v in ("nm", "n/m", "n.m.") for v in vals if v):
-        return set()
-    return percent_units(cells(lines[a])[0]) - {"?"}
+    """Percent units in the corner cell of the nearest heading row above the figure in its table ("in % | 2026 |
+    2025"): a row with column headings (no amount, no empty heading-less row, no dash or "nm" cell). Data rows and
+    rows of dashes are passed; a section row (value cells all empty) stops the walk with no corner, so a corner
+    never reaches past a sub-heading. The corner speaks for every column of its rows."""
+    for j in range(q - 1, a - 1, -1):
+        if data_row(lines[j]):
+            continue
+        vals = [lower(c.strip()) for c in cells(lines[j])[1:]]
+        if not any(vals):
+            return set()
+        if any(v in NIL_WORDS or v in ("nm", "n/m", "n.m.") for v in vals if v):
+            continue
+        return percent_units(cells(lines[j])[0])
+    return set()
 
 
 def context_units(lines: list, q: int, a: int, b: int, idx: int, row: bool, rest: str) -> set:
@@ -1041,9 +1046,10 @@ def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_cur
            percent_ctx=False, exception: bool = False, specific=None, percent_around=None) -> dict:
     """Kind, scale, currency and range for a parsed value (rules K, S1-S7, C1-C5, R). Code applies the
     governing scale statement; the model's scale span can only reveal a conflict. percent_ctx is the set of
-    percent units ("pct", "bp") the figure's own context states (row label, column headers, the table's corner,
-    the model's scale span); a bare True counts as "pct". The value's own mark and that context must name one
-    unit, or the reading abstains. percent_around (section row, caption, notes) can only reveal a conflict."""
+    percent units ("pct", "bp") the figure's own context states (row label, column headers, the table's corner;
+    for an AMOUNT also the model's scale span); a bare True counts as "pct". The value's own mark and that context
+    must name one unit, or the reading abstains. percent_around (section row, caption, notes, the model's span)
+    can only reveal a conflict."""
     if percent_ctx is True:
         percent_ctx = {"pct"}
     units = set(percent_ctx or ())
@@ -1553,12 +1559,15 @@ def verify(lines: list, answer, spec: dict) -> dict:
     for c in col_path:
         pct_ctx |= percent_units(c)
     if row:
-        pct_ctx |= corner_units(lines, a, q)
-    if fields["scale"]:
-        pct_ctx |= percent_units(fields["scale"])
+        corner = corner_units(lines, a, q)
+        pct_ctx |= corner if sp["kind"] == "PERCENT" else corner - {"?"}
     pct_around = set()
     if sp["kind"] == "PERCENT":
         pct_around = context_units(lines, q, a, b, idx, row, "" if row else rest)
+        if fields["scale"]:
+            pct_around |= percent_units(fields["scale"]) - {"?"}  # the model's span can only disagree
+    elif fields["scale"]:
+        pct_ctx |= percent_units(fields["scale"])
     if sp["kind"] == "PERCENT" and fields["scale"] and not has_percent(fields["scale"]):
         return result_abstain("A_KIND")
     specific = set()

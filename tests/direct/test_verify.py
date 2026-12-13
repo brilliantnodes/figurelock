@@ -502,12 +502,36 @@ def test_units_around_the_table_must_agree(P):
     # section rows: only the nearest one above the figure is read (the walk stops there), and it only checks
     rows = [("Ratios (%)", "", ""), ("CET1 ratio", "14.2", "13.8"), ("Spreads (bp)", "", ""), ("Net interest spread", "145", "150")]
     ab(V_(P, tbl(rows), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
-    ab(V_(P, tbl(rows, head=("in %", "2026", "2025")), A("145"), metric="Net interest spread", kind="PERCENT"), "A_UNIT_CONFLICT")
-    ok(V_(P, tbl(rows, head=("in %", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
+    # a section row also stops the corner: a corner never reaches past a sub-heading
+    ab(V_(P, tbl(rows, head=("in %", "2026", "2025")), A("145"), metric="Net interest spread", kind="PERCENT"), "A_KIND")
+    ab(V_(P, tbl(rows, head=("in %", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
     # second check, E1/E2: a unit-less section row or a row of dashes must not let a farther unit through
     rows = [("Spreads (bp)", "", ""), ("Net interest spread", "145", "150"), ("Capital", "", ""), ("CET1 ratio", "14.2", "13.8")]
-    ok(V_(P, tbl(rows, head=("in %", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
+    ab(V_(P, tbl(rows, head=("in %", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
     ab(V_(P, tbl(rows), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
+    ok(V_(P, tbl(rows, head=pct_head), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
+    ab(V_(P, tbl(rows, head=pct_head), A("145"), metric="Net interest spread", kind="PERCENT"), "A_UNIT_CONFLICT")
+    # third check: the nearest heading row's corner governs; a corner does not pass a sub-heading or a section row
+    sub = [("Net interest spread", "145", "150"), ("Capital ratios", "2026", "2025"), ("CET1 ratio", "14.2", "13.8")]
+    ab(V_(P, tbl(sub, head=("Spreads (bps)", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
+    sub[1] = ("in %", "2026", "2025")
+    ok(V_(P, tbl(sub, head=("Spreads (bps)", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
+    ok(V_(P, tbl(sub, head=("Spreads (bps)", "2026", "2025")), A("145"), metric="Net interest spread", kind="PERCENT"), 14500, "")
+    ab(V_(P, tbl([("Ratios", "", ""), ("CET1 ratio", "14.2", "13.8")], head=("Spreads (bps)", "2026", "2025")), A("14.2"),
+          metric="CET1 ratio", kind="PERCENT"), "A_KIND")
+    ok(V_(P, tbl([("Spread", "145", "150")], head=("in bps", "2026", "2025")) + tbl([("CET1 ratio", "14.2", "13.8")], head=("in %", "2026", "2025")),
+          A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
+    # third check: the model's scale span can only disagree, wherever it comes from
+    rows = [("Capital", "", ""), ("CET1 ratio", "14.2", "13.8"), ("Spreads (bp)", "", ""), ("Net interest spread", "145", "150")]
+    ab(V_(P, tbl(rows), A("14.2", scale="(bp)"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
+    ab(V_(P, tbl([("Spread", "100", "90")], caption="Spreads (in basis points)"), A("100", scale="in basis points"), metric="Spread",
+          kind="PERCENT"), "A_KIND")
+    ab(V_(P, tbl([("Spread", "100", "90")], head=("", "2026 (%)", "2025 (%)"), caption="Spreads (in basis points)"),
+          A("100", scale="in basis points"), metric="Spread", kind="PERCENT"), "A_UNIT_CONFLICT")
+    # third check: a column named BP, a stake in bp
+    ab(V_(P, tbl([("Gearing", "18.0", "22.0", "15.0")], head=("", "Shell", "BP", "TotalEnergies")), A("22.0"), metric="Gearing",
+          must_include=["BP"], period="", kind="PERCENT"), "A_UNIT_CONFLICT")
+    ab(V_(P, tbl([("Stake in bp", "1.2", "1.1")]), A("1.2"), metric="Stake in bp", kind="PERCENT"), "A_UNIT_CONFLICT")
     rows = [("Cost of risk (bp)", "–", "–"), ("CET1 ratio", "14.2", "13.8")]
     ok(V_(P, tbl(rows, head=("in %", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
     ab(V_(P, tbl(rows), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
