@@ -483,8 +483,8 @@ def test_units_around_the_table_must_agree(P):
        "A_UNIT_CONFLICT")
     ab(V_(P, tbl([("Spread", "100", "90")], head=("in %", "2026 (bp)", "2025 (bp)")), A("100"), metric="Spread", kind="PERCENT"),
        "A_UNIT_CONFLICT")
-    r = V_(P, tbl([("Spread", "100", "90")], head=("(basis points)", "2026", "2025")), A("100"), metric="Spread", kind="PERCENT")
-    assert r["status"] == "OK" and r["minor_units"] == 10000, r
+    # fourth check: a corner cell can only disagree, it never sets the unit
+    ab(V_(P, tbl([("Spread", "100", "90")], head=("(basis points)", "2026", "2025")), A("100"), metric="Spread", kind="PERCENT"), "A_KIND")
     # a note alone does not set the unit; a note that disagrees makes it abstain
     ab(V_(P, tbl([("Spread", "100", "90")]) + "<p>All spreads are in basis points.</p>", A("100"), metric="Spread", kind="PERCENT"), "A_KIND")
     ab(V_(P, tbl([("Spread", "100", "90")], head=pct_head) + "<p>All spreads are in basis points.</p>", A("100"), metric="Spread",
@@ -509,18 +509,42 @@ def test_units_around_the_table_must_agree(P):
     rows = [("Spreads (bp)", "", ""), ("Net interest spread", "145", "150"), ("Capital", "", ""), ("CET1 ratio", "14.2", "13.8")]
     ab(V_(P, tbl(rows, head=("in %", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
     ab(V_(P, tbl(rows), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
-    ok(V_(P, tbl(rows, head=pct_head), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
-    ab(V_(P, tbl(rows, head=pct_head), A("145"), metric="Net interest spread", kind="PERCENT"), "A_UNIT_CONFLICT")
-    # third check: the nearest heading row's corner governs; a corner does not pass a sub-heading or a section row
+    ab(V_(P, tbl(rows, head=pct_head), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")  # a section row splits the table
+    ab(V_(P, tbl(rows, head=pct_head), A("145"), metric="Net interest spread", kind="PERCENT"), "A_KIND")
+    rows[3] = ("CET1 ratio (%)", "14.2", "13.8")  # the label sets the unit; the walk stops at "Capital", not "Spreads (bp)"
+    ok(V_(P, tbl(rows), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
+    rows[1] = ("Net interest spread (%)", "145", "150")
+    ab(V_(P, tbl(rows), A("145"), metric="Net interest spread", kind="PERCENT"), "A_UNIT_CONFLICT")
+    # third and fourth checks: only the figure's own heading rows (the nearest run above it) set the unit; a corner
+    # only checks; headings above a later sub-heading row are another part of the table
     sub = [("Net interest spread", "145", "150"), ("Capital ratios", "2026", "2025"), ("CET1 ratio", "14.2", "13.8")]
     ab(V_(P, tbl(sub, head=("Spreads (bps)", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
+    ab(V_(P, tbl(sub, head=("Spreads", "2026 (bps)", "2025 (bps)")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
+    ok(V_(P, tbl(sub, head=("Spreads", "2026 (bps)", "2025 (bps)")), A("145"), metric="Net interest spread", kind="PERCENT"), 14500, "")
+    sub[1] = ("Capital ratios", "2026 (%)", "2025 (%)")
+    ok(V_(P, tbl(sub, head=("Spreads", "2026 (bps)", "2025 (bps)")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
     sub[1] = ("in %", "2026", "2025")
-    ok(V_(P, tbl(sub, head=("Spreads (bps)", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
-    ok(V_(P, tbl(sub, head=("Spreads (bps)", "2026", "2025")), A("145"), metric="Net interest spread", kind="PERCENT"), 14500, "")
+    ab(V_(P, tbl(sub, head=("Spreads (bps)", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
+    ab(V_(P, tbl(sub, head=("", "2026 (bps)", "2025 (bps)")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
     ab(V_(P, tbl([("Ratios", "", ""), ("CET1 ratio", "14.2", "13.8")], head=("Spreads (bps)", "2026", "2025")), A("14.2"),
           metric="CET1 ratio", kind="PERCENT"), "A_KIND")
-    ok(V_(P, tbl([("Spread", "145", "150")], head=("in bps", "2026", "2025")) + tbl([("CET1 ratio", "14.2", "13.8")], head=("in %", "2026", "2025")),
+    ab(V_(P, tbl([("Capital", "", ""), ("CET1 ratio", "14.2", "13.8")], head=pct_head), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
+    ok(V_(P, tbl([("Spread", "145", "150")], head=("", "2026 (bps)", "2025 (bps)")) + tbl([("CET1 ratio", "14.2", "13.8")], head=pct_head),
           A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
+    # rows of dashes are passed on the way to the headings (they neither are headings nor split the table)
+    ok(V_(P, tbl([("Net interest margin", "1.45", "1.38"), ("Cost of risk", "–", "–"), ("CET1 ratio", "14.2", "13.8")], head=pct_head),
+          A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
+    # fourth check: a unit right after a number in a label or heading is that number's ("+200 bp parallel up")
+    shock = [("+200 bp parallel up", "-4.1", "-3.8"), ("-200 bp parallel down", "2.5", "2.2")]
+    ab(V_(P, tbl(shock, head=("Scenario", "2026 (%)", "2025 (%)")), A("-4.1"), metric="+200 bp parallel up", kind="PERCENT"), "A_UNIT_CONFLICT")
+    ab(V_(P, tbl(shock, head=("Scenario", "2026", "2025"), caption="Change in economic value of equity as a percentage of Tier 1 capital"),
+          A("-4.1"), metric="+200 bp parallel up", kind="PERCENT"), "A_UNIT_CONFLICT")
+    ab(V_(P, tbl([("Up 100 bps", "3.2", "2.9")], head=("Percentage change", "2026", "2025")), A("3.2"), metric="Up 100 bps", kind="PERCENT"),
+       "A_UNIT_CONFLICT")
+    ab(V_(P, tbl([("CET1 ratio", "14.2", "13.8")], head=("Sensitivity to +100 bps", "2026", "2025")), A("14.2"), metric="CET1 ratio",
+          kind="PERCENT"), "A_KIND")
+    ab(V_(P, tbl([("Cost of risk", "35", "41")], head=("in %", "2026", "2025")) + "<p>^1 Basis points of average gross loans.</p>", A("35"),
+          metric="Cost of risk", kind="PERCENT"), "A_KIND")
     # third check: the model's scale span can only disagree, wherever it comes from
     rows = [("Capital", "", ""), ("CET1 ratio", "14.2", "13.8"), ("Spreads (bp)", "", ""), ("Net interest spread", "145", "150")]
     ab(V_(P, tbl(rows), A("14.2", scale="(bp)"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
@@ -533,7 +557,7 @@ def test_units_around_the_table_must_agree(P):
           must_include=["BP"], period="", kind="PERCENT"), "A_UNIT_CONFLICT")
     ab(V_(P, tbl([("Stake in bp", "1.2", "1.1")]), A("1.2"), metric="Stake in bp", kind="PERCENT"), "A_UNIT_CONFLICT")
     rows = [("Cost of risk (bp)", "–", "–"), ("CET1 ratio", "14.2", "13.8")]
-    ok(V_(P, tbl(rows, head=("in %", "2026", "2025")), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
+    ok(V_(P, tbl(rows, head=pct_head), A("14.2"), metric="CET1 ratio", kind="PERCENT"), 142000, "")
     ab(V_(P, tbl(rows), A("14.2"), metric="CET1 ratio", kind="PERCENT"), "A_KIND")
     # second check, H1-H3/C3: notes about BP, bp, a "%" in passing or the next table never set a unit
     bare = tbl([("CET1 ratio", "14.2", "13.8")])

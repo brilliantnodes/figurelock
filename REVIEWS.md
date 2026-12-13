@@ -78,4 +78,14 @@ A third independent check (another separate AI review agent) confirmed the stewa
 | 3 Must fix: a column header "BP" (a company) was read as basis points | an abbreviation is definite only after "(" or "[", after a number, or as a lower-case "bps" alone or after "in", "," or "/"; "BP", "Stake in bp" and "Spread BPS" are ambiguous and abstain |
 | Should fix: docs said "the request" sets the unit; an ambiguous corner was silently dropped | docs say what the code does; an ambiguous corner abstains for PERCENT and is ignored for AMOUNT |
 | Not changed | two HTML tables with nothing between them are one block in the cleaned text (true before this change for periods, scale and currency); stated as a limit |
-| Results | 916 direct tests (the new probes are assertions in `test_units_around_the_table_must_agree` and `test_has_percent`); 170/170 mutants caught (158 contract, 12 CovenantGate); Studio run of u01–u03 on the final contract (`examples/units-studio.json`, all match) |
+| Results | 916 direct tests; 170/170 mutants (superseded by the fourth check below) |
+
+A fourth independent check (another separate AI review agent) confirmed the steward's cases, the sync and the Studio hash, and that AMOUNT requests could not newly answer. It found two more ways to a wrong number, both in places that are not the figure's own. The rule was then made strict: only the value, its row label and its own heading cells set a percent unit.
+
+| Item | Change |
+|---|---|
+| 1 Must fix: a column heading "2026 (bps)" reached past a later sub-heading row ("Capital ratios \| 2026 \| 2025") or a section row, turning CET1 14.2 into 0.142% | only the nearest run of heading rows above the figure counts; a sub-heading or a section row in between splits the table |
+| 2 Must fix: a unit after a number in a label or heading ("+200 bp parallel up", "Sensitivity to +100 bps") was read as the figure's unit | a unit right after a number that is not a year is ambiguous and abstains |
+| Should fix: a corner "in %" with a basis-points footnote read Cost of risk 35 as 35% | the corner cell can now only disagree; it never sets the unit |
+| Should fix: docs (caption with a number is not read; "rest of its line", not sentence; the "Revenue (per cent)" claim compared with an intermediate commit) | DESIGN 6.2.1 and README corrected; the claim removed |
+| Results | 916 direct tests (the probes are assertions in `test_units_around_the_table_must_agree` and `test_has_percent`); 173/173 mutants caught (161 contract, 12 CovenantGate); Studio run of u01–u03 on the final contract (`examples/units-studio.json`, all match) |

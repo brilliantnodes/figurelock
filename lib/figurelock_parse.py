@@ -559,13 +559,18 @@ def scale_declarations(s: str) -> list:
     return out
 
 
+def _is_year(tok) -> bool:
+    return tok[0] == "NUM" and len(tok[1]) == 4 and tok[1].isdigit() and 1900 <= int(tok[1]) <= 2100
+
+
 def percent_units(s: str, statement: bool = False) -> set:
     """The percent units a text states: "pct" (%, percent, per cent, pct) and "bp" (bp, bps, basis points).
-    An abbreviation bp/bps is a unit after "(" or "[" or after a number; a lower-case "bps" is one also as the whole
+    An abbreviation bp/bps is a unit after "(" or "[" or after a year; a lower-case "bps" is one also as the whole
     text or after "in", "," or "/". Elsewhere ("BP plc", a column "BP", "Stake in bp", "Spread BPS") it may be a
-    name and gives "?" (ambiguous).
-    statement=True is for text around the figure (section rows, captions, notes, the rest of a sentence): only
-    a unit stated as such counts, directly after "in", "(" or "[", and an ambiguous abbreviation is ignored."""
+    name and gives "?" (ambiguous). Any unit right after a number that is not a year ("+200 bp parallel up",
+    "Up 1% scenario") is that number's unit, not the figure's, and gives "?" too.
+    statement=True is for text around the figure (section rows, captions, notes, the rest of its line): only
+    a unit stated as such counts, directly after "in", "(" or "[", and an ambiguous one is ignored."""
     toks = tokens(s)
     out = set()
     i = 0
@@ -581,11 +586,13 @@ def percent_units(s: str, statement: bool = False) -> set:
         elif lt == "basis" and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("point", "points"):
             unit, n = "bp", 2
         elif lt in ("bp", "bps", "bp."):
-            definite = (prev in ("(", "[") or (i > 0 and toks[i - 1][0] == "NUM")
+            definite = (prev in ("(", "[") or (i > 0 and _is_year(toks[i - 1]))
                         or (t == "bps" and (len(toks) == 1 or prev in ("in", ",", "/"))))
             if statement and t == "BP":
                 definite = False  # "(BP)" around a table is a ticker, not a unit statement
             unit = "bp" if definite else ("" if statement else "?")
+        if unit and i > 0 and toks[i - 1][0] == "NUM" and not _is_year(toks[i - 1]):
+            unit = "" if statement else "?"  # "+200 bp", "Up 1%": the unit of that number
         if unit and statement and prev not in ("in", "(", "["):
             unit = ""
         if unit:
@@ -603,27 +610,39 @@ def _unit(have: str, new: str) -> str:
     return new if have in ("", new) else "?"
 
 
-def corner_units(lines: list, a: int, q: int) -> set:
-    """Percent units in the corner cell of the nearest heading row above the figure in its table ("in % | 2026 |
-    2025"): a row with column headings (no amount, no empty heading-less row, no dash or "nm" cell). Data rows and
-    rows of dashes are passed; a section row (value cells all empty) stops the walk with no corner, so a corner
-    never reaches past a sub-heading. The corner speaks for every column of its rows."""
+def row_kind(line: str) -> str:
+    """A table row is "data" (it holds an amount), "section" (every value cell empty), "dashes" (a dash or "nm"
+    where values would be) or "heading" (column headings, such as "in % | 2026 | 2025")."""
+    if data_row(line):
+        return "data"
+    vals = [lower(c.strip()) for c in cells(line)[1:]]
+    if not any(vals):
+        return "section"
+    if any(v in NIL_WORDS or v in ("nm", "n/m", "n.m.") for v in vals if v):
+        return "dashes"
+    return "heading"
+
+
+def heading_rows(lines: list, a: int, q: int) -> list:
+    """The figure's own heading rows: the nearest run of heading rows above it in its table, with only data rows
+    and rows of dashes between. The run ends at the first row above it that is not a heading row, so headings
+    above a later sub-heading row ("Capital ratios | 2026 | 2025") are not the figure's own; a section row
+    ("Capital ratios" with empty cells) between the figure and its headings also splits the table, and then the
+    figure has no headings of its own."""
+    out = []
     for j in range(q - 1, a - 1, -1):
-        if data_row(lines[j]):
-            continue
-        vals = [lower(c.strip()) for c in cells(lines[j])[1:]]
-        if not any(vals):
-            return set()
-        if any(v in NIL_WORDS or v in ("nm", "n/m", "n.m.") for v in vals if v):
-            continue
-        return percent_units(cells(lines[j])[0])
-    return set()
+        kind = row_kind(lines[j])
+        if kind == "heading":
+            out.append(j)
+        elif out or kind == "section":
+            break
+    return out
 
 
 def context_units(lines: list, q: int, a: int, b: int, idx: int, row: bool, rest: str) -> set:
     """Percent units stated around a figure, beyond the figure, its row label, its column headers and the
     table's corner: the nearest section row above it in its table (a row whose value cells are all empty; the
-    walk stops there, unit or not), in prose the rest of its sentence, and unit statements on the lines of its
+    walk stops there, unit or not), in prose the rest of its line, and unit statements on the lines of its
     scale scope that hold no figure ("All spreads are in basis points.", a caption "Key ratios (%)"). Only
     units stated as such count (percent_units statement mode). These can make a PERCENT reading abstain when
     they disagree with its unit; they never set the unit on their own."""
@@ -1021,10 +1040,10 @@ def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_cur
            percent_ctx=False, exception: bool = False, specific=None, percent_around=None) -> dict:
     """Kind, scale, currency and range for a parsed value (rules K, S1-S7, C1-C5, R). Code applies the
     governing scale statement; the model's scale span can only reveal a conflict. percent_ctx is the set of
-    percent units ("pct", "bp") the figure's own context states (row label, column headers, the table's corner;
-    for an AMOUNT also the model's scale span); a bare True counts as "pct". The value's own mark and that context
-    must name one unit, or the reading abstains. percent_around (section row, caption, notes, the model's span)
-    can only reveal a conflict."""
+    percent units ("pct", "bp") the figure's own context states (row label and its own heading cells; for an AMOUNT
+    also farther headings, the corner and the model's scale span); a bare True counts as "pct". The value's own
+    mark and that context must name one unit, or the reading abstains. percent_around (corner, section row,
+    caption, notes, the model's span) can only reveal a conflict."""
     if percent_ctx is True:
         percent_ctx = {"pct"}
     units = set(percent_ctx or ())
@@ -1530,15 +1549,27 @@ def verify(lines: list, answer, spec: dict) -> dict:
                     extra += currency_sets(t)
         for t in phrase:
             extra += currency_sets(t)
+    # percent units: for a PERCENT request only the value, the row label and the figure's own heading cells set the
+    # unit; the corner, the section row, caption, notes and the model's span can only disagree; headings above a
+    # later sub-heading row belong to another part of the table and are not read.
+    # For an AMOUNT request every one of them (an ambiguous corner aside) makes it abstain, as before.
     pct_ctx = percent_units(label_cell)
-    for c in col_path:
-        pct_ctx |= percent_units(c)
-    if row:
-        corner = corner_units(lines, a, q)
-        pct_ctx |= corner if sp["kind"] == "PERCENT" else corner - {"?"}
     pct_around = set()
+    if row:
+        own = heading_rows(lines, a, q)
+        corner = set()
+        for j in own:
+            corner |= percent_units(cells(lines[j])[0])
+        if sp["kind"] == "PERCENT":
+            for j in own:
+                pct_ctx |= percent_units(cell_at(cells(lines[j]), idx))
+            pct_around |= corner - {"?"}
+        else:
+            for c in col_path:
+                pct_ctx |= percent_units(c)
+            pct_ctx |= corner - {"?"}
     if sp["kind"] == "PERCENT":
-        pct_around = context_units(lines, q, a, b, idx, row, "" if row else rest)
+        pct_around |= context_units(lines, q, a, b, idx, row, "" if row else rest)
         if fields["scale"]:
             pct_around |= percent_units(fields["scale"]) - {"?"}  # the model's span can only disagree
     elif fields["scale"]:
