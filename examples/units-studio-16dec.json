@@ -1,0 +1,550 @@
+{
+ "net": "studio",
+ "started": "2026-12-16 17:24:01",
+ "contract_sha256": "3288b8df426ae142b35dd540cc01a3ad69a38030ddcb559560c62be29985ff48",
+ "steps": [
+  {
+   "step": "deploy FigureLock (units fix)",
+   "tx": "0x0f0843943cee251af38a4f3ed6443797d4e13407b4f56790978eb29d0408e7b2",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": null,
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "address": "0xB9d7e29de9784A7460F1Dca67dAce7c9A244A107"
+  },
+  {
+   "step": "request u01",
+   "tx": "0xa17b64b4efe34373b905839cedf182868776c8cf642b5cb798ebce963900b128",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "page": "https://brilliantnodes.github.io/figurelock/units/u01-header-basis-points.html",
+   "spec": {
+    "entity": "Harrowgate Mutual Bank plc",
+    "metric": "Net interest spread",
+    "period": "2026",
+    "kind": "PERCENT"
+   }
+  },
+  {
+   "step": "read u01 (validators agree)",
+   "tx": "0x320611a8befd354583ecab55d0459a308271486bb2d864adddfdf8d894c63353",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "",
+    "display": "1%",
+    "expires_at": 0,
+    "exponent": 4,
+    "id": 0,
+    "kind": "PERCENT",
+    "metric": "Net interest spread",
+    "minor_units": "10000",
+    "period": "2026",
+    "read_at": 1797441861,
+    "readers": [],
+    "reason": "",
+    "reason_class": "",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "9e7c11b2ac4aa92c10543442c261b19cf5b0b9ea9c56761b566a7fe800779100",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u01-header-basis-points.html",
+    "version": 1
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle"
+   }
+  },
+  {
+   "step": "request u02",
+   "tx": "0xc6c694125f1e3423ddc0a37e016ce29c8f9b0ed0a80322eab6505f572640df68",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 1
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree"
+   },
+   "page": "https://brilliantnodes.github.io/figurelock/units/u02-header-percent.html",
+   "spec": {
+    "entity": "Brackenmoor Insurance plc",
+    "metric": "Payout ratio",
+    "period": "2026",
+    "kind": "PERCENT"
+   }
+  },
+  {
+   "step": "read u02 (validators agree)",
+   "tx": "0xec8c3258bf1c27e7c7e083de247a1ecf2c99e793ec38b512e4bed9ef63d82812",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "",
+    "display": "100%",
+    "expires_at": 0,
+    "exponent": 4,
+    "id": 1,
+    "kind": "PERCENT",
+    "metric": "Payout ratio",
+    "minor_units": "1000000",
+    "period": "2026",
+    "read_at": 1797441893,
+    "readers": [],
+    "reason": "",
+    "reason_class": "",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "e9b1231fe57b0315cd299bb5e37fbc6a170862900ac9675b75e1184995bf4df3",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u02-header-percent.html",
+    "version": 1
+   },
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   }
+  },
+  {
+   "step": "request u03",
+   "tx": "0xd4be96d4702d3a89cc5f3e036235b97f56727d81955cfc1c434ea071f1eb496d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 2
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "page": "https://brilliantnodes.github.io/figurelock/units/u03-unit-conflict.html",
+   "spec": {
+    "entity": "Ostrava Lane Capital plc",
+    "metric": "Net interest spread",
+    "period": "2026",
+    "kind": "PERCENT"
+   }
+  },
+  {
+   "step": "read u03 (validators agree)",
+   "tx": "0x0bbfd7014aa62b9ba5b66f1871c5c0062833cfff3055af496713530346867dbe",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "",
+    "display": "ABSTAIN (A_UNIT_CONFLICT)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 2,
+    "kind": "PERCENT",
+    "metric": "Net interest spread",
+    "minor_units": "0",
+    "period": "2026",
+    "read_at": 1797441919,
+    "readers": [],
+    "reason": "A_UNIT_CONFLICT",
+    "reason_class": "KIND",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "31211acf5008c507749c2c169d3601312fce78208c338dc16f8bb750ca8db881",
+    "status": "ABSTAIN",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u03-unit-conflict.html",
+    "version": 1
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   }
+  },
+  {
+   "step": "request u04",
+   "tx": "0x50d6b189b5c0645e43aba53781a4080dde937200352590d069bf211cf14a7309",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 3
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "page": "https://brilliantnodes.github.io/figurelock/units/u04-dated-header-conflict.html",
+   "spec": {
+    "entity": "Harrowgate Mutual Bank plc",
+    "metric": "Spread",
+    "period": "2026",
+    "kind": "PERCENT"
+   }
+  },
+  {
+   "step": "read u04 (validators agree)",
+   "tx": "0xadd883d95f20ae43e48f9630ec820d19b91d1dcb57c0c58ac2d89f52242c1b1c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "",
+    "display": "ABSTAIN (A_UNIT_CONFLICT)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 3,
+    "kind": "PERCENT",
+    "metric": "Spread",
+    "minor_units": "0",
+    "period": "2026",
+    "read_at": 1797441940,
+    "readers": [],
+    "reason": "A_UNIT_CONFLICT",
+    "reason_class": "KIND",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "78a21c2d63986ee59b81a607c064a9bd011d062689d2018ab588f1ff42873748",
+    "status": "ABSTAIN",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u04-dated-header-conflict.html",
+    "version": 1
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   }
+  },
+  {
+   "step": "request u05",
+   "tx": "0xc047d987a4f1352c133276d31233a871a45368c505d39291834de01a53c46b7e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 4
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "page": "https://brilliantnodes.github.io/figurelock/units/u05-thousands-row.html",
+   "spec": {
+    "entity": "Brackenmoor Insurance plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "kind": "AMOUNT",
+    "currency": "GBP"
+   }
+  },
+  {
+   "step": "read u05 (validators agree)",
+   "tx": "0xc65258cc51abfd224dcc289b3c7a5468da44503e5943d3f3b1ce25c9269b2496",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "GBP",
+    "display": "GBP 12,450,000.00",
+    "expires_at": 0,
+    "exponent": 2,
+    "id": 4,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "1245000000",
+    "period": "2026",
+    "read_at": 1797441960,
+    "readers": [],
+    "reason": "",
+    "reason_class": "",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "6f666fd8bb7bfa8d1a064b77c7ef2a4bad06f6b8a6e2f15e7847ebddfdef5316",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u05-thousands-row.html",
+    "version": 1
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   }
+  },
+  {
+   "step": "request u06",
+   "tx": "0x6f8d23e81cea9c7fb7fd28b50f3c90d1f81c1258e8069e798418090e0f07fd28",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 5
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "page": "https://brilliantnodes.github.io/figurelock/units/u06-heading-scale.html",
+   "spec": {
+    "entity": "Ostrava Lane Capital plc",
+    "metric": "Revenue",
+    "period": "2026",
+    "kind": "AMOUNT"
+   }
+  },
+  {
+   "step": "read u06 (validators agree)",
+   "tx": "0x4952e1460ae60340fa9d1958527c5375b3687bf6cf921bc26bb1814660996ac7",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "",
+    "display": "ABSTAIN (A_SCALE_CONFLICT)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 5,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "0",
+    "period": "2026",
+    "read_at": 1797441999,
+    "readers": [],
+    "reason": "A_SCALE_CONFLICT",
+    "reason_class": "SCALE",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "178811c372373a02a7ae4e1c1a8fc066214c618c191fa657fb1c05aac35343a5",
+    "status": "ABSTAIN",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u06-heading-scale.html",
+    "version": 1
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+   }
+  }
+ ],
+ "pages": [
+  {
+   "page": "u01",
+   "url": "https://brilliantnodes.github.io/figurelock/units/u01-header-basis-points.html",
+   "request_id": 0,
+   "expected": {
+    "status": "OK",
+    "kind": "PERCENT",
+    "minor_units": "10000",
+    "exponent": 4
+   },
+   "value": {
+    "currency": "",
+    "display": "1%",
+    "expires_at": 0,
+    "exponent": 4,
+    "id": 0,
+    "kind": "PERCENT",
+    "metric": "Net interest spread",
+    "minor_units": "10000",
+    "period": "2026",
+    "read_at": 1797441861,
+    "readers": [],
+    "reason": "",
+    "reason_class": "",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "9e7c11b2ac4aa92c10543442c261b19cf5b0b9ea9c56761b566a7fe800779100",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u01-header-basis-points.html",
+    "version": 1
+   },
+   "match": true
+  },
+  {
+   "page": "u02",
+   "url": "https://brilliantnodes.github.io/figurelock/units/u02-header-percent.html",
+   "request_id": 1,
+   "expected": {
+    "status": "OK",
+    "kind": "PERCENT",
+    "minor_units": "1000000",
+    "exponent": 4
+   },
+   "value": {
+    "currency": "",
+    "display": "100%",
+    "expires_at": 0,
+    "exponent": 4,
+    "id": 1,
+    "kind": "PERCENT",
+    "metric": "Payout ratio",
+    "minor_units": "1000000",
+    "period": "2026",
+    "read_at": 1797441893,
+    "readers": [],
+    "reason": "",
+    "reason_class": "",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "e9b1231fe57b0315cd299bb5e37fbc6a170862900ac9675b75e1184995bf4df3",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u02-header-percent.html",
+    "version": 1
+   },
+   "match": true
+  },
+  {
+   "page": "u03",
+   "url": "https://brilliantnodes.github.io/figurelock/units/u03-unit-conflict.html",
+   "request_id": 2,
+   "expected": {
+    "status": "ABSTAIN",
+    "reason": "A_UNIT_CONFLICT"
+   },
+   "value": {
+    "currency": "",
+    "display": "ABSTAIN (A_UNIT_CONFLICT)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 2,
+    "kind": "PERCENT",
+    "metric": "Net interest spread",
+    "minor_units": "0",
+    "period": "2026",
+    "read_at": 1797441919,
+    "readers": [],
+    "reason": "A_UNIT_CONFLICT",
+    "reason_class": "KIND",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "31211acf5008c507749c2c169d3601312fce78208c338dc16f8bb750ca8db881",
+    "status": "ABSTAIN",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u03-unit-conflict.html",
+    "version": 1
+   },
+   "match": true
+  },
+  {
+   "page": "u04",
+   "url": "https://brilliantnodes.github.io/figurelock/units/u04-dated-header-conflict.html",
+   "request_id": 3,
+   "expected": {
+    "status": "ABSTAIN",
+    "reason": "A_UNIT_CONFLICT"
+   },
+   "value": {
+    "currency": "",
+    "display": "ABSTAIN (A_UNIT_CONFLICT)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 3,
+    "kind": "PERCENT",
+    "metric": "Spread",
+    "minor_units": "0",
+    "period": "2026",
+    "read_at": 1797441940,
+    "readers": [],
+    "reason": "A_UNIT_CONFLICT",
+    "reason_class": "KIND",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "78a21c2d63986ee59b81a607c064a9bd011d062689d2018ab588f1ff42873748",
+    "status": "ABSTAIN",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u04-dated-header-conflict.html",
+    "version": 1
+   },
+   "match": true
+  },
+  {
+   "page": "u05",
+   "url": "https://brilliantnodes.github.io/figurelock/units/u05-thousands-row.html",
+   "request_id": 4,
+   "expected": {
+    "status": "OK",
+    "kind": "AMOUNT",
+    "minor_units": "1245000000",
+    "exponent": 2
+   },
+   "value": {
+    "currency": "GBP",
+    "display": "GBP 12,450,000.00",
+    "expires_at": 0,
+    "exponent": 2,
+    "id": 4,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "1245000000",
+    "period": "2026",
+    "read_at": 1797441960,
+    "readers": [],
+    "reason": "",
+    "reason_class": "",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "6f666fd8bb7bfa8d1a064b77c7ef2a4bad06f6b8a6e2f15e7847ebddfdef5316",
+    "status": "OK",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u05-thousands-row.html",
+    "version": 1
+   },
+   "match": true
+  },
+  {
+   "page": "u06",
+   "url": "https://brilliantnodes.github.io/figurelock/units/u06-heading-scale.html",
+   "request_id": 5,
+   "expected": {
+    "status": "ABSTAIN",
+    "reason": "A_SCALE_CONFLICT"
+   },
+   "value": {
+    "currency": "",
+    "display": "ABSTAIN (A_SCALE_CONFLICT)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 5,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "0",
+    "period": "2026",
+    "read_at": 1797441999,
+    "readers": [],
+    "reason": "A_SCALE_CONFLICT",
+    "reason_class": "SCALE",
+    "requested_by": "0xbacb7dd51995c827432ef12939e6549b7f9c7f50",
+    "spec_sha256": "178811c372373a02a7ae4e1c1a8fc066214c618c191fa657fb1c05aac35343a5",
+    "status": "ABSTAIN",
+    "url": "https://brilliantnodes.github.io/figurelock/units/u06-heading-scale.html",
+    "version": 1
+   },
+   "match": true
+  }
+ ],
+ "contract": "0xB9d7e29de9784A7460F1Dca67dAce7c9A244A107",
+ "finished": "2026-12-16 17:26:54",
+ "all_match": true
+}
