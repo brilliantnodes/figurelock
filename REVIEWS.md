@@ -98,3 +98,23 @@ A fifth independent check (another separate AI review agent) confirmed the stewa
 | 2 Docs: README said a "BP" that may be a name is never read as the unit | now true; README and DESIGN state the rule as coded |
 | Should fix: DESIGN's AMOUNT bullet ("as before") and "lines that hold no number" (a year does not count) | corrected |
 | Results | 916 direct tests (the probes are assertions in `test_units_around_the_table_must_agree` and `test_has_percent`); 173/173 mutants caught (161 contract, 12 CovenantGate); Studio run of u01–u03 on the final contract (`examples/units-studio.json`, all match) |
+
+## 5. Portal steward review and two independent checks, 16 December 2026
+
+The portal steward rejected the resubmission with one case: "Spread | 1.00%" under a "2026" heading row and a second heading row "As of | 31/12/2026 (basis points)". The date made the parser take that row for a data row, so its unit was never read and 1% was stored as OK instead of abstaining.
+
+A first fix taught the parser that numeric dates are not amounts. An independent check (a separate AI review agent) showed that this changed the column path for every table with a date row, which itself stored wrong-period figures as OK and hid a header unit behind a date row. That fix was withdrawn, and replaced by the rule in DESIGN 6.2.2: text a reader would take as covering the figure, but that is not one of the places that set its unit, scale or currency, can only disagree, and a disagreement makes the reading abstain. A second independent check found the same root cause for scale and currency and a few neighbouring layouts. Every case both checks raised is a test in `tests/direct/test_units_dated_header.py`:
+
+| Finding | Change |
+|---|---|
+| Steward: a dated heading row's unit ignored | rows above the figure that read as headings (dates, years, period labels, heading rows, title rows, rows of dashes) are read for units, scale and currency; they can only disagree |
+| A "£000" / "€'000" / "000s" / "(000)" units row was taken for data, so the figure was 1,000 times too small (in the 13 Dec version too) | thousands markers are never amounts; such a row is a heading row and its scale and currency apply |
+| Scale or currency in a dated heading row or in the heading over the table ("Consolidated income statement (in € millions)") ignored, up to 10^6 off (in the 13 Dec version too) | a disagreeing scale → A_SCALE_CONFLICT; currency → A_CURRENCY_CONFLICT; "except per share data" in a heading applies |
+| Units in a caption with a date, a units row with a dash, a title row over section rows, a note row under the table | read as statements; they can only disagree |
+| AMOUNT request with "(in %)" only in a caption, heading or section row | abstains (A_KIND) |
+| The first fix's false abstains (another figure's "35 (bps)", footnoted cells, sub-headings with their own scale, a percent figure under a heading with a scale) | another figure's value speaks only for itself; own headings with a unit, scale or currency end the check; heading scale is checked for AMOUNT only |
+| Not changed | a short date without a year written like a number ("30.06") in a heading cell; two HTML tables with nothing between them are one table; a note row between two sections is read as a section row |
+
+On the 83 trap pages and the units pages every reading is unchanged (1,658 readings compared with the 13 December version). Studio: `docs/units/u04`–`u06` with u01–u03 on the redeployed contract (`examples/units-studio-16dec.json`).
+
+Results: 956 direct tests; 196 of 196 mutants caught (184 contract, 12 CovenantGate), 23 of them new for these rules.

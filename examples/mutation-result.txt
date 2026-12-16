@@ -159,16 +159,39 @@ caught  158 forecast and quarter columns are candidates
 caught  159 a part row beside a total accepted
 caught  160 prose qualifiers accepted
 caught  161 model spans from any line
-caught  162 CovenantGate: gate pays below the threshold
-caught  163 CovenantGate: gate ignores currency
-caught  164 CovenantGate: gate ignores expiry
-caught  165 CovenantGate: gate accepts readings made before it opened
-caught  166 CovenantGate: gate pays on an abstention
-caught  167 CovenantGate: gate does not pin the spec
-caught  168 CovenantGate: gate refunds before the deadline
-caught  169 CovenantGate: gate accepts final readings
-caught  170 CovenantGate: gate accepts payees that cannot read
-caught  171 CovenantGate: gate pays the funder on success
-caught  172 CovenantGate: gate accepts zero escrow
-caught  173 CovenantGate: withdraw leaves the credit
-173 of 173 mutants caught (equivalent mutants removed from the list: 1, 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway)
+caught  162 thousands markers count as amounts
+caught  163 dates make a note narrative
+caught  164 dates not heading-like
+caught  165 years not heading-like
+caught  166 month names not heading-like
+caught  167 own headings with a mark do not end the check
+caught  168 own headings end the check whatever they say
+caught  169 title rows not read
+caught  170 every section row read as a title
+caught  171 a dashes row label read
+caught  172 odd heading rows not read
+caught  173 odd heading row label not read
+caught  174 odd value cells read fully
+caught  175 note rows below not read
+caught  176 only the nearest heading
+caught  177 no heading beyond a table
+caught  178 heading and row scale not checked
+caught  179 heading except ignored
+caught  180 heading and row currency not checked
+caught  181 rows above not checked for units
+caught  182 headings not checked for units
+caught  183 ambiguous marks above trusted as no unit
+caught  184 amount kind not checked against the context
+caught  185 CovenantGate: gate pays below the threshold
+caught  186 CovenantGate: gate ignores currency
+caught  187 CovenantGate: gate ignores expiry
+caught  188 CovenantGate: gate accepts readings made before it opened
+caught  189 CovenantGate: gate pays on an abstention
+caught  190 CovenantGate: gate does not pin the spec
+caught  191 CovenantGate: gate refunds before the deadline
+caught  192 CovenantGate: gate accepts final readings
+caught  193 CovenantGate: gate accepts payees that cannot read
+caught  194 CovenantGate: gate pays the funder on success
+caught  195 CovenantGate: gate accepts zero escrow
+caught  196 CovenantGate: withdraw leaves the credit
+196 of 196 mutants caught (equivalent mutants removed from the list: 1, 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway)
