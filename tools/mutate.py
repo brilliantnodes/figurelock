@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = "contracts/figurelock.py"
 # fastest and most discriminating first: with -x a caught mutant stops at its first failing test
-TESTS = ["tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_consensus.py",
+TESTS = ["tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_units_dated_header.py", "tests/direct/test_consensus.py",
          "tests/direct/test_contract.py", "tests/direct/test_traps.py", "tests/direct/test_consumer.py", "tests/direct/test_build.py",
          "tests/direct/test_eval_contracts.py"]
 
@@ -84,7 +84,7 @@ MUTANTS = [
     ('"in bp", "2026 bp" and "Spread BPS" read as units', '(t == "bps" and (len(toks) == 1 or prev in ("in", ",", "/") or (i > 0 and _is_year(toks[i - 1])))))', '(t == lt and (len(toks) == 1 or prev in ("in", ",", "/") or (i > 0 and _is_year(toks[i - 1])))))'),
     ('acronyms BP/BPS read as units', '            unit = "bp" if definite else ("" if statement else "?")', '            unit = "bp"'),
     ('percent label brackets hide AMOUNT rows', '(kind == "PERCENT" and (lower(t[1]) in PERCENT_WORDS', '(True and (lower(t[1]) in PERCENT_WORDS'),
-    ('notes with a figure of their own read as unit statements', 'len(lines[j]) <= 160 and amount_like(lines[j]) == 0:', 'len(lines[j]) <= 160:'),
+    ('notes with a figure of their own read as unit statements', 'len(lines[j]) <= 160 and amount_like(lines[j], dates=False) == 0:', 'len(lines[j]) <= 160:'),
     ('precision rounded away', '        if mantissa % d:\n            return "A_PRECISION", 0', '        if False:\n            return "A_PRECISION", 0'),
     ('no upper bound', '    if v > MAX_MINOR:\n        return "A_TOO_LARGE", 0', '    if False:\n        return "A_TOO_LARGE", 0'),
     ('JPY with two decimals', '"JPY": 0, "KRW": 0', '"JPY": 2, "KRW": 0'),
@@ -185,6 +185,29 @@ MUTANTS = [
     ('a part row beside a total accepted', '                return result_abstain("A_CANDIDATES")  # this row is a part; the table also has the total', '                pass'),
     ('prose qualifiers accepted', '            return result_abstain("A_PROSE_QUALIFIER")', '            pass'),
     ('model spans from any line', '            fields[k] = ""', '            pass'),
+    ('thousands markers count as amounts', '            continue  # "£000", "€\'000", "000s", "(000)": a thousands marker, not an amount', '            pass'),
+    ('dates make a note narrative', '        if (j < a or j > b) and not is_row(lines[j]) and len(lines[j]) <= 160 and amount_like(lines[j], dates=False) == 0:', '        if (j < a or j > b) and not is_row(lines[j]) and len(lines[j]) <= 160 and amount_like(lines[j]) == 0:'),
+    ('dates not heading-like', '    if date_token_indexes(toks):\n        return True', '    if False:\n        return True'),
+    ('years not heading-like', '        if kind == "NUM" and _is_year(toks[i]):\n            return True', '        if False:\n            return True'),
+    ('month names not heading-like', '        if kind == "WORD" and (lt[:3] in MONTH3 and len(lt) in (3, 4) or lt[:3] in MONTH3 and lt in MONTHS_FULL):', '        if False:'),
+    ('own headings with a mark do not end the check', '    lo = min(own) + 1 if own and marked else a', '    lo = a'),
+    ('own headings end the check whatever they say', '    lo = min(own) + 1 if own and marked else a', '    lo = min(own) + 1 if own else a'),
+    ('title rows not read', '                out.append((cj[0], False))\n            continue', '                pass\n            continue'),
+    ('every section row read as a title', '            if j < first and (all(k < first for k in sections) or (len(before) > 1 and j == before[0])):', '            if True:'),
+    ('a dashes row label read', '            out.append((c, False))  # its label names another figure', '            out += [(c, False), (cj[0], False)]  # its label names another figure'),
+    ('odd heading rows not read', '        elif kind == "heading" or heading_like(c):\n            out += [(c, False), (cj[0], False)]', '        elif kind == "heading":\n            out += [(c, False), (cj[0], False)]'),
+    ('odd heading row label not read', '        elif kind == "heading" or heading_like(c):\n            out += [(c, False), (cj[0], False)]', '        elif kind == "heading" or heading_like(c):\n            out += [(c, False)]'),
+    ('odd value cells read fully', '        elif not own_value(c):\n            out.append((c, True))', '        elif not own_value(c):\n            out.append((c, False))'),
+    ('note rows below not read', '            out.append((cj[0], True))  # a note row', '            pass  # a note row'),
+    ('only the nearest heading', '        if lines[j].startswith("# "):\n            out.append(lines[j])\n    if not out:', '        if lines[j].startswith("# "):\n            out.append(lines[j])\n            break\n    if not out:'),
+    ('no heading beyond a table', '    if not out:\n        for j in range(a - 1, -1, -1):', '    if False:\n        for j in range(a - 1, -1, -1):'),
+    ('heading and row scale not checked', '            if hd and sorted(set(hd)) != sorted(set(governing or own_scale)) and not (find_bounded(lower(t), "except") >= 0 and per_share):', '            if False:'),
+    ('heading except ignored', '        any(find_bounded(lower(t), "except") >= 0 and scale_declarations(t) for t in heads)', '        False'),
+    ('heading and row currency not checked', '        for t in heads + [t for t, st in checks]:\n            extra += currency_sets(t)', '        for t in []:\n            extra += currency_sets(t)'),
+    ('rows above not checked for units', '        stated |= percent_units(t, statement=st)', '        pass'),
+    ('headings not checked for units', '        stated |= percent_units(t, statement=True)', '        pass'),
+    ('ambiguous marks above trusted as no unit', '    if sp["kind"] == "PERCENT":\n        pct_around |= stated', '    if sp["kind"] == "PERCENT":\n        pct_around |= stated - {"?"}'),
+    ('amount kind not checked against the context', '        pct_ctx |= (stated | context_units(lines, q, a, b, idx, row, "" if row else rest)) - {"?"}', '        pass'),
 ]
 
 GATE = "contracts/examples/covenant_gate.py"

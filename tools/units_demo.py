@@ -2,12 +2,15 @@
 """Units check on GenLayer Studio (steward request, 13 Dec 2026): a percent unit stated only by a table
 header or row label is kept as percent or basis points, and conflicting units abstain.
 
-    LIVE_KEY_DIR=/tmp/keys-figurelock /tmp/venv-live/bin/python tools/units_demo.py
+    LIVE_KEY_DIR=/tmp/keys-figurelock /tmp/venv-live/bin/python tools/units_demo.py [examples file name]
 
 Pages (fictional, docs/units/ on GitHub Pages):
   u01  "Net interest spread" = 100 under "2026 (basis points)"  -> OK, 1%   (minor_units 10000, exponent 4)
   u02  "Payout ratio" = 100 under "2026 (%)"                     -> OK, 100% (minor_units 1000000, exponent 4)
   u03  "Net interest spread" = 1.00% under "2026 (basis points)" -> ABSTAIN A_UNIT_CONFLICT
+  u04  steward case (16 Dec): "Spread" = 1.00% under "As of | 31/12/2026 (basis points)" -> ABSTAIN A_UNIT_CONFLICT
+  u05  "Revenue" = 12,450 under a "£000" units row             -> OK, £12,450,000 (minor_units 1245000000)
+  u06  "Revenue" = €12,450 under "(in € millions)" in the heading above -> ABSTAIN A_SCALE_CONFLICT
 Deploys contracts/figurelock.py as it is in the repository, requests and reads each page once, and writes
 examples/units-studio.json with every transaction hash. Throwaway account, test GEN only.
 """
@@ -29,11 +32,18 @@ PAGES = [
      {"status": "OK", "kind": "PERCENT", "minor_units": "1000000", "exponent": 4}),
     ("u03", "u03-unit-conflict.html", "Ostrava Lane Capital plc", "Net interest spread",
      {"status": "ABSTAIN", "reason": "A_UNIT_CONFLICT"}),
+    # steward review, 16 Dec 2026, and the independent checks after it
+    ("u04", "u04-dated-header-conflict.html", "Harrowgate Mutual Bank plc", "Spread",
+     {"status": "ABSTAIN", "reason": "A_UNIT_CONFLICT"}),
+    ("u05", "u05-thousands-row.html", "Brackenmoor Insurance plc", "Revenue",
+     {"status": "OK", "kind": "AMOUNT", "minor_units": "1245000000", "exponent": 2}, {"kind": "AMOUNT", "currency": "GBP"}),
+    ("u06", "u06-heading-scale.html", "Ostrava Lane Capital plc", "Revenue",
+     {"status": "ABSTAIN", "reason": "A_SCALE_CONFLICT"}, {"kind": "AMOUNT"}),
 ]
 
 
 def main():
-    out = ROOT / "examples" / "units-studio.json"
+    out = ROOT / "examples" / (sys.argv[1] if len(sys.argv) > 1 else "units-studio.json")
     code = (ROOT / "contracts" / "figurelock.py").read_text()
     S.make_accounts("fl-units", ["reader"], fund=30)
     rec = {"net": "studio", "started": utc(), "contract_sha256": hashlib.sha256(code.encode()).hexdigest(), "steps": [], "pages": []}
@@ -52,8 +62,8 @@ def main():
     tx, fl, r = S.deploy("reader", code, [])
     rec["contract"] = fl
     step("deploy FigureLock (units fix)", tx, r, address=fl)
-    for rid, (pid, file, entity, metric, want) in enumerate(PAGES):
-        spec = {"entity": entity, "metric": metric, "period": "2026", "kind": "PERCENT"}
+    for rid, (pid, file, entity, metric, want, *extra) in enumerate(PAGES):
+        spec = {"entity": entity, "metric": metric, "period": "2026", "kind": "PERCENT", **(extra[0] if extra else {})}
         tx, r = S.send("reader", fl, "request", [BASE + file, json.dumps(spec)])
         step(f"request {pid}", tx, r, page=BASE + file, spec=spec)
         tx, r = S.send("reader", fl, "read", [rid])

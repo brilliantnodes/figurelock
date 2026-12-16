@@ -105,6 +105,8 @@ PROSE_QUALIFIERS = COLUMN_QUALIFIERS + ("excluding", "adjusted", "pro forma", "u
 PAGE_WIDE = ("all amounts", "all figures", "unless otherwise", "amounts in", "figures in", "amounts are", "figures are", "expressed in",
              "presented in", "stated in")
 PER_SHARE_WORDS = ("share", "shares", "eps", "%", "per cent", "percent", "ratio", "per unit")
+MONTHS_FULL = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+               "november", "december", "sept")
 MONTH3 = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 CSS_SIGN = "[sign?]"
 CSS_NEG_CLASSES = ("neg", "negative", "minus", "loss", "debit", "red", "num-neg", "negative-number")
@@ -682,7 +684,7 @@ def context_units(lines: list, q: int, a: int, b: int, idx: int, row: bool, rest
     else:
         out |= percent_units(rest, statement=True)
     for j in scale_scope(lines, a, b, idx):
-        if (j < a or j > b) and not is_row(lines[j]) and len(lines[j]) <= 160 and amount_like(lines[j]) == 0:
+        if (j < a or j > b) and not is_row(lines[j]) and len(lines[j]) <= 160 and amount_like(lines[j], dates=False) == 0:
             out |= percent_units(lines[j], statement=True)
     return out
 
@@ -1167,6 +1169,75 @@ def _label_matches(label_cell: str, names: list, kind: str = "AMOUNT") -> str:
     return ""
 
 
+def own_value(cell: str) -> bool:
+    """A value cell that holds one figure with, at most, its own unit or scale ("35 bps", "1.25%", "(12.5)", "€ 4.2m"):
+    whatever unit it shows is that figure's, not a heading for the rows below."""
+    toks = tokens(cell)
+    nums = [t for t in toks if t[0] == "NUM" and not _is_year(t)]
+    words = [lower(t[1]) for t in toks if t[0] == "WORD"]
+    unit_words = ("bp", "bps", "bp.", "basis", "point", "points", "percent", "pct", "pct.", "per", "cent")
+    return (len(nums) == 1 and len(nums) == len(num_tokens(cell)) and all(w in unit_words or w in SCALE_WORDS or w in SCALE_LETTERS for w in words)
+            and parse_value(nums[0][1])["reason"] not in ("A_BAD_GROUPING", "A_UNPARSEABLE"))  # "31.12.2026" is a date
+
+
+def checked_rows(lines: list, a: int, b: int, q: int, idx: int, own: list) -> list:
+    """(text, statement) pairs to check against a table figure, beyond its own row and its own heading rows: every
+    row above it that reads as a heading (a heading row; a row of dashes; a title row above the first data row; a
+    row the parser takes for data because a date, a year or a period label sits in the figure's column, steward
+    case 16 Dec 2026), and note rows below the last data row. Rows above the figure's own headings belong to
+    another part of the table when those headings state a unit, scale or currency of their own. Another figure's
+    value cell ("35 bps", "1.25%") speaks for that figure only: of an odd value cell only a unit stated as such
+    ("(in bps)") is read. These texts can never set a unit, scale or currency; they can only disagree."""
+    marked = any(percent_units(t) - {"?"} or scale_declarations(t) or currency_sets(t)
+                 for j in own for t in (cells(lines[j])[0], cell_at(cells(lines[j]), idx)))
+    lo = min(own) + 1 if own and marked else a
+    datas = [j for j in range(a, b + 1) if data_row(lines[j])]
+    first, last = (datas[0], datas[-1]) if datas else (b + 1, a - 1)
+    sections = [j for j in range(a, q) if row_kind(lines[j]) == "section"]
+    before = [j for j in sections if j < first]
+    out = []
+    for j in range(lo, q):
+        if j in own:
+            continue
+        cj = cells(lines[j])
+        c = cell_at(cj, idx)
+        kind = row_kind(lines[j])
+        if kind == "section":
+            # a title row over the whole table: above the first data row, and either the table has no later
+            # section row before the figure, or it heads a run of section rows ("Credit spreads (bps)" > "Senior")
+            if j < first and (all(k < first for k in sections) or (len(before) > 1 and j == before[0])):
+                out.append((cj[0], False))
+            continue
+        if kind == "dashes":
+            out.append((c, False))  # its label names another figure ("Cost of risk (bp) | – | –")
+        elif kind == "heading" or heading_like(c):
+            out += [(c, False), (cj[0], False)]
+        elif not own_value(c):
+            out.append((c, True))
+    for j in range(max(q, last) + 1, b + 1):
+        cj = cells(lines[j])
+        if not any(x.strip() for x in cj[1:]):
+            out.append((cj[0], True))  # a note row under the table ("All spreads in basis points.")
+    return out
+
+
+def headings_over(lines: list, a: int) -> list:
+    """The heading lines over a figure's block: every heading between it and the table or text block before it
+    ("Income statement (in € millions)" over "Continuing operations"), or else the nearest heading above."""
+    out = []
+    for j in range(a - 1, -1, -1):
+        if is_row(lines[j]):
+            break
+        if lines[j].startswith("# "):
+            out.append(lines[j])
+    if not out:
+        for j in range(a - 1, -1, -1):
+            if lines[j].startswith("# "):
+                out.append(lines[j])
+                break
+    return out
+
+
 def data_row(line: str) -> bool:
     """A table row that holds an amount (beyond its label cell): its label speaks for that row only."""
     return is_row(line) and any(amount_like(c, words=False) > 0 for c in cells(line)[1:])
@@ -1207,16 +1278,76 @@ def num_tokens(s: str) -> list:
     return [t for i, t in enumerate(toks) if t[0] == "NUM" and not (i > 0 and toks[i - 1][1] == "^" and toks[i - 1][3] == t[2])]
 
 
-def amount_like(s: str, words: bool = True) -> int:
+def date_token_indexes(toks: list) -> set:
+    """Indexes of NUM tokens that form a numeric date written without spaces: "31/12/2026", "12/31/26",
+    "2026-12-31", "31.12.2026"."""
+    out = set()
+    for i, (kind, t, a, b) in enumerate(toks):
+        if kind == "NUM" and t.count(".") == 2:
+            d, m, y = t.split(".")
+            if _date_part(d, False) and _date_part(m, False) and _date_part(y, True):
+                out.add(i)
+        if i + 4 >= len(toks) or kind != "NUM":
+            continue
+        x, s1, y_, s2, z = toks[i:i + 5]
+        if not (s1[0] == "SYM" and s1[1] in ("/", "-") and s2[1] == s1[1] and x[3] == s1[2] and s1[3] == y_[2]
+                and y_[3] == s2[2] and s2[3] == z[2] and y_[0] == "NUM" and z[0] == "NUM"):
+            continue
+        if i > 0 and toks[i - 1][3] == a and toks[i - 1][1] in ("/", "-", ".") or i + 5 < len(toks) and toks[i + 5][2] == z[3] and toks[i + 5][1] in ("/", "-"):
+            continue  # part of a longer run of numbers: not a plain date
+        p0, p1, p2 = x[1], y_[1], z[1]
+        if (_date_part(p0, False) and _date_part(p1, False) and _date_part(p2, True)) or \
+                (len(p0) == 4 and _date_part(p0, True) and _date_part(p1, False) and _date_part(p2, False)):
+            out |= {i, i + 2, i + 4}
+    return out
+
+
+def _date_part(t: str, year: bool) -> bool:
+    if not t.isdigit():
+        return False
+    if year:
+        return len(t) == 4 and 1900 <= int(t) <= 2099 or len(t) == 2
+    return len(t) <= 2 and 1 <= int(t) <= 31
+
+
+def heading_like(cell: str) -> bool:
+    """A cell that reads as a column heading although it holds digits: a date ("31/12/2026", "31-Dec-2026"), a
+    year, or a period label ("9M 2026", "1H26", "Q4/26", "FY 26")."""
+    toks = tokens(cell)
+    if date_token_indexes(toks):
+        return True
+    for i, (kind, t, a, b) in enumerate(toks):
+        lt = lower(t)
+        if kind == "NUM" and _is_year(toks[i]):
+            return True
+        if kind == "WORD" and (lt[:3] in MONTH3 and len(lt) in (3, 4) or lt[:3] in MONTH3 and lt in MONTHS_FULL):
+            return True
+        if kind == "WORD" and lt in ("fy", "h1", "h2", "q1", "q2", "q3", "q4", "ytd", "ltm", "ttm"):
+            return True
+        if kind == "WORD" and lt in ("q", "h", "fy") and i + 1 < len(toks) and toks[i + 1][0] == "NUM" and toks[i + 1][2] == b:
+            return True
+        if kind == "NUM" and i + 1 < len(toks) and toks[i + 1][0] == "WORD" and toks[i + 1][2] == b and len(t) <= 2 \
+                and lower(toks[i + 1][1]) in ("h", "q", "m", "h26", "q26") or (kind == "WORD" and len(lt) >= 3 and lt[0] in "hq" and lt[1:].isdigit()):
+            return True
+    return False
+
+
+def amount_like(s: str, words: bool = True, dates: bool = True) -> int:
     """How many amount-like numbers s holds: years (1900-2099), quarter and half-year labels ('Q4', 'FY2026'),
-    days of a month, ordinals and footnote marks do not count."""
+    days of a month, ordinals, footnote marks and thousands markers ("£000", "€'000", "000s", "(000)") do not
+    count; with dates=False numeric dates ("31/12/2026") do not count either."""
     toks = tokens(s)
+    dated = set() if dates else date_token_indexes(toks)
     n = 0
     for i, (kind, t, a, b) in enumerate(toks):
-        if kind != "NUM":
+        if kind != "NUM" or i in dated:
             continue
         prev = toks[i - 1] if i > 0 else None
         nxt = toks[i + 1] if i + 1 < len(toks) else None
+        if t == "000" and ((prev is not None and prev[3] == a and (prev[1] == "'" or prev[1] == "’" or _is_currency_tok(prev)))
+                           or (nxt is not None and nxt[2] == b and lower(nxt[1]) == "s")
+                           or (prev is not None and nxt is not None and prev[1] == "(" and nxt[1] == ")")):
+            continue  # "£000", "€'000", "000s", "(000)": a thousands marker, not an amount
         if prev is not None and prev[1] == "^" and prev[3] == a:
             continue
         if t.isdigit() and len(t) == 4 and 1900 <= int(t) <= 2099:
@@ -1537,7 +1668,20 @@ def verify(lines: list, answer, spec: dict) -> dict:
                 break
     if row and p["scale"] is not None and sp["scale"] == "auto" and any(g != p["scale"] for g in governing):
         return result_abstain("A_SCALE_CONFLICT")
-    exception = any(find_bounded(lower(t), "except") >= 0 for j in gov_lines for t in texts(j))
+    # headings over the figure and, in a table, rows above it that read as headings (checked_rows) are outside the
+    # scale scope: they never set a scale, unit or currency, but one that disagrees makes the reading abstain
+    heads = headings_over(lines, a)
+    own = heading_rows(lines, a, q) if row else []
+    checks = checked_rows(lines, a, b, q, idx, own) if row else []
+    per_share = any(find_bounded(lower(label_cell or matched), w) >= 0 for w in PER_SHARE_WORDS)
+    if sp["kind"] == "AMOUNT" and sp["scale"] == "auto":
+        own_scale = [p["scale"]] if p["scale"] is not None else []
+        for t in heads + [t for t, st in checks]:
+            hd = scale_declarations(t)
+            if hd and sorted(set(hd)) != sorted(set(governing or own_scale)) and not (find_bounded(lower(t), "except") >= 0 and per_share):
+                return result_abstain("A_SCALE_CONFLICT")
+    exception = any(find_bounded(lower(t), "except") >= 0 for j in gov_lines for t in texts(j)) or \
+        any(find_bounded(lower(t), "except") >= 0 and scale_declarations(t) for t in heads)
     if exception and not any(find_bounded(lower(label_cell or matched), w) >= 0 for w in PER_SHARE_WORDS):
         exception = False
     # ---- currency statements
@@ -1574,6 +1718,8 @@ def verify(lines: list, answer, spec: dict) -> dict:
                     extra += currency_sets(t)
         for t in phrase:
             extra += currency_sets(t)
+        for t in heads + [t for t, st in checks]:
+            extra += currency_sets(t)
     # percent units: for a PERCENT request only the value, the row label and the figure's own heading cells set the
     # unit; the corner, the section row, caption, notes and the model's span can only disagree; headings above a
     # later sub-heading row belong to another part of the table and are not read.
@@ -1581,7 +1727,6 @@ def verify(lines: list, answer, spec: dict) -> dict:
     pct_ctx = percent_units(label_cell)
     pct_around = set()
     if row:
-        own = heading_rows(lines, a, q)
         corner = set()
         for j in own:
             corner |= percent_units(cells(lines[j])[0])
@@ -1593,12 +1738,22 @@ def verify(lines: list, answer, spec: dict) -> dict:
             for c in col_path:
                 pct_ctx |= percent_units(c)
             pct_ctx |= corner - {"?"}
+    # rows above that read as headings, note rows and headings over the figure can only disagree; an ambiguous
+    # mark among them ("31/12/2026 in bp") is not trusted either way, so it makes a PERCENT reading abstain
+    stated = set()
+    for t, st in checks:
+        stated |= percent_units(t, statement=st)
+    for t in heads:
+        stated |= percent_units(t, statement=True)
     if sp["kind"] == "PERCENT":
+        pct_around |= stated
         pct_around |= context_units(lines, q, a, b, idx, row, "" if row else rest)
         if fields["scale"]:
             pct_around |= percent_units(fields["scale"]) - {"?"}  # the model's span can only disagree
-    elif fields["scale"]:
-        pct_ctx |= percent_units(fields["scale"])
+    else:
+        pct_ctx |= (stated | context_units(lines, q, a, b, idx, row, "" if row else rest)) - {"?"}
+        if fields["scale"]:
+            pct_ctx |= percent_units(fields["scale"])
     if sp["kind"] == "PERCENT" and fields["scale"] and not has_percent(fields["scale"]):
         return result_abstain("A_KIND")
     specific = set()
