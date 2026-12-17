@@ -240,11 +240,11 @@ def test_prose_two_amounts(P):
 
 @pytest.mark.parametrize("q,value,minor", [
     ("Revenue for the year ended 31 December 2026 was €12.45 million.", "€12.45 million", 1245000000),
-    ("Revenue for FY2026 was €12.45 million^1.", "€12.45 million", 1245000000),
+    ("Revenue for FY2026 was €12.45 million<sup>1</sup>.", "€12.45 million", 1245000000),  # a footnote (17 Dec: a literal caret is not one)
     ("Revenue for 2026 was €12.45 million (see the 2nd note).", "€12.45 million", 1245000000),
 ])
 def test_prose_years_days_labels_and_footnotes_do_not_count(P, q, value, minor):
-    ok(V_(P, f"<p>{q}</p>", A(value, q)), minor)
+    ok(V_(P, f"<p>{q}</p>", A(value, q.replace("<sup>1</sup>", "^1"))), minor)
 
 
 @pytest.mark.parametrize("value,minor", [

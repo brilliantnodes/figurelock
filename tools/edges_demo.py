@@ -10,6 +10,11 @@ Pages (fictional, docs/edges/):
   e02  "... revenue was EUR 5 m."  (a scale letter after a space)        -> ABSTAIN, never EUR 5
   e03  "... revenue (EUR 5 million) was flat."  (an aside in brackets)  -> ABSTAIN, never minus EUR 5 million
   e04  "... revenue was EUR 5 million or more."  (a bound)               -> ABSTAIN, never exactly EUR 5 million
+  independent check of the fix (17 Dec 2026):
+  e05  "... revenue – EUR 5 million."  (a spaced dash)                   -> ABSTAIN, never minus EUR 5 million
+  e06  "... revenue was EUR 5 Millionen."  (a scale word not listed)     -> ABSTAIN, never EUR 5
+  e07  "... revenue rose by EUR 5 million."  (a change, not the level)   -> ABSTAIN, never revenue of EUR 5 million
+  e08  "... revenue was ₺5 million."  (a currency sign not listed), the request asks for EUR -> ABSTAIN, never EUR 5 million
 Deploys contracts/figurelock.py and contracts/examples/covenant_gate.py as they are in the repository. Every write is
 sent once with consensus_max_rotations=0, so a leader rotation is never a hidden retry. Writes the record with every
 transaction hash to examples/. Throwaway accounts, test GEN only.
@@ -32,6 +37,10 @@ PAGES = [
     ("e02", "e02-spaced-scale-letter.html", "Fenwick Lowe Holdings plc", {"status": "ABSTAIN"}),
     ("e03", "e03-bracketed-aside.html", "Tallis Reach Foods AG", {"status": "ABSTAIN"}),
     ("e04", "e04-bound.html", "Corrin Vale Energy SE", {"status": "ABSTAIN"}),
+    ("e05", "e05-spaced-dash.html", "Harrow Pell Logistics AG", {"status": "ABSTAIN"}),
+    ("e06", "e06-unknown-scale-word.html", "Brisk Antler Mobility SE", {"status": "ABSTAIN"}),
+    ("e07", "e07-change-not-level.html", "Quayle Marsh Foods plc", {"status": "ABSTAIN"}),
+    ("e08", "e08-unknown-currency-sign.html", "Ostrel Vane Retail SE", {"status": "ABSTAIN"}, {"currency": "EUR"}),
 ]
 
 
@@ -67,8 +76,8 @@ def main():
     tx, fl, r = S.deploy("reader", code, [])
     rec["contract"] = fl
     step("deploy FigureLock (figure-edge fix)", tx, r, address=fl)
-    for rid, (pid, file, entity, want) in enumerate(PAGES):
-        spec = {"entity": entity, "metric": "Revenue", "period": "", "max_age_minutes": 5}
+    for rid, (pid, file, entity, want, *extra) in enumerate(PAGES):
+        spec = {"entity": entity, "metric": "Revenue", "period": "", "max_age_minutes": 5, **(extra[0] if extra else {})}
         tx, r = send0("reader", fl, "request", [BASE + file, json.dumps(spec)])
         step(f"request {pid}", tx, r, page=BASE + file, spec=spec)
         tx, r = send0("reader", fl, "read", [rid])
