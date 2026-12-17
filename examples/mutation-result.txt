@@ -192,20 +192,55 @@ caught  191 hyphen before the figure read as minus
 caught  192 hyphen after the figure read as minus
 caught  193 trailing minus inside the figure
 caught  194 spaced scale letter dropped
-caught  195 approximation symbols outside the figure
-caught  196 bound words in the sentence ignored
-caught  197 bracketed figure in a sentence read as negative
-caught  198 minus as a sign word ignored
-caught  199 CovenantGate: gate pays below the threshold
-caught  200 CovenantGate: gate ignores currency
-caught  201 CovenantGate: gate ignores expiry
-caught  202 CovenantGate: gate accepts readings made before it opened
-caught  203 CovenantGate: gate pays on an abstention
-caught  204 CovenantGate: gate does not pin the spec
-caught  205 CovenantGate: gate refunds before the deadline
-caught  206 CovenantGate: gate accepts final readings
-caught  207 CovenantGate: gate accepts payees that cannot read
-caught  208 CovenantGate: gate pays the funder on success
-caught  209 CovenantGate: gate accepts zero escrow
-caught  210 CovenantGate: withdraw leaves the credit
-210 of 210 mutants caught (equivalent mutants removed from the list: 1, 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway)
+caught  195 bound words in the sentence ignored
+caught  196 bracketed figure in a sentence read as negative
+caught  197 minus as a sign word ignored
+caught  198 left edge is a blocklist again
+caught  199 right edge is a blocklist again
+caught  200 a closing quote before a full stop abstains
+caught  201 spaced dash before the figure read as minus
+caught  202 neighbours not checked
+caught  203 words-only figure: neighbours not checked
+caught  204 spaced symbol on the left allowed
+caught  205 spaced symbol on the right allowed
+caught  206 'point five million' read as five million
+caught  207 'a third of a million' read as a million
+caught  208 unknown three-letter code before the figure ignored
+caught  209 scale word after the figure dropped
+caught  210 'E6' after the figure dropped
+caught  211 scale prefixes not matched
+caught  212 footnote mark hides a scale word
+caught  213 unknown currency after the figure ignored
+caught  214 unknown currency sign takes the requested currency
+caught  215 code may read less than the model pointed at
+caught  216 bound phrases touching the figure ignored
+caught  217 bound phrase after the figure ignored
+caught  218 bound 'plus' at the end ignored
+caught  219 'plus VAT' read as a bound
+caught  220 a bound asked for by must_include abstains
+caught  221 trailing minus before a currency abstains (M1)
+caught  222 footnote glued to a scale letter read
+caught  223 superscript before a digit read as a footnote
+caught  224 <sup> before a digit read as a footnote
+caught  225 a literal caret is a footnote mark
+caught  226 change words touching the figure ignored
+caught  227 change word before the figure ignored
+caught  228 change word after the figure ignored
+caught  229 change word after the figure matched inside a longer word
+caught  230 change word asked for by must_include abstains
+caught  231 'plus' before a function word ignored
+caught  232 'plus' before any word is a bound
+caught  233 'in the red' read as a level
+caught  234 CovenantGate: gate pays below the threshold
+caught  235 CovenantGate: gate ignores currency
+caught  236 CovenantGate: gate ignores expiry
+caught  237 CovenantGate: gate accepts readings made before it opened
+caught  238 CovenantGate: gate pays on an abstention
+caught  239 CovenantGate: gate does not pin the spec
+caught  240 CovenantGate: gate refunds before the deadline
+caught  241 CovenantGate: gate accepts final readings
+caught  242 CovenantGate: gate accepts payees that cannot read
+caught  243 CovenantGate: gate pays the funder on success
+caught  244 CovenantGate: gate accepts zero escrow
+caught  245 CovenantGate: withdraw leaves the credit
+245 of 245 mutants caught (equivalent mutants removed from the list: 2, 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway; 'approximation symbols outside the figure': a mark the left walk leaves out still touches the figure or stands one space before it, so the edge or neighbour check abstains with the same reason)

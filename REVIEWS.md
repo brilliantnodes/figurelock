@@ -118,3 +118,26 @@ A first fix taught the parser that numeric dates are not amounts. An independent
 On the 83 trap pages and the units pages every reading is unchanged (1,658 readings compared with the 13 December version). Studio: `docs/units/u04`–`u06` with u01–u03 on the redeployed contract (`examples/units-studio-16dec.json`).
 
 Results: 956 direct tests; 196 of 196 mutants caught (184 contract, 12 CovenantGate), 23 of them new for these rules.
+
+## 6. Portal steward review and an independent check, 17 December 2026
+
+The portal steward rejected the 16 December resubmission with one case: "Acme revenue was .5 EUR." with the model's value ".5 EUR". The parser read the leading "." as a separate mark, code widened the value to "5 EUR", validators agreed on 500 cents instead of 50, and a CovenantGate with a 100-cent threshold paid instead of refunding. The first fix (commit 42b1859, DESIGN 6.2.3) made a leading decimal mark part of the number and forbade a list of marks next to the figure.
+
+An independent check of that fix (a separate Artificial Intelligence Agent, given the code and the steward's text, not the builder's conclusions) found that the list was the weak point: any mark or word not on it was still dropped or misread. Every finding is a test in `tests/direct/test_figure_edges_review.py`; on the first fix 149 of its first 221 tests failed.
+
+| Finding (severity) | Change |
+|---|---|
+| H1 "point five million euros" read as five million; "a third of a million" as a million (high, also on main) | a fraction or multiplier word right before the figure abstains (N3) |
+| H2 "Acme revenue – EUR 5 million" read as minus EUR 5 million; end to end a gate refunded where it should pay (high, also on main) | a spaced dash is punctuation, never a sign (N2) |
+| H3 "EUR 5 Millionen", "crore", "mill", a footnote then "m", "E6" read as EUR 5 (high, also on main) | a scale word the figure did not take abstains; code reads at least what the model pointed at (N4, N6) |
+| H4 marks not on the list ("=", "→", "‰", "/year", "∼" and others) dropped (high) | the edge is an allowlist (N1) |
+| H5 an unknown currency sign, code or name read in the requested currency (high, also on main) | abstains with A_CURRENCY_AMBIGUOUS (N5) |
+| H6 bound phrases not on the list ("upward of", "or higher", "topped", "on the order of") read as exact (high, also on main) | bounds touching the figure, before or after it (N7) |
+| M1 the first fix made "1.234,56- EUR" abstain (main read it negative) | reads negative again (N9) |
+| M2, M3 the first fix's word list made "revenue under IFRS", "plus VAT", "more than last year" abstain anywhere in the sentence | bound words count when they touch the figure; estimate words anywhere (N7) |
+| A literal "^" and a superscript glued to a digit ("1²5") read as footnote marks | never footnote marks (N10) |
+| Docs: DESIGN 6.2.3 named a repository test for a 102,636-reading sweep that was a working-copy script; the repository test runs 17 figures in one sentence | corrected; the sweep is in the repository as `tools/edge_sweep.py` |
+
+The builder's own second pass, run after the check's findings were fixed, found that words touching a figure can make it a change or a rate: "Acme revenue rose by EUR 5 million", "was down EUR 5 million", "EUR 5 million higher than in 2024", "EUR 5 million below zero", "EUR 5 each" were read as revenue of EUR 5 million (or EUR 5) on main and on the first fix. They now abstain with A_PROSE_QUALIFIER (N8); levels with such words elsewhere in the sentence, or after a comma, still read. The first full mutation run also showed four rules that no test pinned (an unknown code before the figure, the reason for an unknown currency sign, "plus" at the end of a line, the value-coverage check); each now has a test, and one mutant was shown to be equivalent and removed with its reason.
+
+Results: 1,322 direct-mode tests; mutation check 245 of 245 mutants caught (233 contract, 12 CovenantGate), 36 of them written for this check; `tools/edge_sweep.py` 180,774 readings, 0 wrong (first fix 49,689, main 98,507); the 2,689 trap readings unchanged from main; Studio, the final contract on pages e01–e08: every reading as expected, 3 of 3 validators each, the gate refunds on the steward's page (e07 was refused by the models themselves, so its code rule is shown in direct mode only; `examples/edges-studio-17dec-v2.json`, checked against the chain).
