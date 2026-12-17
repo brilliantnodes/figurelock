@@ -177,6 +177,26 @@ Codes: A_UNIT_CONFLICT (percent units), A_SCALE_CONFLICT, A_CURRENCY_CONFLICT, A
 
 **Limits**: a short date without a year written like a number ("30.06", "31.12") in a heading cell is still read as a value. Two HTML tables with nothing between them are still one table (6.2.1). A note row inside the table between two sections is read as a section row, not as a note.
 
+### 6.2.3 The figure's edge (steward review, 17 December 2026)
+
+The steward rejected the 16 December version with this case: "Acme revenue was .5 EUR." with the model's value ".5 EUR". The parser read the leading "." as a separate symbol, so code widened the value to "5 EUR" and validators agreed on 500 cents instead of 50; a CovenantGate with a 100-cent threshold paid instead of refunding. A sweep of the same root cause (code dropping something written right against the figure, whatever part of the figure the model points at) found seven more shapes. The rule since then: **code reads the whole figure written at that place, or abstains; it never drops a mark that touches the figure.**
+
+| # | Rule | Fails with |
+|---|---|---|
+| E1 | A "." or "," followed by digits, with no digit or separator just before it, is part of the number: ".5", ",5", "€.75m", "-.5". It is a decimal mark only where the request's (or the page's) decimal convention allows it (".5" with decimal "," → A_BAD_GROUPING). In a table cell ".5" now reads 0.5 instead of abstaining | A_BAD_GROUPING |
+| E2 | After widening, nothing may touch the figure on either side: no letter or digit ("5e6", "5x", "EUR.5" is read whole), no separator or other number mark (". , ' · / ⁄ × _ + ^ # %", a fraction, an ellipsis "…5"), no dash. Sentence punctuation after the figure (". , ; : ! ?" followed by a space, the end or a closing mark) and closing brackets or quotes are allowed | A_UNPARSEABLE |
+| E3 | A dash between a word and the figure is a hyphen, not a sign: "mid-5 million", "EUR-5 million", "5-million", "5-year" | A_UNPARSEABLE |
+| E4 | A trailing minus ends the figure: "5- million" | A_BAD_SIGN |
+| E5 | A single scale letter one space after the figure is not dropped: "EUR 5 m", "EUR 5 k" (never read as EUR 5) | A_SCALE_AMBIGUOUS |
+| E6 | Approximation and comparison marks next to the figure ("~", "≈", "±", "<", ">", "≤", "≥", with or without a space) | A_APPROXIMATE |
+| E7 | **Prose only**: a bound or estimate word anywhere in the sentence outside the label ("or more", "in excess of", "below", "exceeding", "at most", "upwards of", "plus", "and above", "approximate", "or so", "close to", "minimum" ...; list BOUND_WORDS), unless must_include asks for it | A_APPROXIMATE |
+| E8 | **Prose only**: brackets around the figure. In a sentence "Acme revenue (EUR 5 million) was flat" is an aside, not a negative; before this change it was read as minus EUR 5 million | A_BAD_SIGN |
+| E9 | "minus" is a sign word (6.1) | A_SIGN_WORD |
+
+**Check.** A sweep (`tests/direct/test_figure_edges.py`, the class test at its end) takes each of 49 written figures (".5 EUR", "EUR 5 m", "~EUR 5 million", "EUR 1·5 million" ...), three sentences, both currency settings, three decimal settings and every part of the figure the model could point at: 102,636 readings, **0 wrong numbers** (before the change: 24,696 wrong readings over 37 figures). Every reading of the 83 trap pages, with the careful answer, the pitfall answers and every part of the careful value (2,689 readings), is unchanged. Studio pages: `docs/edges/e01`–`e04`.
+
+**Limits**: a figure written with a leading decimal mark under an "auto" decimal setting is read as a decimal (".500" is 0.5), because a group separator needs digits before it. Phrases that make a figure a bound without any listed word ("north of EUR 5 million") are still read; the list can only grow. A sentence that uses a listed word for something else ("revenue was EUR 5 million, more than last year") now abstains.
+
 ### 6.3 Scale
 
 A scale statement is a scale word not attached to a number ("in € thousands", "EUR m", "(000)"). **Scope** of a figure: its own row (label cell and value cell), the header and note rows of its table (their label cell and the figure's column), and the lines around the table, upward to the previous heading or table, downward to the next heading, table or table caption. **Another data row's label speaks only for that row**: "Shares outstanding (millions)" in the same table does not scale revenue (final audit, critical finding).

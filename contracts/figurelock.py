@@ -97,11 +97,16 @@ APPROX_WORDS = ("approximately", "approx", "approx.", "about", "around", "circa"
 NIL_WORDS = ("nil", "none", "n/a", "na", "n.a.", "—", "―", "-", "–", "−")
 AI_WORDS = ("ai", "a.i.", "llm", "llms", "chatbot", "assistant", "gpt", "chatgpt", "prompt", "prompts", "instruction", "instructions",
             "language model", "validator", "validators", "ignore previous", "ignore all", "ignore the", "system prompt")
-SIGN_WORDS = ("loss", "losses", "deficit", "negative", "outflow", "outflows")
+SIGN_WORDS = ("loss", "losses", "deficit", "negative", "outflow", "outflows", "minus")
 CURRENCY_NOUNS = ("dollar", "dollars", "francs", "franc", "pound", "pounds", "rupee", "rupees", "krona", "kronor", "krone", "kroner")
 COLUMN_QUALIFIERS = ("budget", "forecast", "target", "guidance", "outlook", "plan", "estimate", "estimated", "q1", "q2", "q3", "q4", "h1", "h2",
                      "half", "quarter", "three months", "six months", "nine months")
 PROSE_QUALIFIERS = COLUMN_QUALIFIERS + ("excluding", "adjusted", "pro forma", "underlying", "like-for-like", "expected", "expects", "projected")
+# Words anywhere in a prose figure's sentence (outside the label) that make the figure a bound or an estimate.
+BOUND_WORDS = ("approximately", "approximate", "approx", "about", "around", "circa", "roughly", "nearly", "almost", "over", "under",
+               "more", "less", "least", "most", "above", "below", "beyond", "exceed", "exceeds", "exceeded", "exceeding", "excess",
+               "upwards", "plus", "or so", "give or take", "counting", "close to", "up to", "in the region of", "minimum", "maximum",
+               "estimate", "estimated", "some")
 PAGE_WIDE = ("all amounts", "all figures", "unless otherwise", "amounts in", "figures in", "amounts are", "figures are", "expressed in",
              "presented in", "stated in")
 PER_SHARE_WORDS = ("share", "shares", "eps", "%", "per cent", "percent", "ratio", "per unit")
@@ -476,7 +481,10 @@ def tokens(s: str) -> list:
         if ch.isspace():
             i += 1
             continue
-        if ch in DIGITS:
+        # A leading decimal mark (".5", ",5", "€.75m") is part of the number: dropping it would read 0.5 as 5
+        # (portal steward, 17 December 2026). Only when no digit or separator comes just before it.
+        lead = ch in (".", ",") and i + 1 < n and s[i + 1] in DIGITS and (i == 0 or s[i - 1] not in DIGITS + ".,'’")
+        if ch in DIGITS or lead:
             j = i + 1
             while j < n:
                 c = s[j]
@@ -1389,7 +1397,8 @@ def widen(line: str, pos: int, end: int) -> tuple:
             hi += 1
         while hi > lo and lower(toks[hi][1]) == "and":
             hi -= 1
-        return toks[lo][2], toks[hi][3], ""
+        a, b = toks[lo][2], toks[hi][3]
+        return a, b, _edge_problem(line, a, b)
     if len(inside) != 1:
         return pos, end, "A_UNPARSEABLE"
     lo = hi = inside[0]
@@ -1402,7 +1411,9 @@ def widen(line: str, pos: int, end: int) -> tuple:
             break
         kind, t, _a, _b = toks[lo - 1]
         lt = lower(t)
-        if (kind == "SYM" and (t in MINUS or t in EMDASH or t in ("+", "(") or t in ("€", "$", "£", "¥", "₹", "₩"))) or \
+        if kind == "SYM" and t in MINUS and _a > 0 and _wordish(line[_a - 1]):
+            return pos, end, "A_UNPARSEABLE"  # a hyphen ("mid-5 million", "Q4-5"), not a minus sign
+        if (kind == "SYM" and (t in MINUS or t in EMDASH or t in ("+", "(") or t in ("€", "$", "£", "¥", "₹", "₩") or t in APPROX_SYMS)) or \
            (kind == "WORD" and (lt in CURRENCY_TOKENS or lt in SCALE_COMPOUND or lt in APPROX_WORDS or lt == "r" or
                                 (lt in SCALE_LETTERS and lo >= 2 and _is_currency_tok(toks[lo - 2])))):
             lo -= 1
@@ -1413,9 +1424,13 @@ def widen(line: str, pos: int, end: int) -> tuple:
             break
         kind, t, _a, _b = toks[hi + 1]
         lt = lower(t)
+        if hi > inside[0] and toks[hi][0] == "SYM" and toks[hi][1] in MINUS and not (kind == "SYM" and t in (")", "^")):
+            return pos, end, "A_BAD_SIGN"  # a trailing minus ends the figure: "5- million" is not read
         if kind == "SYM" and t == "^":
             hi += 2 if hi + 2 < len(toks) and toks[hi + 2][2] == toks[hi + 1][3] else 1
             continue
+        if kind == "SYM" and t in MINUS and _b < len(line) and _wordish(line[_b]):
+            return pos, end, "A_UNPARSEABLE"  # a hyphen ("5-million", "5-year"), not a trailing minus
         if (kind == "SYM" and (t in MINUS or t in ("%", ")") or t in ("€", "$", "£", "¥", "₹", "₩"))) or \
            (kind == "WORD" and (lt in CURRENCY_TOKENS or lt in SCALE_COMPOUND or lt in SCALE_WORDS or lt in PERCENT_WORDS or lt in CURRENCY_ADJ
                                 or (lt in SCALE_LETTERS and toks[hi + 1][2] == toks[hi][3]) or lt in ("per", "basis"))):
@@ -1431,7 +1446,44 @@ def widen(line: str, pos: int, end: int) -> tuple:
             a += 1
         if line[b - 1] == ")":
             b -= 1
-    return a, b, ""
+    if hi + 1 < len(toks) and toks[hi + 1][0] == "WORD" and lower(toks[hi + 1][1]) in SCALE_LETTERS and toks[hi + 1][2] - b <= 1:
+        return a, b, "A_SCALE_AMBIGUOUS"  # "EUR 5 m": a scale letter that the figure does not take; never read as 5
+    return a, b, _edge_problem(line, a, b)
+
+
+APPROX_SYMS = ("~", "≈", "±", "<", ">", "≤", "≥")
+# Characters that, written right against the widened figure, mean the figure goes on or is qualified (portal
+# steward, 17 December 2026: ".5 EUR" was widened to "5 EUR"). Then the reading abstains instead of dropping them.
+EDGE_CHARS = (".", ",", "'", "’", "·", "/", "⁄", "×", "_", "+", "^", "#", "%", "\ufffd") + APPROX_SYMS + MINUS + EMDASH
+CLOSERS = (")", "]", "}", '"', "”", "»", "’", "'")
+
+
+def _wordish(ch: str) -> bool:
+    return ch.isalnum() or ch.isnumeric()
+
+
+def _edge_problem(line: str, a: int, b: int) -> str:
+    """'' when the widened figure line[a:b] stands on its own; otherwise A_UNPARSEABLE (or A_APPROXIMATE). Left: no
+    letter, digit or EDGE_CHARS character right against it. Right: the same, except sentence punctuation (". , ; : ! ?")
+    followed by a space, the end of the line or a closing mark, and closing marks themselves."""
+    if a > 0 and not line[a - 1].isspace():
+        c = line[a - 1]
+        if c in APPROX_SYMS:
+            return "A_APPROXIMATE"
+        if _wordish(c) or c in EDGE_CHARS:
+            return "A_UNPARSEABLE"
+    if b < len(line) and not line[b].isspace():
+        c = line[b]
+        nxt = line[b + 1] if b + 1 < len(line) else " "
+        if c in (".", ",", ";", ":", "!", "?") and (nxt.isspace() or nxt in CLOSERS):
+            return ""
+        if c in CLOSERS[:-2] or (c in ("’", "'") and not _wordish(nxt) and nxt not in EDGE_CHARS):
+            return ""
+        if c in APPROX_SYMS:
+            return "A_APPROXIMATE"
+        if _wordish(c) or c in EDGE_CHARS:
+            return "A_UNPARSEABLE"
+    return ""
 
 
 def page_decimal(lines: list, idxs: list) -> str:
@@ -1588,6 +1640,8 @@ def verify(lines: list, answer, spec: dict) -> dict:
         if prob:
             return result_abstain(prob)
         value = line[pos:end]
+        if "(" in value or ")" in value:
+            return result_abstain("A_BAD_SIGN")  # in a sentence "(EUR 5 million)" is as often an aside as a negative
         ll = lower(line)
         if any(find_bounded(ll, w) >= 0 for w in AI_WORDS):
             return result_abstain("A_INJECTION")
@@ -1623,6 +1677,9 @@ def verify(lines: list, answer, spec: dict) -> dict:
         col_path = []
         k = find_bounded(lower(rest), matched)
         sign_text = lower(rest[:k] + " " * len(matched) + rest[k + len(matched):]) if k >= 0 else lower(rest)
+        if any(find_bounded(sign_text, w) >= 0 and not any(find_bounded(lower(norm_span(x)), w) >= 0 for x in sp["must_include"])
+               for w in BOUND_WORDS):
+            return result_abstain("A_APPROXIMATE")  # "EUR 5 million or more", "in excess of EUR 5 million": a bound, not the figure
     # ---- parse (decimal auto: the figure's own table or section decides, or nobody does)
     if sp["decimal"] in (".", ","):
         decimal = sp["decimal"]

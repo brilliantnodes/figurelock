@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = "contracts/figurelock.py"
 # fastest and most discriminating first: with -x a caught mutant stops at its first failing test
-TESTS = ["tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_units_dated_header.py", "tests/direct/test_consensus.py",
+TESTS = ["tests/direct/test_figure_edges.py", "tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_units_dated_header.py", "tests/direct/test_consensus.py",
          "tests/direct/test_contract.py", "tests/direct/test_traps.py", "tests/direct/test_consumer.py", "tests/direct/test_build.py",
          "tests/direct/test_eval_contracts.py"]
 
@@ -208,6 +208,21 @@ MUTANTS = [
     ('headings not checked for units', '        stated |= percent_units(t, statement=True)', '        pass'),
     ('ambiguous marks above trusted as no unit', '    if sp["kind"] == "PERCENT":\n        pct_around |= stated', '    if sp["kind"] == "PERCENT":\n        pct_around |= stated - {"?"}'),
     ('amount kind not checked against the context', '        pct_ctx |= (stated | context_units(lines, q, a, b, idx, row, "" if row else rest)) - {"?"}', '        pass'),
+    # steward review, 17 December 2026: the figure's edge (tests/direct/test_figure_edges.py)
+    ('leading decimal mark dropped (steward case)', '        if ch in DIGITS or lead:', '        if ch in DIGITS:'),
+    ('leading decimal after a separator', "(i == 0 or s[i - 1] not in DIGITS + \".,'’\")", '(i == 0 or s[i - 1] not in DIGITS)'),
+    ('left edge not checked', '    if a > 0 and not line[a - 1].isspace():\n        c = line[a - 1]', '    if False:\n        c = line[a - 1]'),
+    ('right edge not checked', '    if b < len(line) and not line[b].isspace():\n        c = line[b]', '    if False:\n        c = line[b]'),
+    ('right edge: any punctuation ends the figure', '        if c in (".", ",", ";", ":", "!", "?") and (nxt.isspace() or nxt in CLOSERS):', '        if c in (".", ",", ";", ":", "!", "?"):'),
+    ('glued letters and digits allowed at the edge', '        if _wordish(c) or c in EDGE_CHARS:\n            return "A_UNPARSEABLE"\n    return ""', '        if c in EDGE_CHARS:\n            return "A_UNPARSEABLE"\n    return ""'),
+    ('hyphen before the figure read as minus', '        if kind == "SYM" and t in MINUS and _a > 0 and _wordish(line[_a - 1]):', '        if False:'),
+    ('hyphen after the figure read as minus', '        if kind == "SYM" and t in MINUS and _b < len(line) and _wordish(line[_b]):', '        if False:'),
+    ('trailing minus inside the figure', '        if hi > inside[0] and toks[hi][0] == "SYM" and toks[hi][1] in MINUS and not (kind == "SYM" and t in (")", "^")):', '        if False:'),
+    ('spaced scale letter dropped', '        return a, b, "A_SCALE_AMBIGUOUS"  # "EUR 5 m"', '        return a, b, ""  # "EUR 5 m"'),
+    ('approximation symbols outside the figure', ' or t in ("€", "$", "£", "¥", "₹", "₩") or t in APPROX_SYMS)) or \\', ' or t in ("€", "$", "£", "¥", "₹", "₩"))) or \\'),
+    ('bound words in the sentence ignored', '            return result_abstain("A_APPROXIMATE")  # "EUR 5 million or more"', '            pass  # "EUR 5 million or more"'),
+    ('bracketed figure in a sentence read as negative', '        if "(" in value or ")" in value:\n            return result_abstain("A_BAD_SIGN")', '        if False:\n            return result_abstain("A_BAD_SIGN")'),
+    ('minus as a sign word ignored', '"outflow", "outflows", "minus")', '"outflow", "outflows")'),
 ]
 
 GATE = "contracts/examples/covenant_gate.py"
