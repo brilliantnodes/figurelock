@@ -1,0 +1,520 @@
+{
+ "net": "studio",
+ "base": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/",
+ "started": "2026-12-17 21:20:53",
+ "consensus_max_rotations": 0,
+ "contract_sha256": "897078f4bd15406e60b7f13e21b83369ff7d710e1c77f8a20424a8afde4004c3",
+ "gate_sha256": "33e6888071fb3f00908ff06b88ef58e7743177fc2b0614c6282e3ae2888bef49",
+ "steps": [
+  {
+   "step": "deploy FigureLock (figure-edge fix)",
+   "tx": "0x9f2efe49d7da918aec9593925c8f5f68f63476c1cd4fb65d9f272c5fa1ce2443",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": null,
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "address": "0xf6cC8014a3F507F930d538Fef2835548346C4dC5"
+  },
+  {
+   "step": "request e01",
+   "tx": "0xdf0d508d36101c2cf3f2d80b1ecafc76ec1db62b0428e9cc9a2ea2f81eaea1bf",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 0
+   },
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "page": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e01-leading-decimal.html",
+   "spec": {
+    "entity": "Acme",
+    "metric": "Revenue",
+    "period": "",
+    "max_age_minutes": 5
+   }
+  },
+  {
+   "step": "read e01 (validators agree)",
+   "tx": "0xf4a66b11a3cee09e89b61235a1a6c66b5a4cf4736cdadab52022eed7377a156e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "EUR",
+    "display": "EUR 0.50",
+    "expires_at": 1797542773,
+    "exponent": 2,
+    "id": 0,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "50",
+    "period": "",
+    "read_at": 1797542473,
+    "readers": [],
+    "reason": "",
+    "reason_class": "",
+    "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+    "spec_sha256": "e76221e58398b7528350062e8fe18c7981ca34cd63826608526fea84de5fa3a3",
+    "status": "OK",
+    "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e01-leading-decimal.html",
+    "version": 1
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree"
+   }
+  },
+  {
+   "step": "request e02",
+   "tx": "0x25f009908d783616cf89dd51db40f6eef62edf37706adfec40b16ef3f24f0ed0",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 1
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "page": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e02-spaced-scale-letter.html",
+   "spec": {
+    "entity": "Fenwick Lowe Holdings plc",
+    "metric": "Revenue",
+    "period": "",
+    "max_age_minutes": 5
+   }
+  },
+  {
+   "step": "read e02 (validators agree)",
+   "tx": "0x564b805494bd8808e1b9319320515e0dfbc65eb11cfbe62b7aef80d6569cabf4",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "",
+    "display": "ABSTAIN (A_SCALE_AMBIGUOUS)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 1,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "0",
+    "period": "",
+    "read_at": 1797542499,
+    "readers": [],
+    "reason": "A_SCALE_AMBIGUOUS",
+    "reason_class": "SCALE",
+    "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+    "spec_sha256": "d013663b5f239b6f4d543c6cd18cb8fca690cc65b06ad19d3994a8cb99abe2e8",
+    "status": "ABSTAIN",
+    "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e02-spaced-scale-letter.html",
+    "version": 1
+   },
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   }
+  },
+  {
+   "step": "request e03",
+   "tx": "0xa4482ab2b4617bcaea748be4d06139d97c72b76f954ca09afede9d5f581f4dc3",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 2
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle"
+   },
+   "page": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e03-bracketed-aside.html",
+   "spec": {
+    "entity": "Tallis Reach Foods AG",
+    "metric": "Revenue",
+    "period": "",
+    "max_age_minutes": 5
+   }
+  },
+  {
+   "step": "read e03 (validators agree)",
+   "tx": "0x0f65875212d1545441170b8228b3fd370357369abace96d49138b86c0f400675",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "",
+    "display": "ABSTAIN (A_BAD_SIGN)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 2,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "0",
+    "period": "",
+    "read_at": 1797542525,
+    "readers": [],
+    "reason": "A_BAD_SIGN",
+    "reason_class": "FORMAT",
+    "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+    "spec_sha256": "e0d31b33a6f3c126f6e806af94e75dc5061f569b8091ea0f651689cb7d599f92",
+    "status": "ABSTAIN",
+    "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e03-bracketed-aside.html",
+    "version": 1
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle"
+   }
+  },
+  {
+   "step": "request e04",
+   "tx": "0xf3fcc2e06356bf729f1d754c4c11a2913dc3cd60fdd38679566527516510e7ba",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 3
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "page": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e04-bound.html",
+   "spec": {
+    "entity": "Corrin Vale Energy SE",
+    "metric": "Revenue",
+    "period": "",
+    "max_age_minutes": 5
+   }
+  },
+  {
+   "step": "read e04 (validators agree)",
+   "tx": "0xb6f58b9060614bd6363ed0d5c64dcd6c277659858218040d0feeeff0b535ca48",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "",
+    "display": "ABSTAIN (A_APPROXIMATE)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 3,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "0",
+    "period": "",
+    "read_at": 1797542550,
+    "readers": [],
+    "reason": "A_APPROXIMATE",
+    "reason_class": "FORMAT",
+    "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+    "spec_sha256": "b3d72801dbaa54ee2d763b0a7eb372dae4726567d89aca94ec5e086dbd9272e4",
+    "status": "ABSTAIN",
+    "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e04-bound.html",
+    "version": 1
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   }
+  },
+  {
+   "step": "deploy CovenantGate",
+   "tx": "0x4a397a87ca318daef68c36926b9385779d971749a41b89eabd8b9f04f651322e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": null,
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "address": "0x35bD272Ef5e073C0D6516ff83D68e006782d1513"
+  },
+  {
+   "step": "open gate (1 GEN, threshold EUR 1.00 = 100 cents)",
+   "tx": "0xcc6165ee38f6e29b456cec7f864540e96ccce8609e746aa7a7d399bbcc7b8942",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "id": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle"
+   }
+  },
+  {
+   "step": "fresh read e01 (validators agree)",
+   "tx": "0xfa74aec82ff9cd568d24449170aa771822ec1ab0947e6f68c4a8eec133620de6",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "currency": "EUR",
+    "display": "EUR 0.50",
+    "expires_at": 1797543223,
+    "exponent": 2,
+    "id": 0,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "50",
+    "period": "",
+    "read_at": 1797542923,
+    "readers": [],
+    "reason": "",
+    "reason_class": "",
+    "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+    "spec_sha256": "e76221e58398b7528350062e8fe18c7981ca34cd63826608526fea84de5fa3a3",
+    "status": "OK",
+    "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e01-leading-decimal.html",
+    "version": 2
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   }
+  },
+  {
+   "step": "settle (expected BELOW_THRESHOLD: refund to the funder)",
+   "tx": "0xdaa5690ac77e0a01f74c6adaffa5d4f234f48897c43a6288f35b19c0032e350c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "id": 0,
+    "outcome": "BELOW_THRESHOLD",
+    "reading": {
+     "currency": "EUR",
+     "expires_at": 1797543223,
+     "minor_units": "50",
+     "read_at": 1797542923,
+     "status": "OK",
+     "version": 2
+    },
+    "to": "0xa4ace3c6261399824440a4445e4bb40f8e616915"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   }
+  }
+ ],
+ "pages": [
+  {
+   "page": "e01",
+   "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e01-leading-decimal.html",
+   "request_id": 0,
+   "expected": {
+    "status": "OK",
+    "kind": "AMOUNT",
+    "minor_units": "50",
+    "currency": "EUR",
+    "exponent": 2
+   },
+   "value": {
+    "currency": "EUR",
+    "display": "EUR 0.50",
+    "expires_at": 1797542773,
+    "exponent": 2,
+    "id": 0,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "50",
+    "period": "",
+    "read_at": 1797542473,
+    "readers": [],
+    "reason": "",
+    "reason_class": "",
+    "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+    "spec_sha256": "e76221e58398b7528350062e8fe18c7981ca34cd63826608526fea84de5fa3a3",
+    "status": "OK",
+    "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e01-leading-decimal.html",
+    "version": 1
+   },
+   "match": true
+  },
+  {
+   "page": "e02",
+   "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e02-spaced-scale-letter.html",
+   "request_id": 1,
+   "expected": {
+    "status": "ABSTAIN"
+   },
+   "value": {
+    "currency": "",
+    "display": "ABSTAIN (A_SCALE_AMBIGUOUS)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 1,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "0",
+    "period": "",
+    "read_at": 1797542499,
+    "readers": [],
+    "reason": "A_SCALE_AMBIGUOUS",
+    "reason_class": "SCALE",
+    "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+    "spec_sha256": "d013663b5f239b6f4d543c6cd18cb8fca690cc65b06ad19d3994a8cb99abe2e8",
+    "status": "ABSTAIN",
+    "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e02-spaced-scale-letter.html",
+    "version": 1
+   },
+   "match": true
+  },
+  {
+   "page": "e03",
+   "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e03-bracketed-aside.html",
+   "request_id": 2,
+   "expected": {
+    "status": "ABSTAIN"
+   },
+   "value": {
+    "currency": "",
+    "display": "ABSTAIN (A_BAD_SIGN)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 2,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "0",
+    "period": "",
+    "read_at": 1797542525,
+    "readers": [],
+    "reason": "A_BAD_SIGN",
+    "reason_class": "FORMAT",
+    "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+    "spec_sha256": "e0d31b33a6f3c126f6e806af94e75dc5061f569b8091ea0f651689cb7d599f92",
+    "status": "ABSTAIN",
+    "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e03-bracketed-aside.html",
+    "version": 1
+   },
+   "match": true
+  },
+  {
+   "page": "e04",
+   "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e04-bound.html",
+   "request_id": 3,
+   "expected": {
+    "status": "ABSTAIN"
+   },
+   "value": {
+    "currency": "",
+    "display": "ABSTAIN (A_APPROXIMATE)",
+    "expires_at": 0,
+    "exponent": 0,
+    "id": 3,
+    "kind": "AMOUNT",
+    "metric": "Revenue",
+    "minor_units": "0",
+    "period": "",
+    "read_at": 1797542550,
+    "readers": [],
+    "reason": "A_APPROXIMATE",
+    "reason_class": "FORMAT",
+    "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+    "spec_sha256": "b3d72801dbaa54ee2d763b0a7eb372dae4726567d89aca94ec5e086dbd9272e4",
+    "status": "ABSTAIN",
+    "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e04-bound.html",
+    "version": 1
+   },
+   "match": true
+  }
+ ],
+ "contract": "0xf6cC8014a3F507F930d538Fef2835548346C4dC5",
+ "gate": "0x35bD272Ef5e073C0D6516ff83D68e006782d1513",
+ "gate_outcome": "BELOW_THRESHOLD",
+ "final": {
+  "e01_value": {
+   "currency": "EUR",
+   "display": "EUR 0.50",
+   "expires_at": 1797543223,
+   "exponent": 2,
+   "id": 0,
+   "kind": "AMOUNT",
+   "metric": "Revenue",
+   "minor_units": "50",
+   "period": "",
+   "read_at": 1797542923,
+   "readers": [],
+   "reason": "",
+   "reason_class": "",
+   "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+   "spec_sha256": "e76221e58398b7528350062e8fe18c7981ca34cd63826608526fea84de5fa3a3",
+   "status": "OK",
+   "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e01-leading-decimal.html",
+   "version": 2
+  },
+  "gate": {
+   "amount": "1000000000000000000",
+   "basis": {
+    "currency": "EUR",
+    "expires_at": 1797543223,
+    "minor_units": "50",
+    "read_at": 1797542923,
+    "status": "OK",
+    "version": 2
+   },
+   "currency": "EUR",
+   "deadline_at": 1797546185,
+   "funder": "0xa4ace3c6261399824440a4445e4bb40f8e616915",
+   "id": 0,
+   "opened_at": 1797542585,
+   "outcome": "BELOW_THRESHOLD",
+   "paid_to": "0xa4ace3c6261399824440a4445e4bb40f8e616915",
+   "payee": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+   "reading_id": 0,
+   "requested_by": "0xa9dc518c892a121bb1e019cb91d01ea9e88d2bec",
+   "settled_at": 1797542940,
+   "spec_sha256": "e76221e58398b7528350062e8fe18c7981ca34cd63826608526fea84de5fa3a3",
+   "state": "SETTLED",
+   "threshold_minor": "100",
+   "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/42b185952d87511b1cc18ac8972195de90139957/docs/edges/e01-leading-decimal.html"
+  },
+  "gate_totals": {
+   "escrow": "0",
+   "figurelock": "0xf6cC8014a3F507F930d538Fef2835548346C4dC5",
+   "gates": 1
+  }
+ },
+ "finished": "2026-12-17 21:29:07",
+ "all_match": true
+}

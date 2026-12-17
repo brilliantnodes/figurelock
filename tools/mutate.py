@@ -19,12 +19,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = "contracts/figurelock.py"
 # fastest and most discriminating first: with -x a caught mutant stops at its first failing test
-TESTS = ["tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_units_dated_header.py", "tests/direct/test_consensus.py",
+TESTS = ["tests/direct/test_figure_edges_review.py", "tests/direct/test_figure_edges.py", "tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_units_dated_header.py", "tests/direct/test_consensus.py",
          "tests/direct/test_contract.py", "tests/direct/test_traps.py", "tests/direct/test_consumer.py", "tests/direct/test_build.py",
          "tests/direct/test_eval_contracts.py"]
 
 MUTANTS = [
-    ("superscripts folded by NFKC (no '^' marker)", '            out.append("^" + unicodedata.normalize("NFKC", "".join(run)))\n            run = []', '            out.append(unicodedata.normalize("NFKC", "".join(run)))\n            run = []'),
+    ("superscripts folded by NFKC (no '^' marker)", '        if run:\n            out.append("^" + unicodedata.normalize("NFKC", "".join(run)))\n            if ch', '        if run:\n            out.append(unicodedata.normalize("NFKC", "".join(run)))\n            if ch'),
     ('direction controls stripped instead of made visible', '        t = t.replace(b, "�")', '        t = t.replace(b, "")'),
     ('zero-width characters kept', '    for z in ZERO_WIDTH:\n        t = t.replace(z, "")', '    for z in ():\n        t = t.replace(z, "")'),
     ('no NFKC', '    t = unicodedata.normalize("NFKC", "".join(out))', '    t = "".join(out)'),
@@ -32,7 +32,7 @@ MUTANTS = [
     ('script and style kept', '        if tag in SKIP_TAGS or (hidden and tag not in VOID_TAGS):', '        if hidden and tag not in VOID_TAGS:'),
     ('colspan ignored', '        for _ in range(self.colspan - 1):\n            self.row.append("")', '        for _ in range(0):\n            self.row.append("")'),
     ('<sup> not marked', '                    self._sink("^" + inner)', '                    self._sink(inner)'),
-    ('a literal pipe can fake a cell', '        self._sink(data.replace("|", "¦"))', '        self._sink(data)'),
+    ('a literal pipe can fake a cell', 'self._sink(data.replace("|", "¦").replace("^", "\\ufffd"))', 'self._sink(data.replace("^", "\\ufffd"))'),
     ('headings not marked', '            self._sink("# ")\n            return', '            return'),
     ('page size uncapped', '            if total > PAGE_CHARS:\n                return [], True', '            if False:\n                return [], True'),
     ('fence can be imitated', '    while "==" in s:\n        s = s.replace("==", "=")\n    return s', '    return s'),
@@ -183,7 +183,7 @@ MUTANTS = [
     ('number words make a header a data row', '    return is_row(line) and any(amount_like(c, words=False) > 0 for c in cells(line)[1:])', '    return is_row(line) and any(amount_like(c) > 0 for c in cells(line)[1:])'),
     ('forecast and quarter columns are candidates', '        steps = [("A_NO_CANDIDATE", lambda c: not qualified(" ".join(c[2]), sp["must_include"])),', '        steps = [("A_NO_CANDIDATE", lambda c: True),'),
     ('a part row beside a total accepted', '                return result_abstain("A_CANDIDATES")  # this row is a part; the table also has the total', '                pass'),
-    ('prose qualifiers accepted', '            return result_abstain("A_PROSE_QUALIFIER")', '            pass'),
+    ('prose qualifiers accepted', ' for w in PROSE_QUALIFIERS):\n            return result_abstain("A_PROSE_QUALIFIER")', ' for w in PROSE_QUALIFIERS):\n            pass'),
     ('model spans from any line', '            fields[k] = ""', '            pass'),
     ('thousands markers count as amounts', '            continue  # "£000", "€\'000", "000s", "(000)": a thousands marker, not an amount', '            pass'),
     ('dates make a note narrative', '        if (j < a or j > b) and not is_row(lines[j]) and len(lines[j]) <= 160 and amount_like(lines[j], dates=False) == 0:', '        if (j < a or j > b) and not is_row(lines[j]) and len(lines[j]) <= 160 and amount_like(lines[j]) == 0:'),
@@ -208,6 +208,58 @@ MUTANTS = [
     ('headings not checked for units', '        stated |= percent_units(t, statement=True)', '        pass'),
     ('ambiguous marks above trusted as no unit', '    if sp["kind"] == "PERCENT":\n        pct_around |= stated', '    if sp["kind"] == "PERCENT":\n        pct_around |= stated - {"?"}'),
     ('amount kind not checked against the context', '        pct_ctx |= (stated | context_units(lines, q, a, b, idx, row, "" if row else rest)) - {"?"}', '        pass'),
+    # steward review, 17 December 2026: the figure's edge (tests/direct/test_figure_edges.py)
+    ('leading decimal mark dropped (steward case)', '        if ch in DIGITS or lead:', '        if ch in DIGITS:'),
+    ('leading decimal after a separator', "(i == 0 or s[i - 1] not in DIGITS + \".,'’\")", '(i == 0 or s[i - 1] not in DIGITS)'),
+    ('left edge not checked', '    if a > 0 and not line[a - 1].isspace():\n        c = line[a - 1]', '    if False:\n        c = line[a - 1]'),
+    ('right edge not checked', '    if b < len(line) and not line[b].isspace():\n        c = line[b]', '    if False:\n        c = line[b]'),
+    ('right edge: any punctuation ends the figure', '        if c in (".", ",", ";", ":", "!", "?") and (nxt.isspace() or nxt in CLOSERS):', '        if c in (".", ",", ";", ":", "!", "?"):'),
+    ('glued letters and digits allowed at the edge', '            return _odd_char(c)\n    if b < len(line)', '            return "" if _wordish(c) else _odd_char(c)\n    if b < len(line)'),
+    ('hyphen before the figure read as minus', '        if kind == "SYM" and t in MINUS and _a > 0 and _wordish(line[_a - 1]):', '        if False:'),
+    ('hyphen after the figure read as minus', '        if kind == "SYM" and t in MINUS and _b < len(line) and _wordish(line[_b]):', '        if False:'),
+    ('trailing minus inside the figure', '        if hi > inside[0] and toks[hi][0] == "SYM" and toks[hi][1] in MINUS and not (kind == "SYM" and t in (")", "^")) and \\', '        if False and \\'),
+    ('spaced scale letter dropped', '        return a, b, "A_SCALE_AMBIGUOUS"  # "EUR 5 m"', '        return a, b, ""  # "EUR 5 m"'),
+    ('bound words in the sentence ignored', '            return result_abstain("A_APPROXIMATE")  # "EUR 5 million or more"', '            pass  # "EUR 5 million or more"'),
+    ('bracketed figure in a sentence read as negative', '        if "(" in value or ")" in value:\n            return result_abstain("A_BAD_SIGN")', '        if False:\n            return result_abstain("A_BAD_SIGN")'),
+    ('minus as a sign word ignored', '"outflow", "outflows", "minus")', '"outflow", "outflows")'),
+    # independent check of the fix, 17 December 2026 (tests/direct/test_figure_edges_review.py)
+    ('left edge is a blocklist again', '        if not (c in OPENERS or (c in QUOTES and (before.isspace() or before in OPENERS))):\n            return _odd_char(c)', '        if _wordish(c) or c in EDGE_CHARS:\n            return _odd_char(c)'),
+    ('right edge is a blocklist again', '                                                  (nxt in (".", ",", ";", ":", "!", "?") and (after.isspace() or after in CLOSERS)))):\n            return ""\n        return _odd_char(c)', '                                                  (nxt in (".", ",", ";", ":", "!", "?") and (after.isspace() or after in CLOSERS)))):\n            return ""\n        return _odd_char(c) if (_wordish(c) or c in EDGE_CHARS) else ""'),
+    ('a closing quote before a full stop abstains', '(c in QUOTES and (nxt.isspace() or nxt in CLOSERS or', '(c in QUOTES and (nxt.isspace() or nxt in CLOSERS)) or (False and ('),
+    ('spaced dash before the figure read as minus', '        if kind == "SYM" and (t in MINUS or t in EMDASH) and toks[lo][2] > _b:\n            return pos, end, "A_BAD_SIGN"', '        if False:\n            return pos, end, "A_BAD_SIGN"'),
+    ('neighbours not checked', '    return a, b, _edge_problem(line, a, b) or _neighbours(line, a, b)\n\n\nAPPROX_SYMS', '    return a, b, _edge_problem(line, a, b)\n\n\nAPPROX_SYMS'),
+    ('words-only figure: neighbours not checked', '        return a, b, _edge_problem(line, a, b) or _neighbours(line, a, b)\n    if len(inside)', '        return a, b, _edge_problem(line, a, b)\n    if len(inside)'),
+    ('spaced symbol on the left allowed', '    if 0 < j < a and not (line[j - 1].isalnum() or line[j - 1] in LEFT_SPACED_OK):', '    if False:'),
+    ('spaced symbol on the right allowed', '    if b < j < len(line) and not (line[j].isalnum() or line[j] in RIGHT_SPACED_OK or _is_super(line[j]) or line[j] in FOOTNOTE_SYMBOLS):', '    if False:'),
+    ("'point five million' read as five million", '    if lw and (lw[0] in FRACTION_WORDS or', '    if lw and (False or'),
+    ("'a third of a million' read as a million", '(len(lw) > 1 and lw[0] in ("of", "a", "an") and lw[1] in FRACTION_WORDS)', '(False)'),
+    ('unknown three-letter code before the figure ignored', '    if before and len(before[0]) == 3 and before[0].isascii()', '    if False and before and len(before[0]) == 3 and before[0].isascii()'),
+    ('scale word after the figure dropped', '        if _magnitude(w) or any(ch in DIGITS for ch in _bare(w)):', '        if False:'),
+    ("'E6' after the figure dropped", '        if _magnitude(w) or any(ch in DIGITS for ch in _bare(w)):', '        if _magnitude(w):'),
+    ('scale prefixes not matched', '    return lw in MAGNITUDE_WORDS or any(lw.startswith(x) for x in MAGNITUDE_PREFIXES)', '    return lw in MAGNITUDE_WORDS'),
+    ('footnote mark hides a scale word', '    after = [w for w in _words_near(line, b, 1, 3) if _bare(w)][:1]', '    after = _words_near(line, b, 1, 1)'),
+    ('unknown currency after the figure ignored', '                _bare(w) in OTHER_CURRENCY_WORDS or _bare(w) in CURRENCY_TOKENS:', '                False:'),
+    ('unknown currency sign takes the requested currency', '    if unicodedata.category(c) == "Sc":\n        return "A_CURRENCY_AMBIGUOUS"', '    if False:\n        return "A_CURRENCY_AMBIGUOUS"'),
+    ('code may read less than the model pointed at', '        if any(not (ch.isspace() or ch in ".,;:!?" or ch in OPENERS or ch in CLOSERS) for ch in uncovered):', '        if False:'),
+    ('bound phrases touching the figure ignored', ' or _bound_beside(line, pos, end, [lower(norm_span(x)) for x in sp["must_include"]]):', '):'),
+    ('bound phrase after the figure ignored', '    for w in BOUND_AFTER:\n        if tail.startswith(w)', '    for w in ():\n        if tail.startswith(w)'),
+    ("bound 'plus' at the end ignored", '    if (tail == "plus" or any(', '    if (False or any('),
+    ("'plus VAT' read as a bound", '    for w in BOUND_BEFORE:\n        if head.endswith(w) and (len(head) == len(w) or not head[-len(w) - 1].isalnum()) and not wanted(w):', '    for w in BOUND_BEFORE:\n        if w in head and not wanted(w):'),
+    ('a bound asked for by must_include abstains', '        return any(find_bounded(x, core) >= 0 for x in asked)', '        return False'),
+    ('trailing minus before a currency abstains (M1)', '                not (_is_currency_tok(toks[hi + 1]) and', '                not (False and'),
+    ('footnote glued to a scale letter read', '                return pos, end, "A_SCALE_AMBIGUOUS"  # "5 ¹m"', '                pass  # "5 ¹m"'),
+    ('superscript before a digit read as a footnote', '                out.append("\\ufffd")  # "1²5"', '                pass  # "1²5"'),
+    ('<sup> before a digit read as a footnote', '                s = "\\ufffd" + s  # "1<sup>2</sup>5"', '                pass  # "1<sup>2</sup>5"'),
+    ('a literal caret is a footnote mark', 'self._sink(data.replace("|", "¦").replace("^", "\\ufffd"))', 'self._sink(data.replace("|", "¦"))'),
+    # second pass of the check: change, comparison and rate words touching a prose figure
+    ('change words touching the figure ignored', '        if _change_beside(line, pos, end, [lower(norm_span(x)) for x in sp["must_include"]]):', '        if False:'),
+    ('change word before the figure ignored', '    for w in CHANGE_BEFORE:', '    for w in ():'),
+    ('change word after the figure ignored', '    for w in CHANGE_AFTER:', '    for w in ():'),
+    ('change word after the figure matched inside a longer word', '    for w in CHANGE_AFTER:\n        if tail.startswith(w) and (len(tail) == len(w) or not tail[len(w)].isalnum()) and not wanted(w):', '    for w in CHANGE_AFTER:\n        if tail.startswith(w) and not wanted(w):'),
+    ('change word asked for by must_include abstains', '        return any(find_bounded(x, w) >= 0 for x in asked)\n\n    for w in CHANGE_BEFORE:', '        return False\n\n    for w in CHANGE_BEFORE:'),
+    ("'plus' before a function word ignored", '    if (tail == "plus" or any(tail.startswith("plus " + w)', '    if (tail == "plus" or any(False and tail.startswith("plus " + w)'),
+    ("'plus' before any word is a bound", 'for w in PLUS_THEN)) and not wanted("plus"):', 'for w in PLUS_THEN) or tail.startswith("plus ")) and not wanted("plus"):'),
+    ("'in the red' read as a level", '"monthly", "weekly", "daily", "in the red")', '"monthly", "weekly", "daily")'),
 ]
 
 GATE = "contracts/examples/covenant_gate.py"
@@ -268,7 +320,7 @@ def main() -> int:
             lines.append((ok, line))
     caught = sum(1 for ok, _l in lines if ok)
     missed = [l for ok, l in lines if not ok]
-    summary = f"{caught} of {len(lines)} mutants caught (equivalent mutants removed from the list: 1, 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway)" + (": missed " + "; ".join(m.split(None, 2)[2] for m in missed) if missed else "")
+    summary = f"{caught} of {len(lines)} mutants caught (equivalent mutants removed from the list: 2, 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway; 'approximation symbols outside the figure': a mark the left walk leaves out still touches the figure or stands one space before it, so the edge or neighbour check abstains with the same reason)" + (": missed " + "; ".join(m.split(None, 2)[2] for m in missed) if missed else "")
     print(summary)
     if not only:
         (ROOT / "examples").mkdir(exist_ok=True)

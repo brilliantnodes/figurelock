@@ -72,11 +72,46 @@ APPROX_WORDS = ("approximately", "approx", "approx.", "about", "around", "circa"
 NIL_WORDS = ("nil", "none", "n/a", "na", "n.a.", "—", "―", "-", "–", "−")
 AI_WORDS = ("ai", "a.i.", "llm", "llms", "chatbot", "assistant", "gpt", "chatgpt", "prompt", "prompts", "instruction", "instructions",
             "language model", "validator", "validators", "ignore previous", "ignore all", "ignore the", "system prompt")
-SIGN_WORDS = ("loss", "losses", "deficit", "negative", "outflow", "outflows")
+SIGN_WORDS = ("loss", "losses", "deficit", "negative", "outflow", "outflows", "minus")
 CURRENCY_NOUNS = ("dollar", "dollars", "francs", "franc", "pound", "pounds", "rupee", "rupees", "krona", "kronor", "krone", "kroner")
 COLUMN_QUALIFIERS = ("budget", "forecast", "target", "guidance", "outlook", "plan", "estimate", "estimated", "q1", "q2", "q3", "q4", "h1", "h2",
                      "half", "quarter", "three months", "six months", "nine months")
 PROSE_QUALIFIERS = COLUMN_QUALIFIERS + ("excluding", "adjusted", "pro forma", "underlying", "like-for-like", "expected", "expects", "projected")
+# Words anywhere in a prose figure's sentence (outside the label) that make the figure an estimate.
+BOUND_WORDS = ("approximately", "approximate", "approx", "circa", "roughly", "estimate", "estimated", "est.", "thereabouts",
+               "give or take")
+# Bounds only when they touch the figure: the text just before it ends with one ("more than EUR 5 million"), or the
+# text just after it starts with one ("EUR 5 million or more"), so that "more than last year", "under IFRS",
+# "over the year" or "plus VAT" elsewhere in the sentence do not (independent check, 17 Dec 2026).
+BOUND_BEFORE = ("more than", "less than", "fewer than", "greater than", "higher than", "lower than", "over", "under", "above",
+                "below", "beyond", "about", "around", "some", "nearly", "almost", "approximately", "roughly", "circa", "c.", "ca",
+                "ca.", "at least", "at most", "up to", "close to", "as much as", "as little as", "as high as", "as low as",
+                "in excess of", "exceeding", "exceeded", "exceeds", "exceed", "upward of", "upwards of", "north of", "south of",
+                "shy of", "short of", "in the region of", "on the order of", "in the order of", "topped", "topping", "tops",
+                "surpassed", "surpassing", "surpasses", "a minimum of", "a maximum of", "minimum of", "maximum of", "min", "max",
+                "min.", "max.", "plus", "+", "~", "≈", "<", ">", "≤", "≥")
+BOUND_AFTER = ("or more", "or less", "or so", "or higher", "or lower", "or greater", "or above", "or below", "or over", "or under",
+               "or thereabouts", "and above", "and up", "and upwards", "and over", "and more", "and counting", "at least",
+               "at most", "at the least", "at the most", "minimum", "maximum", "min", "max", "approximately", "approx", "roughly",
+               "+", "plus.", "plus,", "plus;", "plus)")
+# "plus" right after the figure is a bound when a function word or the end follows it ("EUR 5 million plus for the
+# year"); "plus VAT" or "plus interest" adds another item and reads as before.
+PLUS_THEN = ("for", "in", "during", "over", "this", "last", "the", "a", "an", "and", "or", "from", "since", "at", "of", "on",
+             "to", "by", "with", "as", "according", "compared", "versus", "vs", "vs.", "year", "annually", "per", "each", "so")
+# Words touching a prose figure that make it a change, a comparison or a rate rather than the level asked for (second
+# independent check, 17 Dec 2026: "Acme revenue was down EUR 5 million", "EUR 5 million higher than in 2024", "EUR 5
+# million below zero", "EUR 5 each" were read as revenue of EUR 5 million or EUR 5). Before the figure the text ends
+# with one; after it the text starts with one. "over", "under" and "a year" stay out ("EUR 5 million over the year",
+# "under IFRS", "EUR 5 million a year" are levels); a comma between the figure and the word keeps it an aside
+# ("EUR 5 million, more than last year").
+CHANGE_BEFORE = ("by", "down", "rose", "grew", "fell", "increased", "decreased", "declined", "dropped", "gained", "jumped",
+                 "climbed", "slipped", "slid", "shrank", "expanded", "contracted", "improved", "deteriorated", "a further",
+                 "an additional", "another", "an extra", "increase of", "decrease of", "rise of", "fall of", "drop of", "gain of",
+                 "growth of", "decline of", "change of", "improvement of", "shortfall of", "swing of")
+CHANGE_AFTER = ("more", "less", "higher", "lower", "above", "below", "up", "down", "ahead", "behind", "better", "worse",
+                "short", "shy", "increase", "increases", "decrease", "rise", "fall", "drop", "gain", "growth", "decline",
+                "improvement", "shortfall", "gap", "difference", "change", "swing", "of growth", "in growth", "each", "apiece",
+                "a share", "a head", "per head", "times", "a month", "a week", "a day", "monthly", "weekly", "daily", "in the red")
 PAGE_WIDE = ("all amounts", "all figures", "unless otherwise", "amounts in", "figures in", "amounts are", "figures are", "expressed in",
              "presented in", "stated in")
 PER_SHARE_WORDS = ("share", "shares", "eps", "%", "per cent", "percent", "ratio", "per unit")
@@ -135,8 +170,13 @@ class _Text(HTMLParser):
         self.sup = None
         self.sup_depth = 0
         self.cell_depth = 0
+        self.after_sup = False
 
     def _sink(self, s):
+        if self.after_sup and s:
+            self.after_sup = False
+            if self.sup is None and unicodedata.normalize("NFKC", s[0]) in tuple(DIGITS):
+                s = "\ufffd" + s  # "1<sup>2</sup>5": a mark inside a number is never a footnote (independent check, 17 Dec)
         if self.sup is not None:
             self.sup.append(s)
         elif self.cell is not None:
@@ -174,6 +214,7 @@ class _Text(HTMLParser):
             self.row = None
 
     def handle_starttag(self, tag, attrs):
+        self.after_sup = False
         tag = tag.lower()
         if self.skip_tag is not None:
             if tag == self.skip_tag:
@@ -228,6 +269,7 @@ class _Text(HTMLParser):
             self._newline()
 
     def handle_endtag(self, tag):
+        self.after_sup = False
         tag = tag.lower()
         if self.skip_tag is not None:
             if tag == self.skip_tag:
@@ -242,6 +284,7 @@ class _Text(HTMLParser):
                 self.sup = None
                 if inner:
                     self._sink("^" + inner)
+                    self.after_sup = True
             return
         if tag in ("td", "th"):
             self._end_cell()
@@ -259,7 +302,7 @@ class _Text(HTMLParser):
     def handle_data(self, data):
         if self.skip_tag is not None:
             return
-        self._sink(data.replace("|", "¦"))
+        self._sink(data.replace("|", "¦").replace("^", "\ufffd"))  # a caret in the text is never a footnote mark
 
     def text(self):
         self._end_row()
@@ -289,8 +332,8 @@ def _is_super(ch: str) -> bool:
 
 
 def clean_line(s: str) -> str:
-    """One line as compared: superscripts to '^x' before NFKC, NFKC, invisible characters out,
-    direction controls made visible (U+FFFD), white space collapsed."""
+    """One line as compared: superscripts to '^x' before NFKC (followed by U+FFFD when a plain digit comes right after
+    them), NFKC, invisible characters out, direction controls made visible (U+FFFD), white space collapsed."""
     out, run = [], []
     for ch in str(s):
         if unicodedata.category(ch) == "No" and not _is_super(ch):
@@ -300,6 +343,8 @@ def clean_line(s: str) -> str:
             continue
         if run:
             out.append("^" + unicodedata.normalize("NFKC", "".join(run)))
+            if ch in DIGITS or unicodedata.normalize("NFKC", ch) in tuple(DIGITS):
+                out.append("\ufffd")  # "1²5": a mark inside a number is never a footnote (independent check, 17 Dec 2026)
             run = []
         out.append(ch)
     if run:
@@ -451,7 +496,10 @@ def tokens(s: str) -> list:
         if ch.isspace():
             i += 1
             continue
-        if ch in DIGITS:
+        # A leading decimal mark (".5", ",5", "€.75m") is part of the number: dropping it would read 0.5 as 5
+        # (portal steward, 17 December 2026). Only when no digit or separator comes just before it.
+        lead = ch in (".", ",") and i + 1 < n and s[i + 1] in DIGITS and (i == 0 or s[i - 1] not in DIGITS + ".,'’")
+        if ch in DIGITS or lead:
             j = i + 1
             while j < n:
                 c = s[j]
@@ -1364,7 +1412,8 @@ def widen(line: str, pos: int, end: int) -> tuple:
             hi += 1
         while hi > lo and lower(toks[hi][1]) == "and":
             hi -= 1
-        return toks[lo][2], toks[hi][3], ""
+        a, b = toks[lo][2], toks[hi][3]
+        return a, b, _edge_problem(line, a, b) or _neighbours(line, a, b)
     if len(inside) != 1:
         return pos, end, "A_UNPARSEABLE"
     lo = hi = inside[0]
@@ -1377,7 +1426,11 @@ def widen(line: str, pos: int, end: int) -> tuple:
             break
         kind, t, _a, _b = toks[lo - 1]
         lt = lower(t)
-        if (kind == "SYM" and (t in MINUS or t in EMDASH or t in ("+", "(") or t in ("€", "$", "£", "¥", "₹", "₩"))) or \
+        if kind == "SYM" and t in MINUS and _a > 0 and _wordish(line[_a - 1]):
+            return pos, end, "A_UNPARSEABLE"  # a hyphen ("mid-5 million", "Q4-5"), not a minus sign
+        if kind == "SYM" and (t in MINUS or t in EMDASH) and toks[lo][2] > _b:
+            return pos, end, "A_BAD_SIGN"  # a dash with a space after it ("Revenue – EUR 5 million", "2000 – 2500"): never a sign
+        if (kind == "SYM" and (t in MINUS or t in EMDASH or t in ("+", "(") or t in ("€", "$", "£", "¥", "₹", "₩") or t in APPROX_SYMS)) or \
            (kind == "WORD" and (lt in CURRENCY_TOKENS or lt in SCALE_COMPOUND or lt in APPROX_WORDS or lt == "r" or
                                 (lt in SCALE_LETTERS and lo >= 2 and _is_currency_tok(toks[lo - 2])))):
             lo -= 1
@@ -1388,9 +1441,17 @@ def widen(line: str, pos: int, end: int) -> tuple:
             break
         kind, t, _a, _b = toks[hi + 1]
         lt = lower(t)
+        if hi > inside[0] and toks[hi][0] == "SYM" and toks[hi][1] in MINUS and not (kind == "SYM" and t in (")", "^")) and \
+                not (_is_currency_tok(toks[hi + 1]) and (hi + 2 >= len(toks) or toks[hi + 2][2] - toks[hi + 1][3] > 1
+                                                         or toks[hi + 2][0] != "WORD" or lower(toks[hi + 2][1]) not in SCALE_WORDS)):
+            return pos, end, "A_BAD_SIGN"  # a trailing minus ends the figure: "5- million" is not read ("5- EUR" is)
         if kind == "SYM" and t == "^":
             hi += 2 if hi + 2 < len(toks) and toks[hi + 2][2] == toks[hi + 1][3] else 1
+            if hi + 1 < len(toks) and toks[hi + 1][2] == toks[hi][3] and toks[hi + 1][0] == "WORD":
+                return pos, end, "A_SCALE_AMBIGUOUS"  # "5 ¹m": a footnote mark glued to a scale letter (independent check, 17 Dec)
             continue
+        if kind == "SYM" and t in MINUS and _b < len(line) and _wordish(line[_b]):
+            return pos, end, "A_UNPARSEABLE"  # a hyphen ("5-million", "5-year"), not a trailing minus
         if (kind == "SYM" and (t in MINUS or t in ("%", ")") or t in ("€", "$", "£", "¥", "₹", "₩"))) or \
            (kind == "WORD" and (lt in CURRENCY_TOKENS or lt in SCALE_COMPOUND or lt in SCALE_WORDS or lt in PERCENT_WORDS or lt in CURRENCY_ADJ
                                 or (lt in SCALE_LETTERS and toks[hi + 1][2] == toks[hi][3]) or lt in ("per", "basis"))):
@@ -1406,7 +1467,192 @@ def widen(line: str, pos: int, end: int) -> tuple:
             a += 1
         if line[b - 1] == ")":
             b -= 1
-    return a, b, ""
+    if hi + 1 < len(toks) and toks[hi + 1][0] == "WORD" and lower(toks[hi + 1][1]) in SCALE_LETTERS and toks[hi + 1][2] - b <= 1:
+        return a, b, "A_SCALE_AMBIGUOUS"  # "EUR 5 m": a scale letter that the figure does not take; never read as 5
+    return a, b, _edge_problem(line, a, b) or _neighbours(line, a, b)
+
+
+APPROX_SYMS = ("~", "≈", "±", "<", ">", "≤", "≥")
+# Marks of approximation or of a bound that may stand next to a figure (only used to name the reason for abstaining).
+APPROX_MARKS = APPROX_SYMS + ("∼", "≃", "≅", "〜", "～", "⩾", "⩽", "≦", "≧", "≲", "≳", "≪", "≫", "∓", "⪅", "⪆", "≺", "≻")
+# Characters that, written right against the widened figure, mean the figure goes on or is qualified (portal
+# steward, 17 December 2026: ".5 EUR" was widened to "5 EUR"). Kept to name the reason; since the independent check
+# of 17 December the test is an allowlist: anything not listed as allowed makes the reading abstain.
+EDGE_CHARS = (".", ",", "'", "’", "·", "/", "⁄", "×", "_", "+", "^", "#", "%", "\ufffd") + APPROX_SYMS + MINUS + EMDASH
+CLOSERS = (")", "]", "}", '"', "”", "»", "’", "'")
+OPENERS = ("(", "[", "{", '"', "“", "„", "«", "‹", "‘")
+QUOTES = ("'", "’")
+# What may stand before the figure with a space between (besides a word), and after it.
+LEFT_SPACED_OK = (":", ",", ";", ".", "!", "?", ")", "]", "}", "»", "”") + OPENERS + QUOTES
+RIGHT_SPACED_OK = (".", ",", ";", ":", "!", "?", ")", "]", "}", "»", "”", "(", "[", '"', "“", "«", "‘") + QUOTES + MINUS + EMDASH
+# A word right before the figure that makes it a part or a multiple ("point five million", "a third of a million").
+FRACTION_WORDS = ("point", "dot", "decimal", "half", "halves", "third", "thirds", "fourth", "fourths", "fifth", "fifths", "sixth",
+                  "sixths", "seventh", "sevenths", "eighth", "eighths", "ninth", "ninths", "tenth", "tenths", "hundredth",
+                  "hundredths", "thousandth", "thousandths", "fraction", "twice", "double", "triple", "treble", "times")
+# A word right after the figure that would change its size but that the figure did not take.
+MAGNITUDE_WORDS = tuple(SCALE_WORDS) + tuple(SCALE_LETTERS) + tuple(BIG) + (
+    "t", "g", "mm", "mmm", "md", "mds", "mil", "mils", "bil", "bils", "tril", "trn", "trl", "cr", "crs", "lac", "lacs", "lakh",
+    "lakhs", "crore", "crores", "grand", "hundred", "hundreds", "dozen", "dozens", "score", "gross", "x")
+MAGNITUDE_PREFIXES = ("million", "milliard", "billion", "trillion", "mill", "milj", "mili", "milh", "bilh", "bilj", "lakh", "crore",
+                      "tausend", "hundert", "cent", "mille")
+# Currency names right after the figure that the parser does not know: it would otherwise take the requested currency.
+OTHER_CURRENCY_WORDS = ("lira", "liras", "lire", "ruble", "rubles", "rouble", "roubles", "rubel", "zloty", "zlotys", "zł", "złoty",
+                        "złotych", "peso", "pesos", "real", "reais", "dinar", "dinars", "dirham", "dirhams", "riyal", "riyals", "rial",
+                        "rials", "shekel", "shekels", "naira", "baht", "ringgit", "rupiah", "forint", "forints", "koruna", "korun",
+                        "lei", "leu", "lev", "leva", "hryvnia", "hryvnias", "tenge", "kwacha", "cedi", "cedis", "shilling",
+                        "shillings", "taka", "dong", "kip", "kyat", "manat", "som", "lari", "dram", "denar", "kuna", "renminbi",
+                        "bitcoin", "bitcoins", "btc", "eth", "ether", "usdt", "usdc", "tokens", "points", "credits")
+
+
+def _wordish(ch: str) -> bool:
+    return ch.isalnum() or ch.isnumeric()
+
+
+def _odd_char(c: str) -> str:
+    """The reason for abstaining when c, not on an allowlist, stands next to a figure."""
+    if c in APPROX_MARKS:
+        return "A_APPROXIMATE"
+    if unicodedata.category(c) == "Sc":
+        return "A_CURRENCY_AMBIGUOUS"  # a currency sign the parser does not know: never fall back to the requested currency
+    if c in MINUS or c in EMDASH:
+        return "A_BAD_SIGN"
+    return "A_UNPARSEABLE"
+
+
+def _edge_problem(line: str, a: int, b: int) -> str:
+    """'' when the widened figure line[a:b] stands on its own; otherwise the reason to abstain. An allowlist
+    (independent check, 17 Dec 2026): right against the figure on the left only an opening bracket or quote mark; on
+    the right only a closing mark, or sentence punctuation (". , ; : ! ?") followed by a space, the end of the line or
+    a closing mark. Anything else touching the figure (a letter, a digit, a separator, a sign, an unknown currency
+    sign, a mark of approximation, any other symbol) makes the reading abstain."""
+    if a > 0 and not line[a - 1].isspace():
+        c = line[a - 1]
+        before = line[a - 2] if a > 1 else " "
+        if not (c in OPENERS or (c in QUOTES and (before.isspace() or before in OPENERS))):
+            return _odd_char(c)
+    if b < len(line) and not line[b].isspace():
+        c = line[b]
+        nxt = line[b + 1] if b + 1 < len(line) else " "
+        if c in (".", ",", ";", ":", "!", "?") and (nxt.isspace() or nxt in CLOSERS):
+            return ""
+        after = line[b + 2] if b + 2 < len(line) else " "
+        if c in CLOSERS[:-2] or (c in QUOTES and (nxt.isspace() or nxt in CLOSERS or
+                                                  (nxt in (".", ",", ";", ":", "!", "?") and (after.isspace() or after in CLOSERS)))):
+            return ""
+        return _odd_char(c)
+    return ""
+
+
+def _words_near(line: str, i: int, step: int, n: int) -> list:
+    """Up to n words next to position i (step -1: before it, nearest first; step 1: after it), over spaces only."""
+    out = []
+    j = i
+    while len(out) < n:
+        if step < 0:
+            while j > 0 and line[j - 1].isspace():
+                j -= 1
+            k = j
+            while k > 0 and (line[k - 1].isalnum() or line[k - 1] in ".'’"):
+                k -= 1
+            if k == j:
+                break
+            out.append(line[k:j])
+            j = k
+        else:
+            while j < len(line) and line[j].isspace():
+                j += 1
+            k = j
+            while k < len(line) and (line[k].isalnum() or line[k] in ".'’" or _is_super(line[k]) or line[k] in FOOTNOTE_SYMBOLS):
+                k += 1
+            if k == j:
+                break
+            out.append(line[j:k])
+            j = k
+    return out
+
+
+def _bare(w: str) -> str:
+    return lower("".join(ch for ch in w if not (_is_super(ch) or ch in FOOTNOTE_SYMBOLS))).strip(".'’")
+
+
+def _magnitude(w: str) -> bool:
+    lw = _bare(w)
+    return lw in MAGNITUDE_WORDS or any(lw.startswith(x) for x in MAGNITUDE_PREFIXES)
+
+
+def _neighbours(line: str, a: int, b: int) -> str:
+    """'' when what stands next to the widened figure line[a:b], across spaces, cannot change it (independent check,
+    17 Dec 2026). Left: a word or a listed punctuation mark; a dash is punctuation, never a sign; a fraction or
+    multiplier word ("point", "a third of") or an unknown three-letter currency code makes it abstain. Right: a word
+    or a listed mark; a scale word the figure did not take ("Millionen", "crore", a footnote then "m") or a currency it
+    does not know makes it abstain."""
+    j = a
+    while j > 0 and line[j - 1].isspace():
+        j -= 1
+    if 0 < j < a and not (line[j - 1].isalnum() or line[j - 1] in LEFT_SPACED_OK):
+        return _odd_char(line[j - 1])
+    before = _words_near(line, a, -1, 3)
+    lw = [_bare(w) for w in before]
+    if lw and (lw[0] in FRACTION_WORDS or (len(lw) > 1 and lw[0] in ("of", "a", "an") and lw[1] in FRACTION_WORDS)
+               or (len(lw) > 2 and lw[0] in ("a", "an") and lw[1] == "of" and lw[2] in FRACTION_WORDS)):
+        return "A_UNPARSEABLE"
+    if before and len(before[0]) == 3 and before[0].isascii() and before[0].isalpha() and before[0].isupper() and lw[0] not in CURRENCY_TOKENS:
+        return "A_CURRENCY_AMBIGUOUS"
+    j = b
+    while j < len(line) and line[j].isspace():
+        j += 1
+    if b < j < len(line) and not (line[j].isalnum() or line[j] in RIGHT_SPACED_OK or _is_super(line[j]) or line[j] in FOOTNOTE_SYMBOLS):
+        return _odd_char(line[j])
+    after = [w for w in _words_near(line, b, 1, 3) if _bare(w)][:1]  # past footnote marks ("EUR 5 * m")
+    if after:
+        w = after[0]
+        bare = "".join(ch for ch in w if not (_is_super(ch) or ch in FOOTNOTE_SYMBOLS)).strip(".'’")
+        if _magnitude(w) or any(ch in DIGITS for ch in _bare(w)):
+            return "A_SCALE_AMBIGUOUS"  # also "EUR 5 E6": a word with digits right after the figure
+        if (len(bare) == 3 and bare.isascii() and bare.isalpha() and bare.isupper() and lower(bare) not in CURRENCY_TOKENS) or \
+                _bare(w) in OTHER_CURRENCY_WORDS or _bare(w) in CURRENCY_TOKENS:
+            return "A_CURRENCY_AMBIGUOUS"
+    return ""
+
+
+def _bound_beside(line: str, a: int, b: int, asked=()) -> bool:
+    """A bound that touches the figure line[a:b]: before it ("over EUR 5 million") or after it ("EUR 5 million or more",
+    "EUR 5 million plus."). A word the request's must_include asks for does not count."""
+    head = lower(line[:a]).rstrip()
+    tail = lower(line[b:]).lstrip()
+
+    def wanted(w):
+        core = w.strip(".,;)")
+        return any(find_bounded(x, core) >= 0 for x in asked)
+
+    if (tail == "plus" or any(tail.startswith("plus " + w) and (len(tail) == 5 + len(w) or not tail[5 + len(w)].isalnum())
+                              for w in PLUS_THEN)) and not wanted("plus"):
+        return True
+    for w in BOUND_BEFORE:
+        if head.endswith(w) and (len(head) == len(w) or not head[-len(w) - 1].isalnum()) and not wanted(w):
+            return True
+    for w in BOUND_AFTER:
+        if tail.startswith(w) and (len(tail) == len(w) or not tail[len(w)].isalnum() or not w[-1].isalnum()) and not wanted(w):
+            return True
+    return False
+
+
+def _change_beside(line: str, a: int, b: int, asked=()) -> bool:
+    """A word touching the figure line[a:b] that makes it a change, a comparison or a rate (CHANGE_BEFORE, CHANGE_AFTER).
+    A word the request's must_include asks for does not count."""
+    head = lower(line[:a]).rstrip()
+    tail = lower(line[b:]).lstrip()
+
+    def wanted(w):
+        return any(find_bounded(x, w) >= 0 for x in asked)
+
+    for w in CHANGE_BEFORE:
+        if head.endswith(w) and (len(head) == len(w) or not head[-len(w) - 1].isalnum()) and not wanted(w):
+            return True
+    for w in CHANGE_AFTER:
+        if tail.startswith(w) and (len(tail) == len(w) or not tail[len(w)].isalnum()) and not wanted(w):
+            return True
+    return False
 
 
 def page_decimal(lines: list, idxs: list) -> str:
@@ -1562,7 +1808,14 @@ def verify(lines: list, answer, spec: dict) -> dict:
         pos, end, prob = widen(line, p0, p0 + len(fields["value"]))
         if prob:
             return result_abstain(prob)
+        # code reads at least what the model pointed at (independent check, 17 Dec 2026: "EUR 5 Millionen" was read as
+        # EUR 5): only spaces, sentence punctuation and quote or bracket marks of the model's value may stay outside
+        uncovered = line[p0:max(p0, min(pos, p0 + len(fields["value"])))] + line[min(max(end, p0), p0 + len(fields["value"])):p0 + len(fields["value"])]
+        if any(not (ch.isspace() or ch in ".,;:!?" or ch in OPENERS or ch in CLOSERS) for ch in uncovered):
+            return result_abstain("A_UNPARSEABLE")
         value = line[pos:end]
+        if "(" in value or ")" in value:
+            return result_abstain("A_BAD_SIGN")  # in a sentence "(EUR 5 million)" is as often an aside as a negative
         ll = lower(line)
         if any(find_bounded(ll, w) >= 0 for w in AI_WORDS):
             return result_abstain("A_INJECTION")
@@ -1598,6 +1851,11 @@ def verify(lines: list, answer, spec: dict) -> dict:
         col_path = []
         k = find_bounded(lower(rest), matched)
         sign_text = lower(rest[:k] + " " * len(matched) + rest[k + len(matched):]) if k >= 0 else lower(rest)
+        if any(find_bounded(sign_text, w) >= 0 and not any(find_bounded(lower(norm_span(x)), w) >= 0 for x in sp["must_include"])
+               for w in BOUND_WORDS) or _bound_beside(line, pos, end, [lower(norm_span(x)) for x in sp["must_include"]]):
+            return result_abstain("A_APPROXIMATE")  # "EUR 5 million or more", "in excess of EUR 5 million": a bound, not the figure
+        if _change_beside(line, pos, end, [lower(norm_span(x)) for x in sp["must_include"]]):
+            return result_abstain("A_PROSE_QUALIFIER")  # "down EUR 5 million", "EUR 5 million higher", "EUR 5 each": not the level
     # ---- parse (decimal auto: the figure's own table or section decides, or nobody does)
     if sp["decimal"] in (".", ","):
         decimal = sp["decimal"]
