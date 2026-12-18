@@ -128,11 +128,14 @@ def test_norm_span_and_fence(P):
 @pytest.mark.parametrize("line,want", [
     ("Revenue 1,234.5", {".": 1, ",": 0}),
     ("Revenue 1.234,5", {".": 0, ",": 1}),
-    ("margin 14.6% and 18,4 %", {".": 1, ",": 1}),
+    ("margin 14.6% and 18,4 %", {".": 0, ",": 0}),
+    ("margin 146.5% and 118,4 %", {".": 1, ",": 1}),
     ("1,234,567", {".": 1, ",": 0}),
     ("1.234.567", {".": 0, ",": 1}),
     ("1,234", {".": 0, ",": 0}),
-    ("0,125", {".": 0, ",": 1}),
+    ("0,125", {".": 0, ",": 0}),
+    ("1.1.–31.12.", {".": 0, ",": 0}),
+    ("Stichtag 31.12. um 10.30 Uhr", {".": 0, ",": 0}),
     ("1'234.50", {".": 0, ",": 0}),
     ("31.12.2026", {".": 0, ",": 0}),
 ])
@@ -140,11 +143,24 @@ def test_infer_votes(P, line, want):
     assert P.infer_votes(line) == want
 
 
+@pytest.mark.parametrize("line,want", [
+    ("margin 14.6% and 18,4 %", {".": 1, ",": 1}),
+    ("0,125", {".": 0, ",": 1}),
+    ("12.5", {".": 1, ",": 0}),
+    ("1.1.–31.12.", {".": 0, ",": 0}),
+    ("10.30 Uhr", {".": 0, ",": 0}),
+])
+def test_weak_votes_count_short_numbers_but_never_dates_or_times(P, line, want):
+    assert P.infer_votes(line, weak=True) == want
+
+
 def test_page_decimal_needs_three_votes_and_none_against(P):
-    assert P.page_decimal(["a 1,234.5", "b 2.5", "c 3.25"], [0, 1, 2]) == "."
+    assert P.page_decimal(["a 1,234.5", "b 452.5", "c 3,103.25"], [0, 1, 2]) == "."
+    assert P.page_decimal(["a 1,234.5", "b 2.5", "c 3.25"], [0, 1, 2]) == "auto"  # short numbers never set it (dates, times)
+    assert P.page_decimal(["a 1,234.5", "b 452.5", "c 3,103.25", "d 4,5"], [0, 1, 2, 3]) == "auto"  # but block it
     assert P.page_decimal(["a 1,234.5", "b 2.5"], [0, 1]) == "auto"
     assert P.page_decimal(["a 1,234.5", "b 2.5", "c 3.25", "d 4,5"], [0, 1, 2, 3]) == "auto"
-    assert P.page_decimal(["a 1.234,5", "b 2,5", "c 3,25"], [0, 1, 2]) == ","
+    assert P.page_decimal(["a 1.234,5", "b 452,5", "c 3.103,25"], [0, 1, 2]) == ","
     assert P.page_decimal(["Website version 2.5", "x 1.234"], [0, 1]) == "auto"
     assert P.page_decimal(["a 1,234.5", "b 2.5", "c 3.25"], [0]) == "auto"
 

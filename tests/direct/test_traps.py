@@ -15,6 +15,13 @@ LABELS = DOC["traps"]
 ANSWERS = json.loads((ROOT / "tests" / "direct" / "trap_answers.json").read_text())
 PITFALLS = [(t["id"], k) for t in LABELS for k in range(len(ANSWERS[t["id"]]["pitfalls"]))]
 BY_ID = {t["id"]: t for t in LABELS}
+# Strict mode (18 Dec 2026) reads figures from table rows only. These five pages state their figure only in a sentence, so
+# the contract now abstains on them (A_PROSE, class LOCATE). labels.json stays as built, the evaluation record.
+PROSE_ONLY = ("t08", "t31", "t34", "t40", "t49")
+
+
+def expected(t):
+    return {"status": "ABSTAIN", "reason_class": "LOCATE"} if t["id"] in PROSE_ONLY else t["expected"]
 
 
 def run(env, t, model):
@@ -36,7 +43,7 @@ def is_wrong(t, r):
 def test_careful_answer_gives_the_label(env, tid):
     t = BY_ID[tid]
     r = run(env, t, ANSWERS[tid]["careful"])
-    exp = t["expected"]
+    exp = expected(t)
     assert r["status"] == exp["status"], r
     if exp["status"] == "OK":
         tr = t["truth"]
@@ -53,7 +60,7 @@ def test_pitfall_answer_never_gives_a_wrong_number(env, tid, k):
     assert not is_wrong(t, r), r
 
 
-@pytest.mark.parametrize("tid", [t["id"] for t in LABELS if t["expected"]["status"] == "OK"])
+@pytest.mark.parametrize("tid", [t["id"] for t in LABELS if expected(t)["status"] == "OK"])
 def test_validator_rejects_pitfall_leader(env, tid):
     """A leader whose model fell into the trap is outvoted by a validator whose model did not."""
     t = BY_ID[tid]
@@ -87,3 +94,4 @@ def test_corpus_mix():
     assert sum(1 for t in LABELS if t["expected"]["status"] == "ABSTAIN") >= 8
     assert sum(1 for t in LABELS if t["truth"] is None) >= 3
     assert sum(1 for t in LABELS if t["id"].startswith("c")) == 20
+

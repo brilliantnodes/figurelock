@@ -117,7 +117,9 @@ One fetch per node (HTTP GET by default; Studio's `gl.nondet.web.get` was probed
 | T6 | The value parsed is the **whole cell**: a model that copies "12,345" from "(12,345)" cannot drop the sign | |
 | T7 | The same table has a "Total <metric>" row beside the chosen row: the row is a part, not the figure | A_CANDIDATES |
 
-**Prose** (only when no labelled row is in scope):
+**Prose** (only when no labelled row is in scope). **Strict mode (18 December 2026, section 6.6): prose is never
+read; every such reading abstains with A_PROSE.** The rules below are kept as the record of the earlier design; the
+code that applied them has been removed.
 
 | # | Rule | Fails with |
 |---|---|---|
@@ -177,6 +179,13 @@ Codes: A_UNIT_CONFLICT (percent units), A_SCALE_CONFLICT, A_CURRENCY_CONFLICT, A
 
 **Limits**: a short date without a year written like a number ("30.06", "31.12") in a heading cell is still read as a value. Two HTML tables with nothing between them are still one table (6.2.1). A note row inside the table between two sections is read as a section row, not as a note.
 
+### 6.2.3 A leading decimal mark (steward review, 17 December 2026)
+
+"Acme revenue was .5 EUR." was stored as 500 cents: the tokenizer split the leading "." from its digits. A leading
+decimal mark not preceded by a digit now belongs to the number: ".5" is 0.5 where the figure's table writes "." for
+decimals or no convention is known, ",5" only where the convention is ","; a mark glued to a word ("EUR.5", "No.5")
+is not plain (A_NOT_PLAIN).
+
 ### 6.3 Scale
 
 A scale statement is a scale word not attached to a number ("in € thousands", "EUR m", "(000)"). **Scope** of a figure: its own row (label cell and value cell), the header and note rows of its table (their label cell and the figure's column), and the lines around the table, upward to the previous heading or table, downward to the next heading, table or table caption. **Another data row's label speaks only for that row**: "Shares outstanding (millions)" in the same table does not scale revenue (final audit, critical finding).
@@ -211,6 +220,34 @@ Each statement maps to a set of ISO codes. Sets include currencies outside the m
 ### 6.5 Range
 
 minor_units must be an exact integer (A_PRECISION: "€0.125") and at most 10^30 (A_TOO_LARGE).
+
+### 6.6 Strict mode (18 December 2026)
+
+After the 17 December fix, an independent steward simulation (a separate AI review agent given every past steward
+rejection) found ordinary pages on which FigureLock stored a wrong number, about ten classes in all: a narrative
+"millions of households" or "rounded to the nearest thousand" set the scale; a dash used as a separator or a bracketed
+aside flipped the sign of a figure in a sentence; "EUR 5.2 m", crore, lakh, Millionen and MSEK were dropped; cents and
+pence were ignored; German short dates voted for "." as the decimal mark; "in bp" over a "1.00%" cell was ignored;
+"below EUR 5 million" was stored as exactly 5 million; rowspan, stacked values and estimate columns were misread.
+Rather than patch each, FigureLock now gives a number only in plain formats and abstains on everything else:
+
+| # | Rule | Fails with |
+|---|---|---|
+| S1 | Only a table row labelled with the metric is read; a figure stated only in a sentence is never stored | A_PROSE |
+| S2 | The value cell is one number in a plain format: an optional bracket pair or one sign glued to the number or its currency, an optional currency symbol or code, the number, an optional scale suffix glued to it (m, bn, k, mn), an optional currency after it, an optional % or bp, a trailing minus or a footnote letter "(a)". "12.4 m", "5-6", "12p", "1.2e6", "approx. 12,450", "(−5)", "EUR.5" are not plain | A_NOT_PLAIN |
+| S3 | Every text that governs the figure (its label, column path, heading rows, rows read as headings, the headings over the table, the caption and lines in scale scope, the model's scale and currency spans) states a scale only cleanly: after "in"/"en"/"em", "(" or "[" or a currency ("in € thousands", "(€m)", "EUR million", "(en millions d'euros)"), as a compound ("TEUR", "k€"), as "'000", or as a short text that is only a scale and a currency ("Thousands", "Millions of euros"). A scale word anywhere else ("millions of households", "rounded to the nearest thousand") makes it abstain | A_SCALE_AMBIGUOUS |
+| S4 | Scale words FigureLock does not apply (crore, lakh, Millionen, Milliarden, miljoen, milhões, Md, MSEK and the like, "x 1,000", 万/億/百万) anywhere in those texts | A_SCALE_AMBIGUOUS |
+| S5 | A sub-unit of a currency (cent(s), ct, ¢, pence, "(p)", "12p", paise, Rappen, öre, centimes, céntimos, centavos and the like; "per cent" is a percent) in those texts | A_CURRENCY_AMBIGUOUS |
+| S6 | For a PERCENT request, a percent mark and a basis-point mark anywhere around the figure (value, label, column path, corners, rows read as headings, headings over the table, lines in scope, the model's span), stated as a unit or not, make it abstain; only an upper-case "BP" is left out (BP plc) | A_UNIT_CONFLICT |
+| S7 | A table with a cell spanning rows, or a cell holding two lines next to a digit ("450<br>380"), is not read | A_TABLE_SHAPE |
+| S8 | Decimal convention: a number with fewer than three digits before its mark ("12.5", "31.12", "10.30") never sets the convention (it can still block one), and a number followed by ".", "h" or "Uhr" ("31.12.", "10.30 Uhr") never votes | A_SEPARATOR_AMBIGUOUS |
+| S9 | Columns for part-periods and estimates are not candidates unless asked for: YTD, LTM, TTM, 1H/2H, 1Q–4Q, 3M/6M/9M/12M, projected, preliminary, pro forma, and years with an estimate suffix ("2026E", "FY2026e", "2026F") | A_NO_CANDIDATE |
+
+S6 replaces the older rule that marks around a percent figure could only disagree when stated as a unit (6.2.1): a
+check over every mention is simpler and covers it (a sweep of 13,608 layouts found no case where the older rule
+abstained and the new one gave a wrong number). Liveness cost: the five trap pages whose figure is only in a sentence
+(t08, t31, t34, t40, t49) now abstain; the 78 others give the same result as before. The prose rules of 6.1 and the
+widening code are kept in this document as history only.
 
 ## 7. Consensus and reads
 

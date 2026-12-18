@@ -216,4 +216,4 @@ def test_heading_rows_with_a_short_date_a_year_or_a_month(P, label, cell):
 def test_an_odd_value_cell_speaks_for_its_own_figure(P):
     rows = [("Cost of risk", "35 bp est."), ("CET1 ratio (%)", "14.2")]
     r = pct(P, table(rows, [("", "2026")]), "14.2", metric="CET1 ratio (%)")
-    assert r["status"] == "OK" and r["minor_units"] == 142000, r
+    assert r["reason"] == "A_UNIT_CONFLICT", r  # strict mode (18 Dec 2026): a bp mark in a row read as a heading row

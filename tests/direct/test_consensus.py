@@ -27,7 +27,7 @@ def test_validator_with_another_quote_same_cell_accepts(env):
     assert env.vm.run_validator() is True
 
 
-def test_prose_validator_with_another_span_same_integer_accepts(env):
+def test_prose_page_both_abstain_and_agree(env):
     page = table_page([], before="<p>Revenue for 2026 was €12.45 million.</p>")
     first(env, page=page, model=answer("Revenue for 2026 was €12.45 million.", "€12.45 million"))
     serve(env, page=page, model=answer("2026 was €12.45 million", "12.45"))
@@ -82,16 +82,18 @@ def test_leader_with_invented_evidence_rejected(env, mod):
     assert env.vm.run_validator(leader_result=ld) is True
 
 
-def test_prose_leader_with_invented_quote_rejected(env, mod):
+def test_prose_page_abstains_and_a_forged_ok_is_rejected(env, mod):
+    """Strict mode (18 Dec 2026): a figure stated only in a sentence is never stored. The leader abstains, and a leader
+    that claims an OK for it is rejected."""
     page = table_page([], before="<p>Revenue for 2026 was €12.45 million.</p>")
     first(env, page=page, model=answer("Revenue for 2026 was €12.45 million.", "€12.45 million"))
     ld = leader(env)
-    bad = dict(ld)
-    ev = dict(ld["evidence"])
-    ev["quote"] = "Revenue for 2026 (audited) was €12.45 million."
-    bad["evidence"], bad["evidence_sha256"] = ev, mod.sha(mod._canon(ev))
-    assert env.vm.run_validator(leader_result=bad) is False
+    assert ld["status"] == "ABSTAIN" and ld["reason"] == "A_PROSE", ld
     assert env.vm.run_validator(leader_result=ld) is True
+    bad = dict(ld)
+    bad.update({"status": "OK", "kind": "AMOUNT", "minor_units": "1245000000", "currency": "EUR", "exponent": 2, "reason": "",
+                "reason_class": ""})
+    assert env.vm.run_validator(leader_result=bad) is False
 
 
 def test_evidence_check_runs_before_the_model(env, mod):

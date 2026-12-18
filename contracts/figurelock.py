@@ -52,6 +52,7 @@ REASON_CLASS = {
     "A_SCALE_CONFLICT": "SCALE", "A_SCALE_AMBIGUOUS": "SCALE", "A_SCALE_EXCEPTION": "SCALE",
     "A_CURRENCY_CONFLICT": "CURRENCY", "A_CURRENCY_MISMATCH": "CURRENCY", "A_CURRENCY_AMBIGUOUS": "CURRENCY", "A_NO_CURRENCY": "CURRENCY",
     "A_KIND": "KIND", "A_UNIT_CONFLICT": "KIND", "A_PRECISION": "RANGE", "A_TOO_LARGE": "RANGE",
+    "A_PROSE": "LOCATE", "A_TABLE_SHAPE": "LOCATE", "A_NOT_PLAIN": "FORMAT",
 }
 UNREADABLE_CLASSES = ("FETCH", "SIZE", "ENTITY")
 ABSTAIN_CLASSES = ("LOCATE", "FORMAT", "SCALE", "CURRENCY", "KIND", "RANGE")
@@ -100,8 +101,19 @@ AI_WORDS = ("ai", "a.i.", "llm", "llms", "chatbot", "assistant", "gpt", "chatgpt
 SIGN_WORDS = ("loss", "losses", "deficit", "negative", "outflow", "outflows")
 CURRENCY_NOUNS = ("dollar", "dollars", "francs", "franc", "pound", "pounds", "rupee", "rupees", "krona", "kronor", "krone", "kroner")
 COLUMN_QUALIFIERS = ("budget", "forecast", "target", "guidance", "outlook", "plan", "estimate", "estimated", "q1", "q2", "q3", "q4", "h1", "h2",
-                     "half", "quarter", "three months", "six months", "nine months")
-PROSE_QUALIFIERS = COLUMN_QUALIFIERS + ("excluding", "adjusted", "pro forma", "underlying", "like-for-like", "expected", "expects", "projected")
+                     "half", "quarter", "three months", "six months", "nine months", "ytd", "ltm", "ttm", "1h", "2h", "1q", "2q",
+                     "3q", "4q", "3m", "6m", "9m", "12m", "projected", "projection", "prelim", "preliminary", "pro forma", "proforma")
+# strict mode (18 Dec): scale words FigureLock does not apply, sub-units of a currency, and CJK scale characters. Any of them
+# in the text that governs a figure makes the reading abstain rather than risk a figure 10^2 to 10^7 off.
+SCALE_DENY = ("crore", "crores", "cr", "lakh", "lakhs", "lac", "lacs", "millionen", "milliarde", "milliarden", "miljoen", "miljoenen",
+              "miljard", "miljarden", "miljon", "miljoner", "miljarder", "milhão", "milhões", "milhao", "milhoes", "bilhão", "bilhões",
+              "bilhao", "bilhoes", "md", "mds", "md.", "mil", "mille", "milion", "miliony", "milionów", "milionow", "millió", "msek",
+              "mnok", "mdkk", "misk", "tsek", "tnok", "tdkk", "mkr", "tkr", "mkr.", "tkr.")
+SCALE_DENY_CHARS = ("万", "萬", "億", "亿", "百万", "千", "兆")
+SUBUNIT_WORDS = ("cent", "cents", "ct", "ct.", "cts", "¢", "pence", "penny", "pennies", "paise", "paisa", "rappen", "öre", "øre",
+                 "centime", "centimes", "céntimo", "céntimos", "centimo", "centimos", "centavo", "centavos", "kopek", "kopeks",
+                 "kopeck", "kopecks", "groszy", "grosz", "halala", "fils", "sen", "pesewas", "kobo", "eurocent", "eurocents")
+STRICT_MARKS = ("[rowspan]", "[br]")
 PAGE_WIDE = ("all amounts", "all figures", "unless otherwise", "amounts in", "figures in", "amounts are", "figures are", "expressed in",
              "presented in", "stated in")
 PER_SHARE_WORDS = ("share", "shares", "eps", "%", "per cent", "percent", "ratio", "per unit")
@@ -171,7 +183,7 @@ class _Text(HTMLParser):
 
     def _newline(self):
         if self.cell is not None:
-            self._sink(" ")
+            self._sink(" " if self.sup is not None else "\x00")
             return
         line = "".join(self.buf)
         self.buf = []
@@ -181,7 +193,14 @@ class _Text(HTMLParser):
     def _end_cell(self):
         if self.cell is None:
             return
-        text = " ".join("".join(self.cell).split())
+        parts = [" ".join(x.split()) for x in "".join(self.cell).split("\x00")]
+        parts = [x for x in parts if x]
+        text = ""
+        for x in parts:
+            if text and (text[-1].isdigit() or x[0].isdigit() or x[0] in ".,"):
+                text += " [br] " + x  # two lines in one cell next to a digit ("450<br>380"): never one number
+            else:
+                text = (text + " " + x) if text else x
         if self.row is None:
             self.row = []
         self.row.append(text)
@@ -235,6 +254,8 @@ class _Text(HTMLParser):
             self.cell = []
             span = a.get("colspan", "1").strip()
             self.colspan = int(span) if span.isdigit() and 1 <= int(span) <= 50 else 1
+            if a.get("rowspan", "1").strip() not in ("", "1"):
+                self._sink("[rowspan] ")  # a cell spanning rows shifts the rows below it: the table's shape is not read
             if css_neg:
                 self._sink(CSS_SIGN + " ")
             return
@@ -284,7 +305,7 @@ class _Text(HTMLParser):
     def handle_data(self, data):
         if self.skip_tag is not None:
             return
-        self._sink(data.replace("|", "¦"))
+        self._sink(data.replace("|", "¦").replace("\x00", " "))
 
     def text(self):
         self._end_row()
@@ -395,14 +416,6 @@ def find_bounded(hay: str, needle: str) -> int:
             return i
         i = hay.find(needle, i + 1)
     return -1
-
-
-def count_occurrences(hay: str, needle: str) -> int:
-    n, i = 0, hay.find(needle)
-    while i >= 0:
-        n += 1
-        i = hay.find(needle, i + 1)
-    return n
 
 
 def strip_footnote_marks(s: str) -> str:
@@ -781,13 +794,22 @@ def parse_core(core: str, decimal: str) -> tuple:
     return "", int(whole + frac), len(frac)
 
 
-def infer_votes(line: str) -> dict:
-    """What one line's unambiguous numbers say about the decimal mark. '1,234.5', '12.5', '1,234,567'
-    vote '.'; '1.234,5', '12,5', '1.234.567' vote ','. Ambiguous numbers ('1,234') do not vote."""
+def infer_votes(line: str, weak: bool = False) -> dict:
+    """What one line's unambiguous numbers say about the decimal mark. '1,234.5', '450.5', '1,234,567'
+    vote '.'; '1.234,5', '450,5', '1.234.567' vote ','. Ambiguous numbers ('1,234') do not vote. A number with fewer
+    than three digits before its mark ('12.5', '0,25') looks the same as a short date or a time ('31.12', '10.30'): it
+    votes only with weak=True, where it can block a convention but never set one. A number followed by '.', 'h' or
+    'Uhr' ('31.12.', '10.30 Uhr') is a date or a time and never votes."""
     votes = {".": 0, ",": 0}
-    for kind, t, _a, _b in tokens(line):
+    toks = tokens(line)
+    for i, (kind, t, _a, _b) in enumerate(toks):
         if kind != "NUM":
             continue
+        nxt = toks[i + 1] if i + 1 < len(toks) else None
+        if nxt is not None and nxt[2] == _b and (nxt[1] in (".", ",") or lower(nxt[1]) in ("h", "uhr")):
+            continue  # "31.12.", "1.1.–31.12.", "10.30h": a date or a time, not a decimal
+        if nxt is not None and lower(nxt[1]) in ("uhr", "h", "am", "pm", "a.m", "p.m"):
+            continue  # "10.30 Uhr"
         seps = [c for c in t if c in (".", ",")]
         if not seps or t[0] not in DIGITS or any(c in t for c in (" ", "'", "\u2019")):
             continue
@@ -804,6 +826,8 @@ def infer_votes(line: str) -> dict:
                 votes[other] += 1
             continue
         whole, frac = t.split(sep)
+        if len(whole) < 3 and not weak:
+            continue  # "31.12", "1.1", "10.30", "12.5": a date, a time or too short to tell a decimal from them
         if len(frac) != 3 or not 1 <= len(whole) <= 3 or whole[0] == "0":
             votes[sep] += 1
     return votes
@@ -1069,13 +1093,13 @@ def result_abstain(code: str) -> dict:
 
 
 def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_currency: list, model_scale: str,
-           percent_ctx=False, exception: bool = False, specific=None, percent_around=None) -> dict:
+           percent_ctx=False, exception: bool = False, specific=None) -> dict:
     """Kind, scale, currency and range for a parsed value (rules K, S1-S7, C1-C5, R). Code applies the
     governing scale statement; the model's scale span can only reveal a conflict. percent_ctx is the set of
     percent units ("pct", "bp") the figure's own context states (row label and its own heading cells; for an AMOUNT
     also farther headings, the corner and the model's scale span); a bare True counts as "pct". The value's own
-    mark and that context must name one unit, or the reading abstains. percent_around (corner, section row,
-    caption, notes, the model's span) can only reveal a conflict."""
+    mark and that context must name one unit, or the reading abstains. Marks farther away (corner, section row,
+    caption, notes, the model's span) are checked before this, by verify's strict-mode unit check."""
     if percent_ctx is True:
         percent_ctx = {"pct"}
     units = set(percent_ctx or ())
@@ -1085,8 +1109,6 @@ def finish(p: dict, kind: str, fixed: str, scale_opt, governing: list, extra_cur
         if not units:
             return result_abstain("A_KIND")
         if len(units) > 1 or "?" in units:
-            return result_abstain("A_UNIT_CONFLICT")
-        if percent_around and set(percent_around) - units:
             return result_abstain("A_UNIT_CONFLICT")
         if p["currencies"] or p["scale"] is not None:
             return result_abstain("A_KIND")
@@ -1251,14 +1273,15 @@ def data_row(line: str) -> bool:
 def qualified(text: str, allowed: list) -> bool:
     """True if text names a forecast, a part-period or an adjusted measure that the request did not ask for."""
     t = lower(text)
-    return any(find_bounded(t, w) >= 0 and not any(find_bounded(lower(norm_span(a)), w) >= 0 for a in allowed) for w in COLUMN_QUALIFIERS)
-
-
-def norm_pipes(s: str) -> str:
-    """Cell boundaries written with any spacing ('a|b', 'a | b') compare equal."""
-    if "|" not in s:
-        return s
-    return " ".join(" | ".join(p.strip() for p in s.split("|")).split())
+    if any(find_bounded(t, w) >= 0 and not any(find_bounded(lower(norm_span(a)), w) >= 0 for a in allowed) for w in COLUMN_QUALIFIERS):
+        return True
+    toks = tokens(t)
+    for i, tok in enumerate(toks[:-1]):
+        nxt = toks[i + 1]
+        if _is_year(tok) and nxt[2] == tok[3] and nxt[0] == "WORD" and nxt[1] in ("e", "f", "p", "b", "est"):
+            if not any(lower(norm_span(a)) == tok[1] + nxt[1] for a in allowed):
+                return True  # "2026E", "FY2026e", "2026F": an estimate or forecast column
+    return False
 
 
 def scope(lines: list, section: str):
@@ -1369,89 +1392,20 @@ def amount_like(s: str, words: bool = True, dates: bool = True) -> int:
     return n
 
 
-def widen(line: str, pos: int, end: int) -> tuple:
-    """(start, end, problem): the model's value, widened by code to the whole figure written at that
-    place: the digit run, and next to it a sign, wrapping brackets, a currency, a scale word or suffix,
-    a percent or basis-point marker. The span must cover exactly one number."""
-    toks = tokens(line)
-    inside = [i for i, t in enumerate(toks) if t[0] == "NUM" and t[2] < end and t[3] > pos and not (i > 0 and toks[i - 1][1] == "^" and toks[i - 1][3] == t[2])]
-    words_only = not inside
-    if words_only:
-        inside = [i for i, t in enumerate(toks) if t[0] == "WORD" and t[2] < end and t[3] > pos]
-        if not inside:
-            return pos, end, "A_VALUE_NOT_IN_QUOTE"
-        lo, hi = inside[0], inside[-1]
-
-        def numberish(i):
-            t = toks[i]
-            lt = lower(t[1])
-            return (t[0] == "WORD" and (lt in UNITS or lt in BIG or lt in ("hundred", "and") or lt in CURRENCY_TOKENS or lt in CURRENCY_ADJ)) or \
-                (t[0] == "SYM" and t[1] == "-" and 0 < i < len(toks) - 1 and toks[i - 1][3] == t[2] and toks[i + 1][2] == t[3])
-
-        while lo > 0 and numberish(lo - 1) and lower(toks[lo - 1][1]) != "and":
-            lo -= 1
-        while hi + 1 < len(toks) and numberish(hi + 1):
-            hi += 1
-        while hi > lo and lower(toks[hi][1]) == "and":
-            hi -= 1
-        return toks[lo][2], toks[hi][3], ""
-    if len(inside) != 1:
-        return pos, end, "A_UNPARSEABLE"
-    lo = hi = inside[0]
-    if toks[lo][1][0] not in DIGITS and toks[lo][2] > 0 and line[toks[lo][2] - 1].isalnum():
-        return pos, end, "A_UNPARSEABLE"  # "No.5", "EUR.5": the mark may belong to the word before it
-
-    def joins(i, j):
-        return toks[j][2] - toks[i][3] <= 1
-
-    for _k in range(3):
-        if lo == 0 or not joins(lo - 1, lo):
-            break
-        kind, t, _a, _b = toks[lo - 1]
-        lt = lower(t)
-        if (kind == "SYM" and (t in MINUS or t in EMDASH or t in ("+", "(") or t in ("€", "$", "£", "¥", "₹", "₩"))) or \
-           (kind == "WORD" and (lt in CURRENCY_TOKENS or lt in SCALE_COMPOUND or lt in APPROX_WORDS or lt == "r" or
-                                (lt in SCALE_LETTERS and lo >= 2 and _is_currency_tok(toks[lo - 2])))):
-            lo -= 1
-        else:
-            break
-    for _k in range(3):
-        if hi + 1 >= len(toks) or not joins(hi, hi + 1):
-            break
-        kind, t, _a, _b = toks[hi + 1]
-        lt = lower(t)
-        if kind == "SYM" and t == "^":
-            hi += 2 if hi + 2 < len(toks) and toks[hi + 2][2] == toks[hi + 1][3] else 1
-            continue
-        if (kind == "SYM" and (t in MINUS or t in ("%", ")") or t in ("€", "$", "£", "¥", "₹", "₩"))) or \
-           (kind == "WORD" and (lt in CURRENCY_TOKENS or lt in SCALE_COMPOUND or lt in SCALE_WORDS or lt in PERCENT_WORDS or lt in CURRENCY_ADJ
-                                or (lt in SCALE_LETTERS and toks[hi + 1][2] == toks[hi][3]) or lt in ("per", "basis"))):
-            hi += 1
-            if lt in ("per", "basis") and hi + 1 < len(toks) and lower(toks[hi + 1][1]) in ("cent", "point", "points"):
-                hi += 1
-        else:
-            break
-    a, b = toks[lo][2], toks[hi][3]
-    seg = line[a:b]
-    if seg.count("(") != seg.count(")"):  # a bracket that does not wrap the number is the sentence's, not the figure's
-        if line[a] == "(":
-            a += 1
-        if line[b - 1] == ")":
-            b -= 1
-    return a, b, ""
-
-
 def page_decimal(lines: list, idxs: list) -> str:
     """The decimal mark shown by the figure's own table (or section) at least three times, with no
-    number pointing the other way; otherwise 'auto'."""
+    number pointing the other way (weak votes included); otherwise 'auto'."""
     votes = {".": 0, ",": 0}
+    against = {".": 0, ",": 0}
     for j in idxs:
         d = infer_votes(lines[j])
-        votes["."] += d["."]
-        votes[","] += d[","]
-    if votes["."] >= 3 and not votes[","]:
+        w = infer_votes(lines[j], weak=True)
+        for k in (".", ","):
+            votes[k] += d[k]
+            against[k] += w[k]
+    if votes["."] >= 3 and not against[","]:
         return "."
-    if votes[","] >= 3 and not votes["."]:
+    if votes[","] >= 3 and not against["."]:
         return ","
     return "auto"
 
@@ -1482,6 +1436,146 @@ def scale_scope(lines: list, a: int, b: int, idx: int) -> list:
         out.append(j)
         j += 1
     return sorted(out)
+
+
+def strict_problem(text: str) -> str:
+    """Strict mode (18 Dec): what makes a text that governs a figure unsafe to read. A scale word FigureLock does not apply
+    (crore, Millionen, MSEK, "x 1,000", 万), a sub-unit (cents, pence, "(p)"), or a scale word that is not stated as a
+    scale ("millions of households", "rounded to the nearest thousand", "Thousands of customers") gives the reason; a clean statement ("in €
+    thousands", "(€m)", "EUR million", "€'000", "TEUR", or a short text that is only a scale and a currency) gives ""."""
+    if not text:
+        return ""
+    if any(c in text for c in SCALE_DENY_CHARS):
+        return "A_SCALE_AMBIGUOUS"
+    toks = tokens(text)
+    lows = [lower(t[1]) for t in toks]
+    filler = ("of", "in", "en", "em", "(", ")", "[", "]", "'", "’", ",", ":", "/", "-", "the", "and", "d", "de", "des", "di", "del")
+    scaleish, short = [], True
+    for i, (kind, t, a, b) in enumerate(toks):
+        lt = lows[i]
+        prev = toks[i - 1] if i > 0 else None
+        nxt = toks[i + 1] if i + 1 < len(toks) else None
+        if lt in SUBUNIT_WORDS and not (lt in ("cent", "cents") and prev is not None and lows[i - 1] == "per"):
+            return "A_CURRENCY_AMBIGUOUS"
+        if lt == "p" and ((prev is not None and prev[1] in ("(", "[") and nxt is not None and nxt[1] in (")", "]"))
+                          or (prev is not None and prev[0] == "NUM" and prev[3] == a)):
+            return "A_CURRENCY_AMBIGUOUS"  # "(p)", "12p": pence
+        if lt in SCALE_DENY:
+            return "A_SCALE_AMBIGUOUS"
+        if t in ("x", "X", "×", "*") and i + 1 < len(toks):
+            j = i + 1
+            if j < len(toks) and _is_currency_tok(toks[j]):
+                j += 1
+            if j < len(toks) and toks[j][0] == "NUM":
+                d = "".join(c for c in toks[j][1] if c in DIGITS)
+                if len(d) >= 4 and d[0] == "1" and set(d[1:]) == {"0"}:
+                    return "A_SCALE_AMBIGUOUS"  # "x 1,000", "x € 1.000"
+        is_scale = lt in SCALE_WORDS or lt in SCALE_COMPOUND or (
+            lt in SCALE_LETTERS and any(x is not None and _is_currency_tok(x) for x in (prev, nxt)))
+        if kind == "NUM" and t == "000":
+            is_scale = True
+        after_num = kind != "NUM" and prev is not None and prev[0] == "NUM" and a - prev[3] <= 1
+        if is_scale and not after_num:
+            scaleish.append(i)
+        elif not (lt in filler or _is_currency_tok(toks[i]) or lt in CURRENCY_NOUNS or lt in ("euro", "euros", "amounts", "figures")):
+            short = False
+    if not scaleish:
+        return ""
+    if short:
+        return ""
+    for i in scaleish:
+        prev = toks[i - 1] if i > 0 else None
+        lt = lows[i]
+        if lt in SCALE_COMPOUND or toks[i][0] == "NUM":
+            continue
+        if prev is not None and (_is_currency_tok(prev) or lows[i - 1] in ("in", "en", "em", "(", "[")):
+            continue
+        return "A_SCALE_AMBIGUOUS"
+    return ""
+
+
+def unit_mentions(text: str) -> set:
+    """Strict mode: every percent unit a text names, as such or not ("pct" for %, percent, per cent, pct; "bp" for bp,
+    bps, basis points). Only an upper-case "BP" (BP plc, a business plan) is left out."""
+    out = set()
+    toks = tokens(text or "")
+    for i, (kind, t, a, b) in enumerate(toks):
+        lt = lower(t)
+        if t == "%" or lt in ("percent", "pct", "pct.", "procent", "prozent", "pourcent"):
+            out.add("pct")
+        elif lt == "per" and i + 1 < len(toks) and lower(toks[i + 1][1]) == "cent":
+            out.add("pct")
+        elif lt == "basis" and i + 1 < len(toks) and lower(toks[i + 1][1]) in ("point", "points"):
+            out.add("bp")
+        elif lt in ("bp", "bps", "bp.", "bpts", "bip") and t != "BP":
+            out.add("bp")
+    return out
+
+
+def plain_value(cell: str) -> bool:
+    """Strict mode: a value cell FigureLock reads is one number in a plain format: an optional bracket pair or one sign
+    glued to the number or its currency, an optional currency (symbol or code), the number, an optional scale suffix glued
+    to it (m, bn, k, mn), an optional currency after it and an optional % ("€12.4m", "(1,234.5)", "−EUR 5", "1.00%",
+    "12,450 EUR"). Anything else ("12.4 m", "5-", "12p", "450 [br] 380", "1.2e6") is not plain."""
+    s = strip_footnote_marks(cell).strip()
+    while s and s[-1] in FOOTNOTE_SYMBOLS:
+        s = s[:-1].rstrip()
+    toks = tokens(s)
+    if len(toks) >= 4 and toks[-3][1] == "(" and toks[-2][0] == "WORD" and len(toks[-2][1]) == 1 and toks[-1][1] == ")" \
+            and toks[-3][2] > toks[-4][3]:
+        toks = toks[:-3]  # "12,345 (a)": a footnote letter
+    if not toks:
+        return False
+    if toks[0][1] == "(" or toks[-1][1] == ")":
+        if not (toks[0][1] == "(" and toks[-1][1] == ")") or len(toks) < 3:
+            return False
+        toks = toks[1:-1]
+    i, n = 0, len(toks)
+    signs = 0
+    cur = 0
+
+    def glued(x, y):
+        return x[3] == y[2]
+
+    def near(x, y):
+        return y[2] - x[3] <= 1
+
+    if i < n and (toks[i][1] in MINUS or toks[i][1] == "+"):
+        if i + 1 >= n or not glued(toks[i], toks[i + 1]):
+            return False
+        signs += 1
+        i += 1
+    if i < n and _is_currency_tok(toks[i]):
+        if i + 1 >= n or not near(toks[i], toks[i + 1]):
+            return False
+        cur += 1
+        i += 1
+        if i < n and (toks[i][1] in MINUS or toks[i][1] == "+"):
+            if i + 1 >= n or not glued(toks[i], toks[i + 1]):
+                return False
+            signs += 1
+            i += 1
+    if i >= n or toks[i][0] != "NUM":
+        return False
+    num = toks[i]
+    if num[1][0] in ".," and i > 0 and toks[i - 1][0] == "WORD" and glued(toks[i - 1], num):
+        return False  # "EUR.5", "No.5": an abbreviation's dot or a decimal mark?
+    i += 1
+    if i < n and toks[i][0] == "WORD" and glued(num, toks[i]) and lower(toks[i][1]) in ("m", "bn", "k", "mn", "b", "mio", "mio."):
+        i += 1
+    if i < n and _is_currency_tok(toks[i]) and near(toks[i - 1], toks[i]):
+        cur += 1
+        i += 1
+    if i < n and toks[i][1] in MINUS and glued(toks[i - 1], toks[i]) and i + 1 == n:
+        signs += 1  # "12,345-": a trailing minus, nothing after it
+        i += 1
+    if i < n and (toks[i][1] == "%" or (toks[i][0] == "WORD" and lower(toks[i][1]) in ("bp", "bps"))) and near(toks[i - 1], toks[i]):
+        i += 1
+    if i != n or signs > 1 or cur > 1:
+        return False
+    if signs and tokens(s)[0][1] == "(":
+        return False  # a sign inside brackets: "(−5)"
+    return True
 
 
 def verify(lines: list, answer, spec: dict) -> dict:
@@ -1559,6 +1653,8 @@ def verify(lines: list, answer, spec: dict) -> dict:
             other = strip_marks(cells(lines[jj])[0]) if jj != q else ""
             if other and other != lab0 and other in ("total " + lab0, lab0 + " total", lab0 + ", total", "total " + lab0 + "s"):
                 return result_abstain("A_CANDIDATES")  # this row is a part; the table also has the total
+        if any(m in lines[jj] for jj in range(qa, qb + 1) for m in STRICT_MARKS):
+            return result_abstain("A_TABLE_SHAPE")  # a cell spanning rows, or two lines with digits in one cell
         if any(ch.isdigit() and ch not in DIGITS for ch in cell):
             return result_abstain("A_LOOKALIKE_DIGITS")
         if len(num_tokens(cell)) != 1:
@@ -1573,63 +1669,10 @@ def verify(lines: list, answer, spec: dict) -> dict:
         row = True
         sign_text = lower(" ".join(cs[1:idx] + cs[idx + 1:]))
     else:
-        # ---- prose: one line, one amount, the only such line
-        row = False
-        quote = norm_pipes(fields["quote"])
-        if not quote:
-            return result_abstain("A_BAD_ANSWER")
-        hits = [j for j in region if quote in norm_pipes(lines[j])]
-        total = sum(count_occurrences(norm_pipes(lines[j]), quote) for j in hits)
-        if total == 0:
-            return result_abstain("A_QUOTE_NOT_ON_PAGE" if not sp["section"] or not any(quote in norm_pipes(ln) for ln in lines) else "A_SECTION")
-        if total > 1:
-            return result_abstain("A_QUOTE_NOT_UNIQUE")
-        q = hits[0]
-        line = lines[q]
-        if is_row(line):
-            return result_abstain("A_LABEL")
-        if count_occurrences(quote, fields["value"]) != 1:
-            return result_abstain("A_VALUE_NOT_IN_QUOTE")
-        p0 = line.find(quote) + quote.find(fields["value"])
-        pos, end, prob = widen(line, p0, p0 + len(fields["value"]))
-        if prob:
-            return result_abstain(prob)
-        value = line[pos:end]
-        ll = lower(line)
-        if any(find_bounded(ll, w) >= 0 for w in AI_WORDS):
-            return result_abstain("A_INJECTION")
-        matched = ""
-        for nm in names:
-            n = lower(norm_span(nm))
-            if n and find_bounded(ll, n) >= 0:
-                matched = n
-                break
-        if not matched:
-            return result_abstain("A_LABEL")
-        rest = line[:pos] + " " * len(value) + line[end:]
-        if amount_like(rest) > 0:
-            return result_abstain("A_PROSE_NUMBERS")
-        if any(find_bounded(ll, w) >= 0 and not any(find_bounded(lower(norm_span(x)), w) >= 0 for x in sp["must_include"]) for w in PROSE_QUALIFIERS):
-            return result_abstain("A_PROSE_QUALIFIER")
-        if sp["period"] and find_bounded(ll, lower(norm_span(sp["period"]))) < 0:
-            return result_abstain("A_PERIOD")
-        for w in sp["must_include"]:
-            if find_bounded(ll, lower(norm_span(w))) < 0:
-                return result_abstain("A_MUST_INCLUDE")
-        for w in sp["must_exclude"]:
-            if find_bounded(ll, lower(norm_span(w))) >= 0:
-                return result_abstain("A_MUST_EXCLUDE")
-        others = [j for j in region if j != q and not is_row(lines[j]) and amount_like(lines[j]) > 0
-                  and any(find_bounded(lower(lines[j]), lower(norm_span(nm))) >= 0 for nm in names)
-                  and (not sp["period"] or find_bounded(lower(lines[j]), lower(norm_span(sp["period"]))) >= 0)]
-        if others:
-            return result_abstain("A_CANDIDATES")
-        a = b = q
-        idx = 0
-        label_cell = ""
-        col_path = []
-        k = find_bounded(lower(rest), matched)
-        sign_text = lower(rest[:k] + " " * len(matched) + rest[k + len(matched):]) if k >= 0 else lower(rest)
+        # ---- prose: strict mode (18 Dec) reads tables only. Prose has too many ways to state a figure that look plain
+        # and are not (a dash used as a separator, "EUR 5.2 m", "below EUR 5 million", "45 cents", "minus"), so a figure
+        # that is not in a table row labelled with the metric is never stored.
+        return result_abstain("A_PROSE")
     # ---- parse (decimal auto: the figure's own table or section decides, or nobody does)
     if sp["decimal"] in (".", ","):
         decimal = sp["decimal"]
@@ -1639,6 +1682,8 @@ def verify(lines: list, answer, spec: dict) -> dict:
     p = parse_value(value, decimal)
     if p["reason"]:
         return result_abstain(p["reason"])
+    if not plain_value(value):
+        return result_abstain("A_NOT_PLAIN")
     for w in SIGN_WORDS:
         if find_bounded(sign_text, w) >= 0:
             return result_abstain("A_SIGN_WORD")
@@ -1673,13 +1718,21 @@ def verify(lines: list, answer, spec: dict) -> dict:
             if ds and any(ph in lower(lines[j]) for ph in PAGE_WIDE):
                 governing, gov_lines = ds, [j]
                 break
+    # strict mode: every text that governs the figure must state its scale cleanly, or not mention one at all
+    heads = headings_over(lines, a)
+    own = heading_rows(lines, a, q) if row else []
+    checks = checked_rows(lines, a, b, q, idx, own) if row else []
+    governs = [label_cell] + list(col_path) + heads + [t for t, st in checks] + [fields["scale"], fields["currency"]]
+    for j in sorted(set(scale_scope(lines, a, b, idx)) | set(gov_lines)):
+        governs += texts(j)
+    for t in governs:
+        why = strict_problem(t)
+        if why:
+            return result_abstain(why)
     if row and p["scale"] is not None and sp["scale"] == "auto" and any(g != p["scale"] for g in governing):
         return result_abstain("A_SCALE_CONFLICT")
     # headings over the figure and, in a table, rows above it that read as headings (checked_rows) are outside the
     # scale scope: they never set a scale, unit or currency, but one that disagrees makes the reading abstain
-    heads = headings_over(lines, a)
-    own = heading_rows(lines, a, q) if row else []
-    checks = checked_rows(lines, a, b, q, idx, own) if row else []
     per_share = any(find_bounded(lower(label_cell or matched), w) >= 0 for w in PER_SHARE_WORDS)
     if sp["kind"] == "AMOUNT" and sp["scale"] == "auto":
         own_scale = [p["scale"]] if p["scale"] is not None else []
@@ -1728,11 +1781,10 @@ def verify(lines: list, answer, spec: dict) -> dict:
         for t in heads + [t for t, st in checks]:
             extra += currency_sets(t)
     # percent units: for a PERCENT request only the value, the row label and the figure's own heading cells set the
-    # unit; the corner, the section row, caption, notes and the model's span can only disagree; headings above a
-    # later sub-heading row belong to another part of the table and are not read.
+    # unit; every other mark around it (corner, section row, caption, notes, the model's span) can only make it abstain,
+    # through the strict-mode unit check below (any percent and basis-point marks together).
     # For an AMOUNT request every one of them (an ambiguous corner aside) makes it abstain, as before.
     pct_ctx = percent_units(label_cell)
-    pct_around = set()
     if row:
         corner = set()
         for j in own:
@@ -1740,35 +1792,39 @@ def verify(lines: list, answer, spec: dict) -> dict:
         if sp["kind"] == "PERCENT":
             for j in own:
                 pct_ctx |= percent_units(cell_at(cells(lines[j]), idx))
-            pct_around |= corner - {"?"}
         else:
             for c in col_path:
                 pct_ctx |= percent_units(c)
             pct_ctx |= corner - {"?"}
-    # rows above that read as headings, note rows and headings over the figure can only disagree; an ambiguous
-    # mark among them ("31/12/2026 in bp") is not trusted either way, so it makes a PERCENT reading abstain
-    stated = set()
-    for t, st in checks:
-        stated |= percent_units(t, statement=st)
-    for t in heads:
-        stated |= percent_units(t, statement=True)
-    if sp["kind"] == "PERCENT":
-        pct_around |= stated
-        pct_around |= context_units(lines, q, a, b, idx, row, "" if row else rest)
+    if sp["kind"] != "PERCENT":
+        stated = set()
+        for t, st in checks:
+            stated |= percent_units(t, statement=st)
+        for t in heads:
+            stated |= percent_units(t, statement=True)
+        pct_ctx |= (stated | context_units(lines, q, a, b, idx, row, "")) - {"?"}
         if fields["scale"]:
-            pct_around |= percent_units(fields["scale"]) - {"?"}  # the model's span can only disagree
-    else:
-        pct_ctx |= (stated | context_units(lines, q, a, b, idx, row, "" if row else rest)) - {"?"}
+            pct_ctx |= percent_units(fields["scale"])
         if fields["scale"]:
             pct_ctx |= percent_units(fields["scale"])
     if sp["kind"] == "PERCENT" and fields["scale"] and not has_percent(fields["scale"]):
         return result_abstain("A_KIND")
+    if sp["kind"] == "PERCENT":
+        # strict mode: a percent and a basis-point mark anywhere around the figure, stated as a unit or not ("in bp"
+        # over a "1.00%" cell), make it abstain
+        named = set()
+        around = [value, label_cell, fields["scale"]] + list(col_path) + [cells(lines[j])[0] for j in own] + heads
+        around += [t for t, st in checks] + [lines[j] for j in scale_scope(lines, a, b, idx) if not is_row(lines[j])]
+        for t in around:
+            named |= unit_mentions(t)
+        if len(named) > 1:
+            return result_abstain("A_UNIT_CONFLICT")
     specific = set()
     for ln in lines:
         for s in currency_sets(ln):
             if len(s) == 1:
                 specific.add(s[0])
-    return finish(p, sp["kind"], sp["currency"], sp["scale"], governing, extra, fields["scale"], pct_ctx, exception, specific, pct_around)
+    return finish(p, sp["kind"], sp["currency"], sp["scale"], governing, extra, fields["scale"], pct_ctx, exception, specific)
 
 
 def evidence_of(answer) -> dict:

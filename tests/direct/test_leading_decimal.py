@@ -1,6 +1,7 @@
 """Steward rejection (17 Dec 2026): "Acme revenue was .5 EUR." with the verbatim value ".5 EUR". The tokenizer
 split the leading decimal mark from its digits, so widening kept "5 EUR" and validators agreed on 500 cents
-instead of 50. A leading decimal mark now belongs to the number: ".5" is 0.5 where the page writes "." for
+instead of 50. Since 18 Dec 2026 (strict mode) figures in prose are never stored; in a table cell a leading
+decimal mark belongs to the number: ".5" is 0.5 where the page writes "." for
 decimals (or no page convention is known), ",5" is 0.5 only on a decimal-comma page, and a mark glued to a word
 ("No.5", "EUR.5") makes the reading abstain."""
 import pytest
@@ -9,54 +10,59 @@ from tests.direct.common import P  # noqa: F401
 from tests.direct.test_verify import V_, A, ab, ok, tbl
 
 
-def prose(P, sentence, value, quote=None, **kw):
-    kw.setdefault("period", "")
-    return V_(P, f"<p>{sentence}</p>", A(value, quote or sentence.rstrip(".")), **kw)
+def cell(P, value_cell, value, **kw):
+    """The figure in a table cell (strict mode, 18 Dec 2026, reads tables only)."""
+    kw.setdefault("period", "2026")
+    return V_(P, tbl([("Revenue", value_cell)], head=("", "2026")), A(value, "Revenue | " + value_cell), **kw)
 
 
 def test_steward_case_leading_dot_keeps_its_value(P):
-    ok(prose(P, "Vellacourt Foods revenue was .5 EUR.", ".5 EUR"), 50)
+    ok(cell(P, ".5 EUR", ".5 EUR"), 50)
+    # the steward's own page states it in a sentence: strict mode never stores a figure read from prose
+    ab(V_(P, "<p>Vellacourt Foods revenue was .5 EUR.</p>", A(".5 EUR", "Vellacourt Foods revenue was .5 EUR"), period=""), "A_PROSE")
 
 
 @pytest.mark.parametrize("value", ["5 EUR", "5", ".5", ".5 EUR"])
-def test_any_span_the_model_gives_widens_to_the_whole_number(P, value):
-    # the model may point at the digits alone; code widens to the figure written there, dot included
-    ok(prose(P, "Vellacourt Foods revenue was .5 EUR.", value), 50)
+def test_any_span_the_model_gives_reads_the_whole_cell(P, value):
+    # the model may point at the digits alone; code reads the whole cell, dot included
+    ok(cell(P, ".5 EUR", value), 50)
 
 
-@pytest.mark.parametrize("sentence,value,minor", [
-    ("Vellacourt Foods revenue was €.50.", "€.50", 50),
-    ("Vellacourt Foods revenue was EUR .05.", "EUR .05", 5),
-    ("Vellacourt Foods revenue was (.5) EUR.", "(.5) EUR", -50),
-    ("Vellacourt Foods revenue was -.75 EUR.", "-.75 EUR", -75),
-    ("Vellacourt Foods revenue was .5 million EUR.", ".5 million EUR", 50000000),
-    ("Vellacourt Foods revenue was EUR .5m.", "EUR .5m", 50000000),
+@pytest.mark.parametrize("value_cell,minor", [
+    ("€.50", 50),
+    ("EUR .05", 5),
+    ("(.5)", -50),
+    ("-.75 EUR", -75),
+    ("EUR .5m", 50000000),
 ])
-def test_leading_decimal_forms(P, sentence, value, minor):
-    ok(prose(P, sentence, value), minor)
+def test_leading_decimal_forms(P, value_cell, minor):
+    kw = {"currency": "EUR"} if value_cell == "(.5)" else {}
+    ok(cell(P, value_cell, value_cell, **kw), minor)
+
+
+@pytest.mark.parametrize("value_cell", ["(.5) EUR", ".5 million EUR"])
+def test_leading_decimal_in_a_format_that_is_not_plain_abstains(P, value_cell):
+    ab(cell(P, value_cell, value_cell), "A_NOT_PLAIN")
 
 
 def test_leading_decimal_beyond_minor_units_abstains(P):
-    ab(prose(P, "Vellacourt Foods revenue was .505 EUR.", ".505 EUR"), "A_PRECISION")
+    ab(cell(P, ".505 EUR", ".505 EUR"), "A_PRECISION")
 
 
-@pytest.mark.parametrize("sentence,value", [
-    ("Vellacourt Foods revenue was EUR.5.", "EUR.5"),      # mark glued to a word: abbreviation or decimal?
-    ("Vellacourt Foods revenue was No.5 EUR.", "No.5 EUR"),
-])
-def test_mark_glued_to_a_word_abstains(P, sentence, value):
-    r = prose(P, sentence, value)
+@pytest.mark.parametrize("value_cell", ["EUR.5", "No.5 EUR"])  # mark glued to a word: abbreviation or decimal?
+def test_mark_glued_to_a_word_abstains(P, value_cell):
+    r = cell(P, value_cell, value_cell)
     assert r["status"] == "ABSTAIN", r
 
 
 def test_leading_comma_only_on_a_decimal_comma_page(P):
-    ab(prose(P, "Vellacourt Foods revenue was ,5 EUR.", ",5 EUR"), "A_SEPARATOR_AMBIGUOUS")
-    ok(prose(P, "Vellacourt Foods revenue was ,5 EUR.", ",5 EUR", decimal=","), 50)
-    ab(prose(P, "Vellacourt Foods revenue was .5 EUR.", ".5 EUR", decimal=","), "A_SEPARATOR_AMBIGUOUS")
+    ab(cell(P, ",5 EUR", ",5 EUR"), "A_SEPARATOR_AMBIGUOUS")
+    ok(cell(P, ",5 EUR", ",5 EUR", decimal=","), 50)
+    ab(cell(P, ".5 EUR", ".5 EUR", decimal=","), "A_SEPARATOR_AMBIGUOUS")
 
 
 def test_leading_mark_followed_by_more_groups_abstains(P):
-    ab(prose(P, "Vellacourt Foods revenue was .5.000 EUR.", ".5.000 EUR"), "A_SEPARATOR_AMBIGUOUS")
+    ab(cell(P, ".5.000 EUR", ".5.000 EUR"), "A_SEPARATOR_AMBIGUOUS")
 
 
 def test_table_cell_with_leading_dot(P):
