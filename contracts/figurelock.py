@@ -468,7 +468,7 @@ def strip_marks(s: str) -> str:
 
 
 def tokens(s: str) -> list:
-    """(kind, text, start, end): NUM digit runs with inner separators, WORD letter runs
+    """(kind, text, start, end): NUM digit runs with inner separators (and a leading decimal mark, ".5"), WORD letter runs
     (with '.', '$', '€' and '&' glued where they belong to a currency or scale word), SYM single characters."""
     out, i, n = [], 0, len(s)
     while i < n:
@@ -476,8 +476,9 @@ def tokens(s: str) -> list:
         if ch.isspace():
             i += 1
             continue
-        if ch in DIGITS:
-            j = i + 1
+        lead = ch in (".", ",") and i + 1 < n and s[i + 1] in DIGITS and (i == 0 or s[i - 1] not in DIGITS)
+        if ch in DIGITS or lead:  # ".5", ",75": a leading decimal mark belongs to the number
+            j = i + 2 if lead else i + 1
             while j < n:
                 c = s[j]
                 if c in DIGITS:
@@ -738,6 +739,10 @@ def parse_core(core: str, decimal: str) -> tuple:
             kinds.append(c)
     if not seps:
         return "", int(core), 0
+    if core[0] not in DIGITS:  # ".5": a decimal mark first, then digits only; "," leads only on a decimal-comma page
+        if len(seps) != 1 or not (core[0] == decimal or (core[0] == "." and decimal == "auto")):
+            return "A_SEPARATOR_AMBIGUOUS", 0, 0
+        return "", int(core[1:]), len(core) - 1
     if decimal in (".", ","):
         if decimal in core:
             whole, frac = core.rsplit(decimal, 1)
@@ -784,7 +789,7 @@ def infer_votes(line: str) -> dict:
         if kind != "NUM":
             continue
         seps = [c for c in t if c in (".", ",")]
-        if not seps or any(c in t for c in (" ", "'", "\u2019")):
+        if not seps or t[0] not in DIGITS or any(c in t for c in (" ", "'", "\u2019")):
             continue
         if "." in seps and "," in seps:
             dec = seps[-1]
@@ -1393,6 +1398,8 @@ def widen(line: str, pos: int, end: int) -> tuple:
     if len(inside) != 1:
         return pos, end, "A_UNPARSEABLE"
     lo = hi = inside[0]
+    if toks[lo][1][0] not in DIGITS and toks[lo][2] > 0 and line[toks[lo][2] - 1].isalnum():
+        return pos, end, "A_UNPARSEABLE"  # "No.5", "EUR.5": the mark may belong to the word before it
 
     def joins(i, j):
         return toks[j][2] - toks[i][3] <= 1

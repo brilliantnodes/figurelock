@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = "contracts/figurelock.py"
 # fastest and most discriminating first: with -x a caught mutant stops at its first failing test
-TESTS = ["tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_units_dated_header.py", "tests/direct/test_consensus.py",
+TESTS = ["tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_units_dated_header.py", "tests/direct/test_leading_decimal.py", "tests/direct/test_consensus.py",
          "tests/direct/test_contract.py", "tests/direct/test_traps.py", "tests/direct/test_consumer.py", "tests/direct/test_build.py",
          "tests/direct/test_eval_contracts.py"]
 
@@ -208,6 +208,12 @@ MUTANTS = [
     ('headings not checked for units', '        stated |= percent_units(t, statement=True)', '        pass'),
     ('ambiguous marks above trusted as no unit', '    if sp["kind"] == "PERCENT":\n        pct_around |= stated', '    if sp["kind"] == "PERCENT":\n        pct_around |= stated - {"?"}'),
     ('amount kind not checked against the context', '        pct_ctx |= (stated | context_units(lines, q, a, b, idx, row, "" if row else rest)) - {"?"}', '        pass'),
+    ('leading decimal mark split from its digits (".5" read as 5)', '        if ch in DIGITS or lead:  # ".5"', '        if ch in DIGITS:  # ".5"'),
+    ('leading decimal mark after a digit glued too', 'and (i == 0 or s[i - 1] not in DIGITS)\n', '\n'),
+    ('leading mark: other separators allowed after it', '        if len(seps) != 1 or not (core[0] == decimal', '        if not (core[0] == decimal'),
+    ('leading comma read as a decimal on an unknown page', 'or (core[0] == "." and decimal == "auto")):', 'or (core[0] in ".," and decimal == "auto")):'),
+    ('leading dot read as a decimal on a decimal-comma page', 'not (core[0] == decimal or (core[0] == "." and decimal == "auto"))', 'not (core[0] in ".," or (core[0] == "." and decimal == "auto"))'),
+    ('leading mark glued to a word accepted', '    if toks[lo][1][0] not in DIGITS and toks[lo][2] > 0 and line[toks[lo][2] - 1].isalnum():\n        return pos, end, "A_UNPARSEABLE"', '    if False:\n        return pos, end, "A_UNPARSEABLE"'),
 ]
 
 GATE = "contracts/examples/covenant_gate.py"
