@@ -74,7 +74,8 @@ def test_bad_answers(P, ans, code):
 
 
 def test_unverifiable_optional_spans_are_ignored(P):
-    ok(V(P, REV_PAGE, A("12,450", scale="in € trillions of moons")), 1245000000)
+    # strict mode 2: a model span that says something about units outside the closed vocabulary makes it abstain
+    ab(V(P, REV_PAGE, A("12,450", scale="in € trillions of moons")), "A_SCALE_AMBIGUOUS")
     ok(V(P, REV_PAGE, A("12,450", currency="paid in moon dust")), 1245000000)
 
 
@@ -132,7 +133,7 @@ def test_period_matching_two_columns(P):
     ok(V_(P, body, A("12,450.5"), period="FY 2026", currency="GBP"), 1245050, "GBP")
     ok(V_(P, body, A("3,100.5"), period="2026", currency="GBP", must_include=["Q4"]), 310050, "GBP")
     body = tbl([("Revenue", "12,600.5", "12,450.5")], head=("£", "2026 restated", "2026 reported"))
-    ab(V_(P, body, A("12,450.5"), period="2026", currency="GBP"), "A_CANDIDATES")
+    ab(V_(P, body, A("12,450.5"), period="2026", currency="GBP"), "A_PERIOD")  # strict mode 2: neither is the plain period
 
 
 @pytest.mark.parametrize("head", ["Budget 2027", "Forecast 2027", "H1 2027", "Six months 2027", "Guidance 2027", "Target 2027"])
@@ -169,12 +170,12 @@ def test_label_ignores_marks_colon_and_unit_bracket(P):
 def test_period_must_include_exclude_and_currency_filters(P):
     body = tbl([("Revenue", "12,450", "11,980")], head=("", "2026 restated", "2025"), caption="(in € thousands)")
     ok(V_(P, body, A("12,450"), must_include=["restated"]), 1245000000)
-    ab(V_(P, body, A("12,450"), must_include=["reported"]), "A_MUST_INCLUDE")
-    ab(V_(P, body, A("12,450"), must_exclude=["restated"]), "A_MUST_EXCLUDE")
+    ab(V_(P, body, A("12,450"), must_include=["reported"]), "A_PERIOD")  # strict mode 2: "restated" is not the plain period
+    ab(V_(P, body, A("12,450"), must_exclude=["restated"]), "A_PERIOD")
     ab(V_(P, body, A("12,450"), period="2027"), "A_PERIOD")
     body = tbl([("Revenue", "1,192.6", "1,104.3")], head=("", "2026 US$m", "2026 €m"))
-    ok(V_(P, body, A("1,192.6"), currency="USD"), 119260000000, "USD")
-    ab(V_(P, body, A("1,104.3"), currency="USD"), "A_CELL_MISMATCH")
+    ab(V_(P, body, A("1,192.6"), currency="USD"), "A_TABLE_SHAPE")  # strict mode 2: another column states other units
+    ab(V_(P, body, A("1,104.3"), currency="USD"), "A_TABLE_SHAPE")
     ab(V_(P, body, A("1,104.3")), "A_CANDIDATES")
     body = tbl([("Revenue", "1,104.3")], head=("", "2026 €m"))
     ab(V_(P, body, A("1,104.3"), currency="USD"), "A_CURRENCY_MISMATCH")
@@ -184,8 +185,8 @@ def test_two_header_rows_and_colspan(P):
     body = ("<table><caption>£m</caption><tr><th></th><th colspan=2>2025</th></tr>"
             "<tr><th></th><th>restated</th><th>as reported</th></tr><tr><td>Revenue</td><td>2,310.4</td><td>2,287.9</td></tr></table>")
     ok(V_(P, body, A("2,310.4"), period="2025", must_include=["restated"]), 231040000000, "GBP")
-    ab(V_(P, body, A("2,287.9"), period="2025"), "A_CANDIDATES")
-    ok(V_(P, body, A("2,287.9"), period="2025", must_exclude=["restated"]), 228790000000, "GBP")
+    ab(V_(P, body, A("2,287.9"), period="2025"), "A_PERIOD")  # strict mode 2: neither heading is the plain period
+    ab(V_(P, body, A("2,287.9"), period="2025", must_exclude=["restated"]), "A_PERIOD")
 
 
 def test_no_numeric_cell(P):
@@ -219,7 +220,7 @@ def test_ai_words_on_a_labelled_row(P):
 
 
 def test_sign_word_in_the_row(P):
-    ab(V_(P, tbl([("Result", "1,234", "loss")], caption="(in € thousands)"), A("1,234"), metric="Result"), "A_SIGN_WORD")
+    ab(V_(P, tbl([("Result", "1,234", "loss")], caption="(in € thousands)"), A("1,234"), metric="Result"), "A_TABLE_SHAPE")
     ok(V_(P, tbl([("Net income (loss)", "(1,234)", "980")], caption="(in € thousands)"), A("(1,234)"), metric="Net income (loss)"), -123400000)
 
 
@@ -265,7 +266,7 @@ def test_prose_is_refused_whatever_else_is_wrong(P):
 def test_prose_refused_when_a_table_row_matches(P):
     body = "<p>Income statement (in £ thousands)</p>" + tbl([("Revenue", "12,450", "11,200")]) + "<p>Highlights: revenue £12.5m in 2026</p>"
     ab(V_(P, body, A("£12.5m", "Highlights: revenue £12.5m in 2026")), "A_CELL_MISMATCH")
-    ok(V_(P, body, A("12,450")), 1245000000, "GBP")
+    ok(V_(P, body, A("12,450")), 1245000000, "GBP")  # a sentence with a figure of its own is not a unit note
 
 # ---- scale
 
@@ -277,7 +278,7 @@ def test_binding_scale_applied_without_the_models_span(P):
 
 def test_model_scale_span_only_detects_conflicts(P):
     body = "<p>Figures in £ (in thousands)</p>" + tbl([("Revenue", "12,450", "1")]) + "<p>Elsewhere: in millions</p><h2>x</h2>"
-    ab(V_(P, body, A("12,450", scale="in thousands")), "A_SCALE_CONFLICT")  # two statements in scope disagree
+    ab(V_(P, body, A("12,450", scale="in thousands")), "A_SCALE_AMBIGUOUS")  # a unit note under the table: never read
     body = "<p>Figures in £</p>" + tbl([("Revenue", "12,450", "1")]) + "<h2>x</h2><p>Elsewhere: in thousands</p>"
     ok(V_(P, body, A("12,450", scale="in thousands")), 1245000, "GBP")  # a span from outside the scope is ignored
     ab(V(P, REV_PAGE, A("12,450", scale="Consolidated income statement")), "A_SCALE_CONFLICT")
@@ -285,7 +286,8 @@ def test_model_scale_span_only_detects_conflicts(P):
 
 def test_footer_below_the_table(P):
     body = tbl([("Revenue", "£12,450.5")], head=("", "2026")) + "<p>All figures in millions.</p>"
-    ok(V_(P, body, A("£12,450.5")), 1245050000000, "GBP")
+    # strict mode 2 (steward simulation 2): a unit note under a table may speak for one row or the next table
+    ab(V_(P, body, A("£12,450.5")), "A_SCALE_AMBIGUOUS")
 
 
 def test_scale_of_another_section_does_not_carry(P):
@@ -297,7 +299,10 @@ def test_scale_of_another_section_does_not_carry(P):
 
 def test_next_tables_caption_is_not_this_tables(P):
     body = ("<p>(in € thousands)</p>" + tbl([("Revenue", "12,450", "1")]) + "<p>(in € millions)</p>" + tbl([("EBITDA", "1.2", "1")]))
-    ok(V_(P, body, A("12,450")), 1245000000)
+    # strict mode 2 (steward simulation 2): a unit line between two tables may be either's, so both abstain
+    ab(V_(P, body, A("12,450")), "A_SCALE_AMBIGUOUS")
+    ab(V_(P, body, A("1.2"), metric="EBITDA"), "A_SCALE_AMBIGUOUS")
+    body = ("<p>(in € thousands)</p>" + tbl([("Revenue", "12,450", "1")]) + "<h2>EBITDA</h2><p>(in € millions)</p>" + tbl([("EBITDA", "1.2", "1")]))
     ok(V_(P, body, A("1.2"), metric="EBITDA"), 120000000)
 
 
@@ -369,13 +374,19 @@ def test_currency_none_and_conflict(P):
 def test_currency_from_value_cell_caption_and_model_span(P):
     ok(V_(P, tbl([("Net sales", "CHF 1'234'567.50", "1")]), A("1'234'567.50"), metric="Net sales"), 123456750, "CHF")
     ok(V_(P, tbl([("Revenue", "845.2", "1")], caption="Ergebnis (EUR)"), A("845.2")), 84520, "EUR")
-    body = tbl([("Revenue", "845.2", "790.0")], caption="(in millions)") + "<p>Reporting currency: euro.</p>"
+    body = "<p>Reporting currency: euro.</p>" + tbl([("Revenue", "845.2", "790.0")], caption="(in millions)")
     ok(V_(P, body, A("845.2", currency="Reporting currency: euro")), 84520000000)
 
 
 def test_narrative_near_the_table_is_not_a_currency_statement(P):
     body = "<p>We report in US dollars with a euro translation for convenience, see the notes to the accounts.</p>" + \
            tbl([("Revenue", "1,192.6", "1,104.3")], head=("", "2026 US$m", "2026 €m"))
+    ab(V_(P, body, A("1,192.6"), currency="USD"), "A_TABLE_SHAPE")  # strict mode 2: another column states other units
+    body = "<p>We report in US dollars with a euro translation for convenience, see the notes to the accounts.</p>" + \
+           tbl([("Revenue", "1,192.6", "1,104.3")], head=("", "2026 US$m", "2025 US$m"))
+    ab(V_(P, body, A("1,192.6"), currency="USD"), "A_SCALE_AMBIGUOUS")  # strict mode 2: a sentence about units outside the vocabulary
+    body = "<p>The following table shows our results in US dollars.</p>" + \
+           tbl([("Revenue", "1,192.6", "1,104.3")], head=("", "2026 US$m", "2025 US$m"))
     ok(V_(P, body, A("1,192.6"), currency="USD"), 119260000000, "USD")
 
 
@@ -494,7 +505,7 @@ def test_units_around_the_table_must_agree(P):
     ab(V_(P, tbl([("Up 100 bps", "3.2", "2.9")], head=("Percentage change", "2026", "2025")), A("3.2"), metric="Up 100 bps", kind="PERCENT"),
        "A_UNIT_CONFLICT")
     ab(V_(P, tbl([("CET1 ratio", "14.2", "13.8")], head=("Sensitivity to +100 bps", "2026", "2025")), A("14.2"), metric="CET1 ratio",
-          kind="PERCENT"), "A_KIND")
+          kind="PERCENT"), "A_SCALE_AMBIGUOUS")  # strict mode 2: the corner holds words outside the unit vocabulary
     ab(V_(P, tbl([("Cost of risk", "35", "41")], head=("in %", "2026", "2025")) + "<p>^1 Basis points of average gross loans.</p>", A("35"),
           metric="Cost of risk", kind="PERCENT"), "A_UNIT_CONFLICT")  # strict: both units named
     # third check: the model's scale span can only disagree, wherever it comes from
@@ -629,8 +640,8 @@ def test_header_and_note_rows_still_govern(P):
 
 def test_model_currency_span_from_a_narrative_line_is_ignored(P):
     body = "<p>Kestrelmoor is based in Toronto. Our US parent reports in USD.</p>" + tbl([("Revenue", "12,450")], head=("", "2026"), caption="Results ($ thousands)")
-    ab(V_(P, body, A("12,450", currency="USD")), "A_CURRENCY_AMBIGUOUS")
-    ab(V_(P, body, A("12,450", currency="Our US parent reports in USD")), "A_CURRENCY_AMBIGUOUS")
+    ab(V_(P, body, A("12,450", currency="USD")), "A_SCALE_AMBIGUOUS")  # strict mode 2: a unit sentence outside the vocabulary
+    ab(V_(P, body, A("12,450", currency="Our US parent reports in USD")), "A_SCALE_AMBIGUOUS")
     body2 = "<p>All amounts are presented in US dollars.</p>" + tbl([("Revenue", "12,450")], head=("", "2026"), caption="Results ($ thousands)")
     ok(V_(P, body2, A("12,450", currency="presented in US dollars")), 1245000000, "USD")
 

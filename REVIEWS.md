@@ -118,3 +118,34 @@ A first fix taught the parser that numeric dates are not amounts. An independent
 On the 83 trap pages and the units pages every reading is unchanged (1,658 readings compared with the 13 December version). Studio: `docs/units/u04`–`u06` with u01–u03 on the redeployed contract (`examples/units-studio-16dec.json`).
 
 Results: 956 direct tests; 196 of 196 mutants caught (184 contract, 12 CovenantGate), 23 of them new for these rules.
+
+## 6. Steward review of 17 December and steward simulation 1, 18 December 2026
+
+The portal steward rejected the 16 December resubmission: "Acme revenue was .5 EUR." was stored as 500 cents, because the
+leading decimal mark was split from its digits (fixed, DESIGN 6.2.3). Before filing again, an independent steward
+simulation (a fresh AI review agent given every past steward finding and the portal rules) attacked the fixed contract
+and confirmed 27 wrong figures through consensus, in about ten classes: narrative "millions" or "rounded to the nearest
+thousand" setting the scale, a dash or bracket flipping a sign in a sentence, "EUR 5.2 m", crore, Millionen and MSEK
+dropped, cents and pence ignored, short dates fixing the decimal mark, "in bp" over "1.00%" ignored, "below EUR 5
+million" stored as 5 million, rowspan and stacked cells. The answer was strict mode (DESIGN 6.6): prose is not read,
+value cells must be plain, scale statements must be clean. All 27 abstain.
+
+## 7. Steward simulation 2, 18 December 2026
+
+A second, fresh simulation (given the first report too) attacked strict mode and confirmed 30 more pages on which the
+leader and a validator agreed on a wrong figure, nearly all about units FigureLock did not know or did not see:
+
+| Finding | Change (DESIGN 6.7) |
+|---|---|
+| A units column ("Umsatz \| Mio. € \| 11.980,1 \| 12.450,3", "₹ crore", "p") | the figure's row holds only its label and figures (T2) |
+| "Dividend per share (EUR) \| 0.65" and "Diluted \| 1.21" under a "EUR million" or "In millions of US dollars" table, per-ADS rows | per-share-like rows under a table scale abstain unless the exception is stated (T7) |
+| A second panel inside one table ("Per share data (€)", "Financial position (€ million)") | section or heading rows between figures abstain when units are stated (T4) |
+| "(in EUR 1,000)", "miles de euros", "NOK mill.", "x € 1 million", "단위: 백만원", "w tys. zł", "EURm" given as a currency, "Cdn$" | closed unit vocabulary: anything outside it abstains (T1) |
+| A note under one table read for the next ("EUR million", "¹ in € thousands"), an introduction to the next table read for this one, a caption taken as page-wide | unit lines under a table or between tables abstain; page-wide notes must say so and come before every table (T5, T6) |
+| "Jan–Sep 2026" taken for 2026 | the column heading must name the full period (T8) |
+| "Basic EPS (c)" | a bracketed "c" or "p" is a sub-unit (T9) |
+
+All 30 confirmed cases now abstain or store the true figure (`tests/direct/test_steward_sim2_18dec.py`). Liveness cost:
+trap pages t25 and t46 now abstain (t58 already did). While reconciling the old tests, a bug in the new unit check was
+found and fixed: "audit" was read as the currency code AUD ("AUD" + "it"); a currency code with a suffix now needs an
+upper-case code and a scale suffix ("EURm", "USDbn").

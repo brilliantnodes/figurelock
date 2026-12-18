@@ -225,8 +225,8 @@ class _Text(HTMLParser):
             return
         a = {str(k).lower(): ("" if v is None else str(v)) for k, v in attrs}
         style = "".join(a.get("style", "").lower().split())
-        hidden = ("hidden" in a or a.get("aria-hidden", "").lower() == "true" or "display:none" in style
-                  or "visibility:hidden" in style)
+        # aria-hidden hides text from screen readers, not from sight, so it is read (steward simulation 2, 18 Dec 2026)
+        hidden = ("hidden" in a or "display:none" in style or "visibility:hidden" in style)
         if tag in SKIP_TAGS or (hidden and tag not in VOID_TAGS):
             self.skip_tag, self.skip_depth = tag, 1
             return
@@ -1494,6 +1494,184 @@ def strict_problem(text: str) -> str:
     return ""
 
 
+# strict mode 2 (steward simulation 2, 18 Dec 2026): a text that says anything about units is read with a closed
+# vocabulary. Every word in it must be a currency, a scale FigureLock applies, a filler word or a year; anything else
+# ("in EUR 1,000", "miles de euros", "NOK mill.", "EURm", "Cdn$", "(m)", "단위: 백만원") makes the reading abstain.
+UNIT_FILLER = ("in", "of", "the", "all", "amounts", "amount", "figures", "figure", "are", "is", "expressed", "presented", "stated",
+               "reported", "shown", "except", "excluding", "for", "per", "share", "shares", "data", "otherwise", "unless",
+               "indicated", "noted", "and", "en", "em", "d", "de", "des", "du", "di", "del", "currency", "where")
+CURRENCY_SYMBOLS = ("$", "€", "£", "¥", "₩", "₹", "₽", "₺", "₴", "₪", "₦", "₱", "฿", "₫", "₡", "₲", "₸", "₼", "₾", "¢")
+CURRENCY_HINTS = ("zł", "zl", "pln", "kč", "kc", "czk", "ft", "huf", "kr", "kr.", "rm", "myr", "nt", "twd", "cdn", "can", "ps", "ps.",
+                  "real", "reais", "peso", "pesos", "rand", "won", "yen", "yuan", "renminbi", "rmb", "lira", "tl", "try", "forint",
+                  "koruna", "zloty", "złoty", "złotych", "euro", "euros", "eur", "sfr", "dkr", "skr", "nkr", "rp", "idr", "rupiah",
+                  "baht", "dong", "ringgit", "dirham", "dirhams", "riyal", "riyals", "dinar", "dinars", "shekel", "shekels", "naira",
+                  "cedi", "kwacha", "shilling", "shillings", "sol", "soles", "bolivar", "lempira", "quetzal", "colon", "colones")
+SCALE_ABBREV = ("mill", "mill.", "mio", "mio.", "mrd", "mrd.", "mln", "mld", "mln.", "mld.", "mn", "bn", "thous", "thous.", "ths",
+                "tys", "tys.", "tis", "tis.", "ezer", "bin", "tusen", "tusental", "duizend", "duizenden", "miles", "milhares", "mil",
+                "tausend", "k", "m", "b", "t", "mm", "tn", "md", "mds", "000s", "lakh", "crore", "cr")
+UNIT_LETTERS = ("b", "c", "k", "m", "p", "t")
+# words of a sentence that introduces a table ("The following table shows our results in euros"): they state no unit
+NARRATIVE_OK = ("following", "table", "tables", "below", "above", "shows", "show", "presents", "present", "our", "we", "results",
+                "key", "selected", "financial", "information", "this", "these", "that", "unaudited", "audited", "summary", "income",
+                "statement", "statements", "balance", "sheet", "cash", "flow", "flows", "overview", "highlights", "values", "numbers",
+                "consolidated", "group", "group's", "company", "company's", "a", "an", "to", "are", "be", "been", "has", "have")
+PERIOD_WORDS = ("fy", "fiscal", "financial", "year", "years", "ended", "ending", "end", "as", "at", "of", "on", "the", "december",
+                "dec", "dec.", "full", "full-year", "annual", "group", "actual", "actuals", "audited", "consolidated", "total", "and",
+                "31st")
+
+
+def _foreign_letter(ch: str) -> bool:
+    """A letter outside the Latin script (Korean, Chinese, Japanese, Cyrillic, Greek, Arabic, ...)."""
+    return ch.isalpha() and ord(ch) > 0x24F
+
+
+def _segments(text: str) -> list:
+    """The parts of a text that can state a unit on their own: each bracketed part, and the rest split at , ; : and
+    dashes. (part, bracketed)."""
+    out, rest, depth, cur = [], [], 0, []
+    for ch in text:
+        if ch in "([":
+            if depth == 0 and cur:
+                rest.append("".join(cur))
+                cur = []
+            depth += 1
+            if depth == 1:
+                continue
+        if ch in ")]" and depth:
+            depth -= 1
+            if depth == 0:
+                out.append(("".join(cur), True))
+                cur = []
+                continue
+        cur.append(ch)
+    if cur:
+        (out.append(("".join(cur), True)) if depth else rest.append("".join(cur)))
+    flat = " ".join(rest)
+    for sep in (";", ":", "–", "—", " - ", "|"):
+        flat = flat.replace(sep, ",")
+    out += [(x, False) for x in flat.split(",") if x.strip()]
+    return out
+
+
+def unitish(text: str, bracketed: bool = False) -> bool:
+    """Does a text say anything about a unit: a currency (as known, or in a form FigureLock does not know), a scale (as
+    known, or abbreviated), a sub-unit, a number like 1,000 or 000, non-Latin script, or (in brackets) a lone unit letter?"""
+    if not text:
+        return False
+    if any(_foreign_letter(c) for c in text) or any(c in CURRENCY_SYMBOLS for c in text):
+        return True
+    toks = tokens(text)
+    words = [t for t in toks if t[0] == "WORD"]
+    for tok in toks:
+        kind, t, _a, _b = tok
+        lt = lower(t)
+        if kind == "WORD" and (_is_currency_tok(tok) or lt in CURRENCY_NOUNS or lt in CURRENCY_HINTS or lt in SCALE_WORDS
+                               or lt in SCALE_COMPOUND or lt in SCALE_DENY or lt in SUBUNIT_WORDS or lt in SCALE_ABBREV):
+            if lt in ("m", "b", "t", "k") and not bracketed and len(words) > 1:
+                continue  # a lone letter in running text is a unit only next to a currency (checked by scale_declarations)
+            return True
+        if kind == "WORD" and len(t) > 3 and t[:3].isupper() and t[:3] in MINOR and t[3:].isalpha() and \
+                (lower(t[3:]) in SCALE_ABBREV or lower(t[3:]) in SCALE_WORDS or lower(t[3:]) in UNIT_LETTERS):
+            return True  # "EURm", "USDbn", "DKKm" (not "audit", "Cadence")
+        if kind == "NUM" and not _is_year(tok):
+            d = "".join(c for c in t if c in DIGITS)
+            if d == "000" or (len(d) >= 4 and d[0] == "1" and set(d[1:]) == {"0"}):
+                return True
+    if bracketed and len(words) == 1 and lower(words[0][1]) in UNIT_LETTERS and len(toks) == 1:
+        return True
+    return False
+
+
+def unit_statement(line: str) -> bool:
+    """A line that states units for figures elsewhere: a scale statement, or a text about units that holds no figure of
+    its own ("¹ in € thousands", "(in EUR 1,000)"; not "Revenue rose to £12.5m")."""
+    if scale_declarations(line):
+        return True
+    if not unitish(line):
+        return False
+    for tok in num_tokens(line):
+        d = "".join(c for c in tok[1] if c in DIGITS)
+        if not (_is_year(tok) or d == "000" or (len(d) >= 4 and d[0] == "1" and set(d[1:]) == {"0"})):
+            return False
+    return True
+
+
+def unit_vocab_problem(text: str, cell: bool = False) -> str:
+    """Strict mode 2: "" if every part of the text that says something about units says it in FigureLock's closed
+    vocabulary, else A_SCALE_AMBIGUOUS (or A_CURRENCY_AMBIGUOUS for a lone sub-unit letter). cell: a corner or heading
+    cell over the figure, where a short unknown word ("eFt", "TL", "t.kr.") is also taken as a unit."""
+    if not text:
+        return ""
+    for seg, br in _segments(text):
+        toks = tokens(seg)
+        words = [t for t in toks if t[0] == "WORD"]
+        short_unknown = cell and any(len(w[1]) <= 4 and lower(w[1]) not in UNIT_FILLER + PERIOD_WORDS and lower(w[1]) not in
+                                     ("key", "item", "items", "note", "notes", "group", "data", "kpi", "kpis", "unit", "units")
+                                     and not _is_currency_tok(w) and lower(w[1]) not in SCALE_WORDS and lower(w[1]) not in SCALE_COMPOUND
+                                     and lower(w[1]) not in SCALE_LETTERS for w in words)
+        if not unitish(seg, br) and not short_unknown:
+            continue
+        if any(_foreign_letter(c) for c in seg):
+            return "A_SCALE_AMBIGUOUS"
+        if br and len(toks) == 1 and lower(toks[0][1]) in ("c", "p"):
+            return "A_CURRENCY_AMBIGUOUS"  # "Basic EPS (c)", "Dividend (p)": cents, pence
+        decl = scale_declarations(seg)
+        for tok in toks:
+            kind, t, _a, _b = tok
+            lt = lower(t)
+            if kind == "SYM":
+                if t in "()[]'’,:/.-–—&+%" or t in CURRENCY_SYMBOLS:
+                    continue
+                return "A_SCALE_AMBIGUOUS"
+            if kind == "NUM":
+                if _is_year(tok) or (t == "000" and decl):
+                    continue
+                return "A_SCALE_AMBIGUOUS"  # "in EUR 1,000", "x € 1 million", "€/000"
+            if lt in UNIT_FILLER or _is_currency_tok(tok) or lt in CURRENCY_NOUNS or lt in CURRENCY_ADJ or lt in ("euro", "euros", "sterling"):
+                if lt in ("kr", "kr.", "fr.", "rs", "rs.") and not cell:
+                    pass
+                continue
+            if lt in SCALE_WORDS or lt in SCALE_COMPOUND or lt in SCALE_LETTERS or lt == "s":
+                if decl:
+                    continue
+                return "A_SCALE_AMBIGUOUS"  # a scale word that is not stated as a scale ("(m)", "000's")
+            if lt in ("percent", "pct", "pct.", "bp", "bps", "bp.", "basis", "point", "points", "cent"):
+                continue
+            if cell and (lt in PERIOD_WORDS or lt in ("key", "item", "items", "note", "notes", "group", "data", "kpi", "kpis")):
+                continue
+            if not cell and lt in NARRATIVE_OK:
+                continue
+            return "A_SCALE_AMBIGUOUS"
+    return ""
+
+
+def period_plain(path: str, period: str, allowed: list) -> bool:
+    """Strict mode 2: a column heading that meets the period names the full period and nothing else: the period, words
+    of a full year ("FY", "year ended", "31 December"), a unit, or a word the request allows. "Jan–Sep 2026", "Year to
+    date 2026", "Interim 2026", "Nine-month period 2026", "Sep 30, 2026" are not 2026."""
+    allow = set()
+    for a in [period] + list(allowed):
+        allow |= set(lower(t[1]) for t in tokens(norm_span(a)))
+    toks = tokens(path)
+    for k, tok in enumerate(toks):
+        kind, t, _a, _b = tok
+        lt = lower(t)
+        if lt in allow or (kind == "SYM" and t in "()[]'’,:/.-–—&+%") or kind == "SYM" and t in CURRENCY_SYMBOLS:
+            continue
+        if kind == "NUM":
+            parts = [x for x in t.replace("/", ".").replace("-", ".").split(".") if x]
+            if t == "000" or t in ("31", "12") or (len(parts) == 3 and sorted(parts[:2]) == ["12", "31"] and parts[2] in allow) or \
+                    (len(parts) == 3 and parts[0] in allow and sorted(parts[1:]) == ["12", "31"]):
+                continue
+            return False
+        if lt in PERIOD_WORDS or lt in ("in", "000s", "s") or lt in SUBUNIT_WORDS or _is_currency_tok(tok) or lt in SCALE_WORDS or lt in SCALE_LETTERS \
+                or lt in SCALE_COMPOUND or lt in CURRENCY_NOUNS or lt in ("euro", "euros", "percent", "pct", "pct.", "bp", "bps",
+                                                                         "bp.", "basis", "point", "points", "cent"):
+            continue
+        return False
+    return True
+
+
 def unit_mentions(text: str) -> set:
     """Strict mode: every percent unit a text names, as such or not ("pct" for %, percent, per cent, pct; "bp" for bp,
     bps, basis points). Only an upper-case "BP" (BP plc, a business plan) is left out."""
@@ -1628,7 +1806,8 @@ def verify(lines: list, answer, spec: dict) -> dict:
                 path = [x for x in (cell_at(cells(lines[i]), idx) for i in range(a, j) if not data_row(lines[i])) if x]
                 stage.append((j, idx, path))
         steps = [("A_NO_CANDIDATE", lambda c: not qualified(" ".join(c[2]), sp["must_include"])),
-                 ("A_PERIOD", lambda c: not sp["period"] or find_bounded(lower(" ".join(c[2])), lower(norm_span(sp["period"]))) >= 0)]
+                 ("A_PERIOD", lambda c: not sp["period"] or find_bounded(lower(" ".join(c[2])), lower(norm_span(sp["period"]))) >= 0),
+                 ("A_PERIOD", lambda c: not sp["period"] or period_plain(" ".join(c[2]), sp["period"], sp["must_include"]))]
         for w in sp["must_include"]:
             steps.append(("A_MUST_INCLUDE", lambda c, w=w: find_bounded(lower(" ".join(c[2])), lower(norm_span(w))) >= 0))
         for w in sp["must_exclude"]:
@@ -1655,6 +1834,22 @@ def verify(lines: list, answer, spec: dict) -> dict:
                 return result_abstain("A_CANDIDATES")  # this row is a part; the table also has the total
         if any(m in lines[jj] for jj in range(qa, qb + 1) for m in STRICT_MARKS):
             return result_abstain("A_TABLE_SHAPE")  # a cell spanning rows, or two lines with digits in one cell
+        # strict mode 2 (steward simulation 2, 18 Dec 2026): the figure's row holds only its label and figures (a units
+        # column, "Mio. €" or "p", is never read, so it is never there); a heading row says nothing about units over
+        # another column than the figure's, unless it says the same as over the figure ("€m | €m")
+        for k, c in enumerate(cs):
+            if k not in (0, idx) and c.strip() and not num_tokens(c) and lower(c.strip()) not in NIL_WORDS + ("nm", "n/m", "n.m."):
+                return result_abstain("A_TABLE_SHAPE")
+        def units_of(c):
+            return " ".join(lower(t[1]) for t in tokens(c) if not _is_year(t))
+        for jj in range(qa, qb + 1):
+            if data_row(lines[jj]):
+                continue
+            cj = cells(lines[jj])
+            here = units_of(cell_at(cj, idx))
+            for k, c in enumerate(cj):
+                if k not in (0, idx) and c.strip() and units_of(c) != here and unitish(c):
+                    return result_abstain("A_TABLE_SHAPE")
         if any(ch.isdigit() and ch not in DIGITS for ch in cell):
             return result_abstain("A_LOOKALIKE_DIGITS")
         if len(num_tokens(cell)) != 1:
@@ -1711,11 +1906,14 @@ def verify(lines: list, answer, spec: dict) -> dict:
             governing += ds
             gov_lines.append(j)
     if not governing:
+        # a page-wide note: only one that says it is page-wide ("all amounts", "unless otherwise stated"), above every
+        # table of the page (steward simulation 2: a table's own caption is not a note for the tables after it)
         for j in range(a - 1, -1, -1):
             if is_row(lines[j]):
-                continue
+                break
             ds = scale_declarations(lines[j])
-            if ds and any(ph in lower(lines[j]) for ph in PAGE_WIDE):
+            if ds and any(ph in lower(lines[j]) for ph in ("all amounts", "all figures", "unless otherwise")) and \
+                    not any(is_row(lines[i]) for i in range(0, j)):
                 governing, gov_lines = ds, [j]
                 break
     # strict mode: every text that governs the figure must state its scale cleanly, or not mention one at all
@@ -1729,6 +1927,47 @@ def verify(lines: list, answer, spec: dict) -> dict:
         why = strict_problem(t)
         if why:
             return result_abstain(why)
+    # strict mode 2: the closed vocabulary on every text that governs the figure; the corner and the figure's heading
+    # cells are read as unit cells (a short unknown word there is a unit FigureLock does not know)
+    cellish = [cells(lines[j])[0] for j in range(a, q) if row_kind(lines[j]) == "heading"] if row else []
+    lines_around = set(heads) | set(lines[j] for j in scale_scope(lines, a, b, idx) if not is_row(lines[j]))
+    for t in governs:
+        if t in lines_around and t not in cellish and not unit_statement(t):
+            continue  # a sentence with figures of its own ("Revenue rose to €12.4m") states no unit for the table
+        why = unit_vocab_problem(t, cell=t in cellish)
+        if why:
+            return result_abstain(why)
+    if row:
+        sc = scale_scope(lines, a, b, idx)
+        # a line under the table that says anything about units may be a note on one row ("¹ in € thousands") or the
+        # caption of the next table: never read, so abstain
+        below, j = [], b + 1
+        while j < len(lines) and not lines[j].startswith("# ") and not is_row(lines[j]):
+            below.append(j)
+            j += 1
+        if any(unit_statement(lines[j]) for j in below):
+            return result_abstain("A_SCALE_AMBIGUOUS")
+        # a line over the table that also sits right under another table may be either table's: abstain
+        up = [j for j in sc if j < a]
+        if up and min(up) - 1 >= 0 and is_row(lines[min(up) - 1]) and any(unit_statement(lines[j]) for j in up):
+            return result_abstain("A_SCALE_AMBIGUOUS")
+        # an amount with no scale and no unit statement of its own ("Figures in £") on a page that states a scale
+        # somewhere else ("All amounts in € thousands unless otherwise stated" after the first table): whether that
+        # statement reaches this table is not read, so abstain rather than read the figure in units
+        if sp["kind"] == "AMOUNT" and not any(g for g in governing) and p["scale"] is None and \
+                not any(unit_statement(lines[j]) for j in sc if not is_row(lines[j])) and any(scale_declarations(lines[j]) and unit_statement(lines[j]) for j in range(len(lines))
+                    if j not in sc and not (a <= j <= b) and not is_row(lines[j]) and lines[j] not in heads
+                    and lines[j][2:] not in heads):  # headings over the figure: the heading check below (A_SCALE_CONFLICT)
+            return result_abstain("A_SCALE_AMBIGUOUS")
+        datas = [j for j in range(a, b + 1) if data_row(lines[j])]
+        inter = [j for j in range(a, b + 1) if datas and datas[0] < j < datas[-1] and not data_row(lines[j])]
+        scaled = any(g for g in governing)
+        # a heading or section row between figures starts another part of the table (another panel, "Per share data
+        # (€)", "Financial position (€ million)"): when units are stated anywhere, which part's units govern is not
+        # read, so abstain
+        if inter and (scaled or any(unitish(lines[j]) for j in inter) or any(unitish(t) for t in heads)
+                      or any(unit_statement(lines[j]) for j in sc if not is_row(lines[j]))):
+            return result_abstain("A_TABLE_SHAPE")
     if row and p["scale"] is not None and sp["scale"] == "auto" and any(g != p["scale"] for g in governing):
         return result_abstain("A_SCALE_CONFLICT")
     # headings over the figure and, in a table, rows above it that read as headings (checked_rows) are outside the
@@ -1744,6 +1983,25 @@ def verify(lines: list, answer, spec: dict) -> dict:
         any(find_bounded(lower(t), "except") >= 0 and scale_declarations(t) for t in heads)
     if exception and not any(find_bounded(lower(label_cell or matched), w) >= 0 for w in PER_SHARE_WORDS):
         exception = False
+    if row and sp["kind"] == "AMOUNT" and any(g for g in governing):
+        # strict mode 2: under a table scale, a row that reads as a per-share, per-unit or per-person figure, or whose
+        # label states a currency of its own ("Dividend per share (EUR)", "Diluted", "Revenue per employee"), is read
+        # only when the scale statement itself makes the per-share exception and the label says per share; otherwise
+        # abstain (steward simulation 2: "Dividend per share | 0.65" under "EUR million" was stored as EUR 650,000)
+        lw = [lower(t[1]) for t in tokens(label_cell or matched) if t[0] == "WORD"]
+        clear_per = ("eps" in lw or "dps" in lw or any(lw[k] == "per" and lw[k + 1] in ("share", "ads", "adr", "adss", "unit")
+                                                       for k in range(len(lw) - 1)))
+        per_ish = clear_per or any(w in lw for w in ("per", "share", "shares", "basic", "diluted", "dividend", "dividends", "ads", "adr",
+                                                     "adrs", "price", "unit", "units", "employee", "employees", "nav", "headcount"))
+        own_label = scale_declarations(label_cell) if label_cell else []
+        if own_label and not clear_per and sorted(set(own_label)) == sorted(set(g for g in governing)) and \
+                not any(w in lw for w in ("per", "share", "shares", "basic", "diluted", "ads", "adr", "adrs", "price", "unit",
+                                          "units", "employee", "employees", "nav", "headcount")):
+            per_ish = False  # "Dividend paid (€ thousands)": the row states its own scale, and it is the one applied
+        if per_ish and not (exception and clear_per):
+            return result_abstain("A_SCALE_EXCEPTION")
+        if currency_sets(label_cell) and not scale_declarations(label_cell):
+            return result_abstain("A_SCALE_CONFLICT")
     # ---- currency statements
     extra = []
     stmt = list(texts(q)) if row else [blank]

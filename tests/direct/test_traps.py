@@ -18,10 +18,18 @@ BY_ID = {t["id"]: t for t in LABELS}
 # Strict mode (18 Dec 2026) reads figures from table rows only. These five pages state their figure only in a sentence, so
 # the contract now abstains on them (A_PROSE, class LOCATE). labels.json stays as built, the evaluation record.
 PROSE_ONLY = ("t08", "t31", "t34", "t40", "t49")
+# Strict mode 2 (18 Dec 2026, steward simulation 2) abstains on three more pages, by design: t25 puts its units in a
+# column of their own next to another currency's column, t46 states its scale only under the table, where a note can
+# belong to either table, and t58 (already an abstain) now stops at the unit sentence over the table, class SCALE.
+STRICT2 = {"t25": "LOCATE", "t46": "SCALE", "t58": "SCALE"}
 
 
 def expected(t):
-    return {"status": "ABSTAIN", "reason_class": "LOCATE"} if t["id"] in PROSE_ONLY else t["expected"]
+    if t["id"] in PROSE_ONLY:
+        return {"status": "ABSTAIN", "reason_class": "LOCATE"}
+    if t["id"] in STRICT2:
+        return {"status": "ABSTAIN", "reason_class": STRICT2[t["id"]]}
+    return t["expected"]
 
 
 def run(env, t, model):

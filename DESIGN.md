@@ -249,6 +249,34 @@ abstained and the new one gave a wrong number). Liveness cost: the five trap pag
 (t08, t31, t34, t40, t49) now abstain; the 78 others give the same result as before. The prose rules of 6.1 and the
 widening code are kept in this document as history only.
 
+### 6.7 Strict mode 2 (steward simulation 2, 18 December 2026)
+
+A second steward simulation (a fresh AI review agent given every past steward finding, the portal rules and the first
+simulation's report) attacked strict mode and confirmed 30 pages on which the leader and a validator agreed on a wrong
+figure. Almost all were units written in a way FigureLock did not know or did not see: a units column ("Umsatz | Mio. €
+| …"), a per-share row under a "EUR million" table, a second panel ("Per share data (€)") inside one table, "(in EUR
+1,000)", "miles de euros", "NOK mill.", "x € 1 million", Korean and Polish unit lines, "Cdn$", a note under one table
+read for the next, a "Jan–Sep 2026" column taken for 2026. Instead of adding each spelling, units are now read from a
+**closed vocabulary**, and anything outside it abstains:
+
+| # | Rule | Fails with |
+|---|---|---|
+| T1 | Every text that governs the figure and says anything about units uses only FigureLock's unit words: known currency symbols and codes, "in", "of", the scale words it applies when stated as a scale, "'000"/"000s" with a scale statement, percent and basis-point words, and year numbers. Any other word, any other number ("1,000", "1 million"), any non-Latin letter makes it abstain. Lines around the table are checked only when they state units and hold no figure of their own | A_SCALE_AMBIGUOUS |
+| T2 | The figure's row holds only its label and figures: a text cell in another column (a units column, "Mio. €", "p", "Euribor") is not read | A_TABLE_SHAPE |
+| T3 | A heading row that states a unit over another column than the figure's, different from the figure's own ("2026 US$m | 2026 €m"), is not read | A_TABLE_SHAPE |
+| T4 | A heading or section row between two figures of the table (a second panel) when units are stated anywhere around | A_TABLE_SHAPE |
+| T5 | A line under the table that states units ("¹ in € thousands", "EUR million" before the next table), and a unit line over the table that sits right under another table: which table it belongs to is not read | A_SCALE_AMBIGUOUS |
+| T6 | A page-wide note counts only when it says so ("all amounts", "all figures", "unless otherwise stated") and no table comes before it. An amount with no scale of its own, on a page that states a scale elsewhere, abstains | A_SCALE_AMBIGUOUS |
+| T7 | Under a table scale, a row that reads as per share, per unit or per person (per, share, basic, diluted, dividend, ADS, price, employee, NAV, headcount) is read only when the scale statement makes the per-share exception and the label clearly says per share; a row with its own matching scale ("Dividend paid (€ thousands)") is read. A label currency without a scale under a table scale abstains | A_SCALE_EXCEPTION, A_SCALE_CONFLICT |
+| T8 | A column heading that meets the period names the full period only: the period, words of a full year ("FY", "year ended", "31 December"), a unit. "Jan–Sep 2026", "Year to date 2026", "Interim 2026", "Sep 30, 2026", "2026 as reported" are not 2026 | A_PERIOD |
+| T9 | "(c)" or "(p)" alone in brackets is cents or pence | A_CURRENCY_AMBIGUOUS |
+| T10 | Text marked aria-hidden is kept: a reader still sees it | — |
+
+Liveness cost: three more trap pages abstain (t25, units in a column of their own beside another currency's column;
+t46, the scale stated only under the table; t58 was already an abstain and now stops at the unit sentence, class
+SCALE); the other 75 give the same result as before. All 30 confirmed wrong figures now abstain or store the true
+figure (`tests/direct/test_steward_sim2_18dec.py`).
+
 ## 7. Consensus and reads
 
 `gl.vm.run_nondet_unsafe(leader_fn, validator_fn)`, one block per transaction.

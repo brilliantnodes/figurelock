@@ -45,7 +45,9 @@ def test_fiscal_and_footnoted_headings_never_give_a_wrong_number(P, head):
     # still read for its unit
     r = pct(P, table([("Spread", "1.00%")], [("", head)]), "1.00%")
     assert r["status"] == "ABSTAIN", r
-    ab(pct(P, table([("Spread", "1.00%")], [("", head)]), "1.00%", period=""), "A_UNIT_CONFLICT")
+    r = pct(P, table([("Spread", "1.00%")], [("", head)]), "1.00%", period="")
+    # "9M" reads as a scale letter after a number, which strict mode 2 does not read (A_SCALE_AMBIGUOUS)
+    assert r["status"] == "ABSTAIN" and r["reason"] in (("A_UNIT_CONFLICT", "A_SCALE_AMBIGUOUS") if head.startswith("9M") else ("A_UNIT_CONFLICT",)), r
 
 
 def test_group_heading_above_the_own_headings(P):
@@ -81,7 +83,8 @@ def test_section_and_text_rows_do_not_hide_the_column_heading(P):
     r = pct(P, table(rows, [("", "2026", "2025")]), "1.00%")
     assert r["status"] == "ABSTAIN" or r["minor_units"] == 10000, r  # the nearest section row is the one read
     rows = [("Credit spread", "120", "110"), ("Benchmark", "Euribor", "Euribor"), ("Spread", "1.00%", "0.95%")]
-    ab(pct(P, table(rows, [("", "2026 (bps)", "2025 (bps)")]), "1.00%"), "A_UNIT_CONFLICT")
+    r = pct(P, table(rows, [("", "2026 (bps)", "2025 (bps)")]), "1.00%")
+    assert r["status"] == "ABSTAIN", r  # strict mode 2: a text row inside the table is not a plain table
 
 
 def test_another_figures_own_unit_does_not_count(P):
@@ -201,8 +204,9 @@ def test_ordinary_tables_still_read(P):
     r = pct(P, table(rows, [("", "2026", "2025")]), "13.8", metric="CET1 ratio (%)", period="2025")
     assert r["status"] == "OK" and r["minor_units"] == 138000, r
     # a sub-heading with its own scale starts a new part of the table
+    # (strict mode 2: a heading row between figures starts another panel of the table; when units are stated, abstain)
     rows = [("Operating margin", "14.6", "13.9"), ("in € millions", "2026", "2025"), ("Revenue", "12,450", "11,900")]
-    ok(V_(P, table(rows, [("in %", "2026", "2025")]), A("12,450"), metric="Revenue"), 1245000000000)
+    ab(V_(P, table(rows, [("in %", "2026", "2025")]), A("12,450"), metric="Revenue"), "A_TABLE_SHAPE")
     # a percent figure under a heading with a scale
     r = pct(P, "<h2>Key figures (€ millions)</h2>" + table([("Operating margin", "14.6%")], [("", "2026")]), "14.6%", metric="Operating margin")
     assert r["status"] == "OK" and r["minor_units"] == 146000, r

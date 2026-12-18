@@ -194,8 +194,10 @@ def test_the_decimal_convention_is_the_tables_own(P):
 
 
 def test_an_amount_reads_only_the_nearest_section_row(P):
+    # strict mode 2: section rows between figures of a table with a stated scale make the table one FigureLock does not
+    # read (which panel's units govern is not read), so both readings abstain
     rows = [("Ratios (%)", "", ""), ("Margin", "14.6", "13.9"), ("Amounts", "", ""), ("Revenue", "12,450", "11,980")]
-    ok(V_(P, tbl(rows, caption="(in € thousands)"), A("12,450"), period="2026"), 1245000000)
-    # a row of dashes is not a section row: the walk goes past it, and a percent section above makes an amount abstain
+    ab(V_(P, tbl(rows, caption="(in € thousands)"), A("12,450"), period="2026"), "A_TABLE_SHAPE")
     rows[2] = ("Other", "–", "–")
-    ab(V_(P, tbl(rows, caption="(in € thousands)"), A("12,450"), period="2026"), "A_KIND")
+    r = V_(P, tbl(rows, caption="(in € thousands)"), A("12,450"), period="2026")
+    assert r["status"] == "ABSTAIN", r

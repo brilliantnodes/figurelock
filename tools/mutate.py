@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = "contracts/figurelock.py"
 # fastest and most discriminating first: with -x a caught mutant stops at its first failing test
-TESTS = ["tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_units_dated_header.py", "tests/direct/test_leading_decimal.py", "tests/direct/test_strict_mode.py", "tests/direct/test_consensus.py",
+TESTS = ["tests/direct/test_parse.py", "tests/direct/test_clean.py", "tests/direct/test_verify.py", "tests/direct/test_units_dated_header.py", "tests/direct/test_leading_decimal.py", "tests/direct/test_strict_mode.py", "tests/direct/test_steward_sim2_18dec.py", "tests/direct/test_consensus.py",
          "tests/direct/test_contract.py", "tests/direct/test_traps.py", "tests/direct/test_consumer.py", "tests/direct/test_build.py",
          "tests/direct/test_eval_contracts.py"]
 
@@ -128,7 +128,7 @@ MUTANTS = [
     ('unknown section allowed', '    if region is None:\n        return result_abstain("A_SECTION")\n    names', '    if region is None:\n        region = []\n    names'),
     ('label by containment', '        if n and n in variants:', '        if n and any(n in v for v in variants):'),
     ('injected rows on labelled lines allowed', '    if any(any(find_bounded(lower(lines[j]), w) >= 0 for w in AI_WORDS) for j in labelled):', '    if False:'),
-    ('period filter off', '                 ("A_PERIOD", lambda c: not sp["period"] or find_bounded(lower(" ".join(c[2])), lower(norm_span(sp["period"]))) >= 0)]', '                 ("A_PERIOD", lambda c: True)]'),
+    ('period filter off', '                 ("A_PERIOD", lambda c: not sp["period"] or find_bounded(lower(" ".join(c[2])), lower(norm_span(sp["period"]))) >= 0),', '                 ("A_PERIOD", lambda c: True),'),
     ('must_include filter off', '            steps.append(("A_MUST_INCLUDE", lambda c, w=w: find_bounded(lower(" ".join(c[2])), lower(norm_span(w))) >= 0))', '            pass'),
     ('must_exclude filter off', '            steps.append(("A_MUST_EXCLUDE", lambda c, w=w: find_bounded(lower(" ".join(c[2])), lower(norm_span(w))) < 0))', '            pass'),
     ('currency filter off', '            steps.append(("A_CURRENCY_MISMATCH", lambda c: all(sp["currency"] in s for x in c[2] for s in currency_sets(x))))', '            pass'),
@@ -143,8 +143,7 @@ MUTANTS = [
     ('sign words ignored', '        if find_bounded(sign_text, w) >= 0:\n            return result_abstain("A_SIGN_WORD")', '        if False:\n            return result_abstain("A_SIGN_WORD")'),
     ('scope runs past the previous table', '    while j >= 0 and not lines[j].startswith("# ") and not is_row(lines[j]):', '    while j >= 0 and not lines[j].startswith("# "):'),
     ("next table's caption counted", '        if j + 1 < len(lines) and is_row(lines[j + 1]):\n            break', '        if False:\n            break'),
-    ('no page-wide default', '    if not governing:\n        for j in range(a - 1, -1, -1):', '    if False:\n        for j in range(a - 1, -1, -1):'),
-    ('any earlier statement is page-wide', '            if ds and any(ph in lower(lines[j]) for ph in PAGE_WIDE):', '            if ds:'),
+    ('no page-wide default', '    if not governing:\n        # a page-wide note:', '    if False:\n        # a page-wide note:'),
     ('inline scale may contradict the table', '    if row and p["scale"] is not None and sp["scale"] == "auto" and any(g != p["scale"] for g in governing):', '    if False:'),
     ("'except' applied to per-share rows", '    if exception and not any(find_bounded(lower(label_cell or matched), w) >= 0 for w in PER_SHARE_WORDS):', '    if exception:'),
     ('model scale span unchecked', '        if model_scale and (not gov or gov[0] != model_scales[0]):\n            return result_abstain("A_SCALE_CONFLICT")', '        if False:\n            return result_abstain("A_SCALE_CONFLICT")'),
@@ -198,7 +197,7 @@ MUTANTS = [
     ('strict: prose read again', '        return result_abstain("A_PROSE")\n', '        return result_abstain("A_LABEL")\n'),
     ('strict: rowspan not marked', '                self._sink("[rowspan] ")', '                pass'),
     ('strict: a line break in a cell joins digits', '                text += " [br] " + x', '                text += " " + x'),
-    ('strict: table shape not checked', '            return result_abstain("A_TABLE_SHAPE")', '            pass'),
+    ('strict: table shape not checked', '            return result_abstain("A_TABLE_SHAPE")  # a cell spanning rows', '            pass  # a cell spanning rows'),
     ('strict: any value cell is plain', '    if not plain_value(value):\n        return result_abstain("A_NOT_PLAIN")', '    if False:\n        return result_abstain("A_NOT_PLAIN")'),
     ('strict: spaced leading sign allowed', '    if i < n and (toks[i][1] in MINUS or toks[i][1] == "+"):\n        if i + 1 >= n or not glued(toks[i], toks[i + 1]):', '    if i < n and (toks[i][1] in MINUS or toks[i][1] == "+"):\n        if i + 1 >= n:'),
     ('strict: spaced scale suffix allowed', 'if i < n and toks[i][0] == "WORD" and glued(num, toks[i]) and lower(toks[i][1]) in ("m", "bn", "k", "mn", "b", "mio", "mio."):', 'if i < n and toks[i][0] == "WORD" and near(num, toks[i]) and lower(toks[i][1]) in ("m", "bn", "k", "mn", "b", "mio", "mio."):'),
@@ -225,6 +224,29 @@ MUTANTS = [
     ('strict: weak votes ignored', '            against[k] += w[k]', '            against[k] += d[k]'),
     ('strict: estimate year columns read', '                return True  # "2026E", "FY2026e", "2026F"', '                pass'),
     ('strict: YTD columns read', '"ytd", "ltm", "ttm",', '"ltm", "ttm",'),
+    # strict mode 2 (steward simulation 2, 18 Dec 2026)
+    ('strict2: closed vocabulary not checked', '        why = unit_vocab_problem(t, cell=t in cellish)\n        if why:', '        why = ""\n        if why:'),
+    ('strict2: unknown unit word allowed', '            if not cell and lt in NARRATIVE_OK:\n                continue\n            return "A_SCALE_AMBIGUOUS"', '            if not cell and lt in NARRATIVE_OK:\n                continue\n            continue'),
+    ('strict2: numbers in a unit text allowed', '                return "A_SCALE_AMBIGUOUS"  # "in EUR 1,000", "x € 1 million", "€/000"', '                continue'),
+    ('strict2: scale word without a statement allowed', '                return "A_SCALE_AMBIGUOUS"  # a scale word that is not stated as a scale ("(m)", "000\'s")', '                continue'),
+    ('strict2: "(c)" label allowed', '            return "A_CURRENCY_AMBIGUOUS"  # "Basic EPS (c)", "Dividend (p)": cents, pence', '            pass'),
+    ('strict2: unit line under the table ignored', '        if any(unit_statement(lines[j]) for j in below):\n            return result_abstain("A_SCALE_AMBIGUOUS")', '        if False:\n            return result_abstain("A_SCALE_AMBIGUOUS")'),
+    ('strict2: line between two tables read', '        if up and min(up) - 1 >= 0 and is_row(lines[min(up) - 1]) and any(unit_statement(lines[j]) for j in up):', '        if False:'),
+    ('strict2: panels in a table read', '            return result_abstain("A_TABLE_SHAPE")\n    if row and p["scale"] is not None', '            pass\n    if row and p["scale"] is not None'),
+    ('strict2: per-share rows under a table scale read', '        if per_ish and not (exception and clear_per):\n            return result_abstain("A_SCALE_EXCEPTION")', '        if False:\n            return result_abstain("A_SCALE_EXCEPTION")'),
+    ('strict2: "dividend" not per-share-ish', '"basic", "diluted", "dividend", "dividends", "ads", "adr",\n', '"basic", "diluted", "ads", "adr",\n'),
+    ('strict2: own-scale exemption for any per-share row', '        if own_label and not clear_per and sorted(set(own_label)) == sorted(set(g for g in governing)) and \\\n                not any(', '        if own_label and not clear_per and sorted(set(own_label)) == sorted(set(g for g in governing)) and \\\n                True or not any('),
+    ('strict2: label currency without scale read', '        if currency_sets(label_cell) and not scale_declarations(label_cell):\n            return result_abstain("A_SCALE_CONFLICT")', '        if False:\n            return result_abstain("A_SCALE_CONFLICT")'),
+    ('strict2: page-wide note under a table', '                    not any(is_row(lines[i]) for i in range(0, j)):', '                    True:'),
+    ('strict2: period heading not checked', 'not sp["period"] or period_plain(', 'not sp["period"] or True or period_plain('),
+    ('strict2: "as reported" read as a period word', '        if lt in PERIOD_WORDS or lt in ("in", "000s", "s")', '        if lt in PERIOD_WORDS or lt in ("in", "000s", "s", "as", "reported")'),
+    ('strict2: page-wide note without "all amounts"', 'if ds and any(ph in lower(lines[j]) for ph in ("all amounts", "all figures", "unless otherwise")) and \\', 'if ds and \\'),
+    ('strict2: text cells in the figure row allowed', 'lower(c.strip()) not in NIL_WORDS + ("nm", "n/m", "n.m."):\n                return result_abstain("A_TABLE_SHAPE")', 'lower(c.strip()) not in NIL_WORDS + ("nm", "n/m", "n.m."):\n                pass'),
+    ('strict2: other column units in a heading row allowed', '                if k not in (0, idx) and c.strip() and units_of(c) != here and unitish(c):\n                    return result_abstain("A_TABLE_SHAPE")', '                if False:\n                    return result_abstain("A_TABLE_SHAPE")'),
+    ('strict2: "audit" read as AUD', 'and t[3:].isalpha() and \\\n                (lower(t[3:]) in SCALE_ABBREV or lower(t[3:]) in SCALE_WORDS or lower(t[3:]) in UNIT_LETTERS):', 'and t[3:].isalpha() and \\\n                True:'),
+    ('strict2: a scale stated elsewhere carried as units', 'not any(unit_statement(lines[j]) for j in sc if not is_row(lines[j])) and any(', 'not any(unit_statement(lines[j]) for j in sc if not is_row(lines[j])) and False and any('),
+    ('strict2: a scale stated elsewhere blocks a table with its own unit line', 'not any(unit_statement(lines[j]) for j in sc if not is_row(lines[j])) and any(', 'any('),
+    ('strict2: narrative lines treated as unit statements', '        if t in lines_around and t not in cellish and not unit_statement(t):\n            continue', '        if t in lines_around and t not in cellish and not unitish(t):\n            continue'),
 ]
 
 GATE = "contracts/examples/covenant_gate.py"
@@ -285,7 +307,7 @@ def main() -> int:
             lines.append((ok, line))
     caught = sum(1 for ok, _l in lines if ok)
     missed = [l for ok, l in lines if not ok]
-    summary = f"{caught} of {len(lines)} mutants caught (equivalent mutants removed from the list: 4. 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway; under strict mode (18 Dec 2026), 'value's own suffix read as a heading': a plain value cell's suffix is glued to its number, so it is never a scale or currency statement; 'odd value cells read fully': a PERCENT reading checks every mark around it by mention, and for an AMOUNT an odd cell's unit reaches the result through its column path either way; 'rows of dashes read as section rows': for an AMOUNT the rows above the figure that read as headings are checked anyway (DESIGN 6.2.2), so where the section-row walk stops makes no difference)" + (": missed " + "; ".join(m.split(None, 2)[2] for m in missed) if missed else "")
+    summary = f"{caught} of {len(lines)} mutants caught (equivalent mutants removed from the list: 5. 'column currencies ignored': the column path's rows are always inside the scope rows that are read anyway; under strict mode (18 Dec 2026), 'value's own suffix read as a heading': a plain value cell's suffix is glued to its number, so it is never a scale or currency statement; 'odd value cells read fully': a PERCENT reading checks every mark around it by mention, and for an AMOUNT an odd cell's unit reaches the result through its column path either way; 'rows of dashes read as section rows': for an AMOUNT the rows above the figure that read as headings are checked anyway (DESIGN 6.2.2), so where the section-row walk stops makes no difference; under strict mode 2, 'foreign script in a unit allowed': a word in another script is never in the closed unit vocabulary, so it abstains either way)" + (": missed " + "; ".join(m.split(None, 2)[2] for m in missed) if missed else "")
     print(summary)
     if not only:
         (ROOT / "examples").mkdir(exist_ok=True)

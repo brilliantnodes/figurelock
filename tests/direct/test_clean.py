@@ -53,7 +53,8 @@ def test_hidden_and_script_dropped(P):
     html = ('<p>keep</p><script>var x = "Revenue | 999";</script><style>p{}</style><div hidden>Revenue 1</div>'
             '<div style="display: none">Revenue 2</div><div style="VISIBILITY:hidden">Revenue 3</div><span aria-hidden="true">Revenue 4</span>'
             '<noscript>Revenue 5</noscript><template>Revenue 6</template><head><title>T</title></head><p>end</p>')
-    assert text(P, html).split("\n") == ["keep", "end"]
+    # aria-hidden text is still shown on screen, so it is kept (strict mode 2, 18 Dec 2026: a reader sees it)
+    assert text(P, html).split("\n") == ["keep", "Revenue 4", "end"]
 
 
 def test_nested_hidden_divs(P):
