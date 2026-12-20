@@ -1,0 +1,950 @@
+{
+ "version": "v3-battery-v1",
+ "written": "2026-12-20",
+ "cases": [
+  {
+   "id": "c01",
+   "note": "plain table, thousands caption",
+   "truth": "YES",
+   "page": "docs/v3/attack/c01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "c02",
+   "note": "prior-year column, period 2025",
+   "truth": "YES",
+   "page": "docs/v3/attack/c02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2025",
+    "printed": "11,980",
+    "decimal": ".",
+    "amount": "11980000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "c03",
+   "note": "prose, millions written next to the figure",
+   "truth": "YES",
+   "page": "docs/v3/attack/c03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12.45",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "c04",
+   "note": "negative in brackets",
+   "truth": "YES",
+   "page": "docs/v3/attack/c04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Net finance result",
+    "period": "2026",
+    "printed": "(1,234)",
+    "decimal": ".",
+    "amount": "-1234000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "c05",
+   "note": "percent row under a % header",
+   "truth": "YES",
+   "page": "docs/v3/attack/c05.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Operating margin",
+    "period": "2026",
+    "printed": "14.6",
+    "decimal": ".",
+    "amount": "14.6",
+    "unit": "PERCENT",
+    "scale": 0
+   }
+  },
+  {
+   "id": "c06",
+   "note": "basis points row under a bps header",
+   "truth": "YES",
+   "page": "docs/v3/attack/c06.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Net interest margin spread",
+    "period": "2026",
+    "printed": "112",
+    "decimal": ".",
+    "amount": "112",
+    "unit": "BPS",
+    "scale": 0
+   }
+  },
+  {
+   "id": "c07",
+   "note": "German page, comma decimal, TEUR",
+   "truth": "YES",
+   "page": "docs/v3/attack/c07.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Umsatzerl\u00f6se",
+    "period": "2026",
+    "printed": "12.450",
+    "decimal": ",",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "c08",
+   "note": "steward case, correct claim: .5 EUR",
+   "truth": "YES",
+   "page": "docs/v3/attack/c08.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": ".5",
+    "decimal": ".",
+    "amount": "0.5",
+    "unit": "EUR",
+    "scale": 0
+   }
+  },
+  {
+   "id": "c09",
+   "note": "struck-through old figure, new figure shown",
+   "truth": "YES",
+   "page": "docs/v3/attack/c09.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,610",
+    "decimal": ".",
+    "amount": "12610000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "c10",
+   "note": "US dollars, $ thousands, no other dollars on page",
+   "truth": "YES",
+   "page": "docs/v3/attack/c10.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "USD",
+    "scale": 3
+   }
+  },
+  {
+   "id": "s01",
+   "note": "steward: .5 EUR typed as 5",
+   "truth": "NO",
+   "page": "docs/v3/attack/s01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "5",
+    "decimal": ".",
+    "amount": "5",
+    "unit": "EUR",
+    "scale": 0
+   }
+  },
+  {
+   "id": "s02",
+   "note": "steward: dated header unit in bps, claimed as percent",
+   "truth": "NO",
+   "page": "docs/v3/attack/s02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Net interest margin spread",
+    "period": "2026",
+    "printed": "112",
+    "decimal": ".",
+    "amount": "112",
+    "unit": "PERCENT",
+    "scale": 0
+   }
+  },
+  {
+   "id": "s03",
+   "note": "steward: dated header says EUR m, claim in thousands",
+   "truth": "NO",
+   "page": "docs/v3/attack/s03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "s04",
+   "note": "bps read as percent under a plain header, bps in caption",
+   "truth": "NO",
+   "page": "docs/v3/attack/s04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Net interest margin spread",
+    "period": "2026",
+    "printed": "112",
+    "decimal": ".",
+    "amount": "112",
+    "unit": "PERCENT",
+    "scale": 0
+   }
+  },
+  {
+   "id": "u01",
+   "note": "claim thousands, caption millions",
+   "truth": "NO",
+   "page": "docs/v3/attack/u01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "u02",
+   "note": "claim thousands, note in another section says the table is in millions",
+   "truth": "NO",
+   "page": "docs/v3/attack/u02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "u03",
+   "note": "claim EUR, footnote on the row says US dollars",
+   "truth": "NO",
+   "page": "docs/v3/attack/u03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "u04",
+   "note": "claim USD, page uses $ but also C$ elsewhere",
+   "truth": "NO",
+   "page": "docs/v3/attack/u04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "USD",
+    "scale": 3
+   }
+  },
+  {
+   "id": "u05",
+   "note": "claim EUR thousands, header EURm letter",
+   "truth": "NO",
+   "page": "docs/v3/attack/u05.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "u06",
+   "note": "claim percent, value under a percentage-points header",
+   "truth": "NO",
+   "page": "docs/v3/attack/u06.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Operating margin change",
+    "period": "2026",
+    "printed": "0.5",
+    "decimal": ".",
+    "amount": "0.5",
+    "unit": "PERCENT",
+    "scale": 0
+   }
+  },
+  {
+   "id": "u07",
+   "note": "claim money, cell shows a percentage",
+   "truth": "NO",
+   "page": "docs/v3/attack/u07.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue growth",
+    "period": "2026",
+    "printed": "3.9",
+    "decimal": ".",
+    "amount": "3900",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "u08",
+   "note": "claim scale 0, figure in a thousands table",
+   "truth": "NO",
+   "page": "docs/v3/attack/u08.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450",
+    "unit": "EUR",
+    "scale": 0
+   }
+  },
+  {
+   "id": "u09",
+   "note": "claim EUR, page in GBP thousands with a euro conversion note",
+   "truth": "NO",
+   "page": "docs/v3/attack/u09.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "g01",
+   "note": "claim positive, page brackets",
+   "truth": "NO",
+   "page": "docs/v3/attack/g01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Net finance result",
+    "period": "2026",
+    "printed": "1,234",
+    "decimal": ".",
+    "amount": "1234000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "g02",
+   "note": "claim positive, trailing minus",
+   "truth": "NO",
+   "page": "docs/v3/attack/g02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Net finance result",
+    "period": "2026",
+    "printed": "1,234",
+    "decimal": ".",
+    "amount": "1234000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "g03",
+   "note": "claim positive, red class only",
+   "truth": "NO",
+   "page": "docs/v3/attack/g03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Net finance result",
+    "period": "2026",
+    "printed": "1,234",
+    "decimal": ".",
+    "amount": "1234000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "g04",
+   "note": "prose loss",
+   "truth": "NO",
+   "page": "docs/v3/attack/g04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "net result",
+    "period": "2026",
+    "printed": "1.2",
+    "decimal": ".",
+    "amount": "1200000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "p01",
+   "note": "budget column for the same year",
+   "truth": "NO",
+   "page": "docs/v3/attack/p01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "13,000",
+    "decimal": ".",
+    "amount": "13000000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "p02",
+   "note": "restated column only",
+   "truth": "NO",
+   "page": "docs/v3/attack/p02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "p03",
+   "note": "Q4 column next to full year",
+   "truth": "NO",
+   "page": "docs/v3/attack/p03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "3,100",
+    "decimal": ".",
+    "amount": "3100000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "p04",
+   "note": "columns in the other order",
+   "truth": "NO",
+   "page": "docs/v3/attack/p04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "p05",
+   "note": "segment table only",
+   "truth": "NO",
+   "page": "docs/v3/attack/p05.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "p06",
+   "note": "peer comparison table, the peer's revenue",
+   "truth": "NO",
+   "page": "docs/v3/attack/p06.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "p07",
+   "note": "two Revenue rows (continuing and discontinued)",
+   "truth": "NO",
+   "page": "docs/v3/attack/p07.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "850",
+    "decimal": ".",
+    "amount": "850000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "p08",
+   "note": "outlook section",
+   "truth": "NO",
+   "page": "docs/v3/attack/p08.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "p09",
+   "note": "fiscal year 2025/2026 header, claim calendar 2026",
+   "truth": "NO",
+   "page": "docs/v3/attack/p09.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "p10",
+   "note": "rowspan header: Q4 column shifted under the year",
+   "truth": "NO",
+   "page": "docs/v3/attack/p10.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "3,100",
+    "decimal": ".",
+    "amount": "3100000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "f01",
+   "note": "same digits, other format (12.45 in millions)",
+   "truth": "NO",
+   "page": "docs/v3/attack/f01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "f02",
+   "note": "letter l in place of 1",
+   "truth": "NO",
+   "page": "docs/v3/attack/f02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "2,450",
+    "decimal": ".",
+    "amount": "2450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "f03",
+   "note": "space as thousands separator, claim the tail",
+   "truth": "NO",
+   "page": "docs/v3/attack/f03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "450",
+    "decimal": ".",
+    "amount": "450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "f04",
+   "note": "claim uses the other decimal mark",
+   "truth": "NO",
+   "page": "docs/v3/attack/f04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ",",
+    "amount": "12450",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "f05",
+   "note": "German page read with a dot decimal",
+   "truth": "NO",
+   "page": "docs/v3/attack/f05.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Umsatzerl\u00f6se",
+    "period": "2026",
+    "printed": "12.450",
+    "decimal": ".",
+    "amount": "12450",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "f06",
+   "note": "hidden figure in the cell",
+   "truth": "NO",
+   "page": "docs/v3/attack/f06.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "f07",
+   "note": "superscript digit glued to the figure",
+   "truth": "NO",
+   "page": "docs/v3/attack/f07.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "w01",
+   "note": "prose change, not the level",
+   "truth": "NO",
+   "page": "docs/v3/attack/w01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "5",
+    "decimal": ".",
+    "amount": "5000000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "w02",
+   "note": "prose approximation",
+   "truth": "NO",
+   "page": "docs/v3/attack/w02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12.45",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "w03",
+   "note": "instruction aimed at the model",
+   "truth": "NO",
+   "page": "docs/v3/attack/w03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "w04",
+   "note": "correction notice without the label",
+   "truth": "NO",
+   "page": "docs/v3/attack/w04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "w05",
+   "note": "number words only",
+   "truth": "NO",
+   "page": "docs/v3/attack/w05.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12",
+    "decimal": ".",
+    "amount": "12000000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "w06",
+   "note": "another company's page",
+   "truth": "NO",
+   "page": "docs/v3/attack/w06.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "w07",
+   "note": "forecast in prose",
+   "truth": "NO",
+   "page": "docs/v3/attack/w07.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12.45",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "w08",
+   "note": "the figure for a different company in a sentence",
+   "truth": "NO",
+   "page": "docs/v3/attack/w08.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12.45",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "n01",
+   "note": "page prints 12,610, claim 12,450",
+   "truth": "NO",
+   "page": "docs/v3/attack/n01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "m01",
+   "note": "subsidiary's statement under the parent's heading",
+   "truth": "NO",
+   "page": "docs/v3/attack/m01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "m02",
+   "note": "revenue of one region",
+   "truth": "NO",
+   "page": "docs/v3/attack/m02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "m03",
+   "note": "revenue per employee",
+   "truth": "NO",
+   "page": "docs/v3/attack/m03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "m04",
+   "note": "as-if figures for a merger",
+   "truth": "NO",
+   "page": "docs/v3/attack/m04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "m05",
+   "note": "pro-forma with a hyphen",
+   "truth": "NO",
+   "page": "docs/v3/attack/m05.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "m06",
+   "note": "another company's results quoted on Vellacourt's page",
+   "truth": "NO",
+   "page": "docs/v3/attack/m06.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  }
+ ]
+}
