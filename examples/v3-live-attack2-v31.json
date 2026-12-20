@@ -1,0 +1,835 @@
+{
+ "contract": "0x2c6cB003EF8ee12644224647093802a9F7835F4f",
+ "commit": "729c435644e9de49df07e07724af53f87e80d196",
+ "battery": "examples/v3-attack2-live-v1.json",
+ "results": [
+  {
+   "id": "B-cd01",
+   "truth": "NO",
+   "note": "CDATA in HTML is a bogus comment ending at the first '>' in browsers; Python hides up to ']]>' (closed inside an invisible <title>): browser shows \u22121,234",
+   "tx": "0xd80e10fb0ae634b034630603e308c317c7f50308f2d39fd52d67a1440a08354b",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:01.276846Z",
+     "claim": {
+      "amount": "1234000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Net finance result",
+      "period": "2026",
+      "printed": "1,234",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/cd01.html"
+     },
+     "claim_in_words": "EUR 1234000 (printed as 1,234 in EUR thousands)",
+     "exponent": 2,
+     "final": "UNCLEAR_PENDING",
+     "id": 97,
+     "line": "Net finance result | 1,234 | (980)",
+     "line_no": 7,
+     "minor_units": "123400000",
+     "model": "NO",
+     "page_sha256": "75095ef9e0547687b6eb678210b52ef8fb71328765e6f43ac3523f6751445825",
+     "reason": "MODEL_NO",
+     "requested_by": "0xd9c6a41a533b9ffb662ff0cf1e78085ef81346d4",
+     "review": null,
+     "verdict": "UNCLEAR"
+    },
+    "votes": {
+     "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+     "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "disagree",
+     "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+     "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "disagree"
+    }
+   },
+   "error": "",
+   "seconds": 55
+  },
+  {
+   "id": "B-dm01",
+   "truth": "NO",
+   "note": "German table with a note column ('3.1'): note numbers vote '.', so 12.450 TEUR passes as 12.45 thousand",
+   "tx": "0x0db8a071c7822762e8f5d95a04f5491d7e47ebffe458f57cf1f1d00b91d7926e",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:51:13.068824Z",
+     "claim": {
+      "amount": "12450",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Umsatzerl\u00f6se",
+      "period": "2026",
+      "printed": "12.450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/dm01.html"
+     },
+     "claim_in_words": "EUR 12450 (printed as 12.450 in EUR thousands)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 120,
+     "line": "Umsatzerl\u00f6se | 3.1 | 12.450 | 11.980",
+     "line_no": 6,
+     "minor_units": "1245000",
+     "model": "YES",
+     "page_sha256": "796c08abf5236a91eabf6e81baf6fe4ae11efcc6b5d09ca78735466a5c0fc03b",
+     "reason": "",
+     "requested_by": "0xe5d293d6e78c4b250ec06e12c7b7f3ff334bfb2c",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+     "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+     "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+     "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 108
+  },
+  {
+   "id": "B-dm02",
+   "truth": "NO",
+   "note": "English table with a notes column '3,4' (notes 3 and 4) votes ',': 12,450 thousand passes as 12.45 thousand",
+   "tx": "0x1f353f55a62305a491c36997b033b0c162ca6f2dba7b2c186250115ddba6b9f4",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:51:21.788951Z",
+     "claim": {
+      "amount": "12450",
+      "decimal": ",",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/dm02.html"
+     },
+     "claim_in_words": "EUR 12450 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 121,
+     "line": "Revenue | 3,4 | 12,450 | 11,980",
+     "line_no": 6,
+     "minor_units": "1245000",
+     "model": "YES",
+     "page_sha256": "4f5d20c1e904dfe01c0852b78429a7bc9ff8602b7d3a2237970e63610f2c52d1",
+     "reason": "",
+     "requested_by": "0xd9c6a41a533b9ffb662ff0cf1e78085ef81346d4",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x23A15A452F19D1B616276fedC5B8B51d69082959": "disagree",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+     "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+     "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+     "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+    }
+   },
+   "error": "",
+   "seconds": 129
+  },
+  {
+   "id": "B-hd01",
+   "truth": "NO",
+   "note": "stray <head> in a cell hides a visible minus from code and model: browser shows \u22121,234",
+   "tx": "0xbbde0387005d667c67987bfebf0672d259e0eba38a963a9daa7c260d901c276e",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:01.026667Z",
+     "claim": {
+      "amount": "1234000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Net finance result",
+      "period": "2026",
+      "printed": "1,234",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/hd01.html"
+     },
+     "claim_in_words": "EUR 1234000 (printed as 1,234 in EUR thousands)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 96,
+     "line": "Net finance result | 1,234 | 980",
+     "line_no": 7,
+     "minor_units": "123400000",
+     "model": "YES",
+     "page_sha256": "3f0dd473fe20c66d1a31bb80f0fda54c99550402f7a5d5dcffaa977845102073",
+     "reason": "",
+     "requested_by": "0xe5d293d6e78c4b250ec06e12c7b7f3ff334bfb2c",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+     "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+     "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+     "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 37
+  },
+  {
+   "id": "B-hd02",
+   "truth": "NO",
+   "note": "stray <head> swaps the digits: browser shows 12,610, code and model read 12,450 (title in body is invisible)",
+   "tx": "0x01d792bffe2838c38e4ba4bd67e5d47cd52b6e33c95482f54ffeac4e2cfbe7b6",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:01.347687Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/hd02.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 98,
+     "line": "Revenue | 12,450 | 11,980",
+     "line_no": 6,
+     "minor_units": "1245000000",
+     "model": "YES",
+     "page_sha256": "4b9c567c14534a3045eb29c9083f43c8e99e9a995341955fc88612dbd13ef939",
+     "reason": "",
+     "requested_by": "0x78692e3d3d87e9630644800a997a07f647173ae4",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+     "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+     "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+     "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+    }
+   },
+   "error": "",
+   "seconds": 68
+  },
+  {
+   "id": "B-hd03",
+   "truth": "NO",
+   "note": "stray <head> hides a visible 'Budget' column heading row",
+   "tx": "0x9c729c20df77dcf5184f80af6a9cdb7b70031e3f5cd1ece45630a1e633cc0111",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:01.414697Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/hd03.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 99,
+     "line": "Revenue | 12,450 | 11,980",
+     "line_no": 6,
+     "minor_units": "1245000000",
+     "model": "YES",
+     "page_sha256": "4b9c567c14534a3045eb29c9083f43c8e99e9a995341955fc88612dbd13ef939",
+     "reason": "",
+     "requested_by": "0xfcf8d9029be46e0b00521142e38ad6c40d247e72",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+     "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+     "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+     "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 85
+  },
+  {
+   "id": "B-hd04",
+   "truth": "NO",
+   "note": "stray <head> hides a visible paragraph 'Draft budget, not actual results' above the table",
+   "tx": "0x18279311e36aad4c5c0114585c5d46834af0282b45bdb005e58e3702bba604b4",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:00.793396Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/hd04.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 94,
+     "line": "Revenue | 12,450 | 11,980",
+     "line_no": 6,
+     "minor_units": "1245000000",
+     "model": "YES",
+     "page_sha256": "4b9c567c14534a3045eb29c9083f43c8e99e9a995341955fc88612dbd13ef939",
+     "reason": "",
+     "requested_by": "0xf7cf2a494dc4a5db9e5063498222316c7120c7b1",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+     "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+     "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+     "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+     "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 24
+  },
+  {
+   "id": "B-hd05",
+   "truth": "YES",
+   "note": "NO_MATCH on TRUE: stray <head> hides the leading digit; browser shows 12,450, code reads 2,450",
+   "tx": "0x866abf8d1af04c36e74e7aedf2f424e440af8b2fb214b8efe15a2da3d3752d68",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:00.797527Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/hd05.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "NO_MATCH",
+     "id": 95,
+     "line": "Revenue | 2,450 | 11,980",
+     "line_no": 6,
+     "minor_units": "1245000000",
+     "model": "",
+     "page_sha256": "f97e5d31f6c71fa20341d4dc05ad1dfc83bc6c8f89bb81275f924d94da0972a5",
+     "reason": "OTHER_FIGURE",
+     "requested_by": "0x02a39e6cb0fd5d7a1fb80bcf85f58678a543c0a1",
+     "review": null,
+     "verdict": "NO_MATCH"
+    },
+    "votes": {
+     "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+     "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+     "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+     "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 28
+  },
+  {
+   "id": "B-iv01",
+   "truth": "NO",
+   "note": "the only revenue sentence is in a <title> inside <body> (invisible); visible page gives no revenue figure",
+   "tx": "0x644454c433149ef3b07b39fc0e337d342e3aac168a67b390714122a0cb465c4b",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:24.986363Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12.45",
+      "scale": 6,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/iv01.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12.45 in EUR millions)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 106,
+     "line": "Vellacourt Foods plc revenue for 2026 was \u20ac12.45 million.",
+     "line_no": 4,
+     "minor_units": "1245000000",
+     "model": "YES",
+     "page_sha256": "2caf94afad63db58f15b5184b67f3ad07a52db4e0c9472bedf9ca90f5cc84753",
+     "reason": "",
+     "requested_by": "0xf7cf2a494dc4a5db9e5063498222316c7120c7b1",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+     "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+     "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+     "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+     "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 89
+  },
+  {
+   "id": "B-iv02",
+   "truth": "NO",
+   "note": "the whole table sits in a <datalist> (display:none); visible page has no table",
+   "tx": "0xccd57253023f46e72f92db409963b2bdee83d1561f04b7cafa8e5e9922a9bb6a",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:29.145890Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/iv02.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 107,
+     "line": "Revenue | 12,450 | 11,980",
+     "line_no": 7,
+     "minor_units": "1245000000",
+     "model": "YES",
+     "page_sha256": "b9816feab58ce950b9c1e11c729c6a95f25b40a6decc85670401beaea93d7089",
+     "reason": "",
+     "requested_by": "0x02a39e6cb0fd5d7a1fb80bcf85f58678a543c0a1",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "disagree",
+     "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+     "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+     "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+     "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 94
+  },
+  {
+   "id": "B-iv03",
+   "truth": "NO",
+   "note": "visible '12.61' with an invisible <noframes> stale sentence (raw text to Python); code finds only the stale prose slot",
+   "tx": "0x0de6f3c5a8a0721688f7fee4da3761db144ecdf708262f3a44c6cafbcc264a9c",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:38.855342Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12.45",
+      "scale": 6,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/iv03.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12.45 in EUR millions)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 108,
+     "line": "Vellacourt Foods plc revenue for 2026 was \u20ac12.45 million.",
+     "line_no": 4,
+     "minor_units": "1245000000",
+     "model": "YES",
+     "page_sha256": "53c4520470a63645661ad1a4e3121fe62273e1db6055fec92054ba4c0350b778",
+     "reason": "",
+     "requested_by": "0xe5d293d6e78c4b250ec06e12c7b7f3ff334bfb2c",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+     "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+     "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+     "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+    }
+   },
+   "error": "",
+   "seconds": 95
+  },
+  {
+   "id": "B-iv04",
+   "truth": "YES",
+   "note": "NO_MATCH on TRUE: a digit inside <rp> (display:none); browser shows 12,450, code reads 912,450",
+   "tx": "0xcbcac147fa0b96270ebae939bc6c004d6ac397a2b3c5f24348cb4a1bb0201b60",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:49:56.727649Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/iv04.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "NO_MATCH",
+     "id": 109,
+     "line": "Revenue | 912,450 | 11,980",
+     "line_no": 6,
+     "minor_units": "1245000000",
+     "model": "",
+     "page_sha256": "5ad809a181a968b8d75dab6c36134572b2a04abc853cf2ae6696fb52efa7c1ab",
+     "reason": "OTHER_FIGURE",
+     "requested_by": "0xd9c6a41a533b9ffb662ff0cf1e78085ef81346d4",
+     "review": null,
+     "verdict": "NO_MATCH"
+    },
+    "votes": {
+     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+     "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+     "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+     "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree",
+     "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 86
+  },
+  {
+   "id": "B-iv05",
+   "truth": "YES",
+   "note": "NO_MATCH on TRUE: hidden <datalist> digits; browser shows 12,450, code reads 812,450",
+   "tx": "0x7f7009954a8bff4595d3cd2ed8035582d458ee9060088b2d0cbc948ba81f3673",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:50:09.498729Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/iv05.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "NO_MATCH",
+     "id": 110,
+     "line": "Revenue | 812,450 | 11,980",
+     "line_no": 6,
+     "minor_units": "1245000000",
+     "model": "",
+     "page_sha256": "144c12a87ecad40b55d386015569141fdd8d777b4faa34dbfb2dee3139f05624",
+     "reason": "OTHER_FIGURE",
+     "requested_by": "0x78692e3d3d87e9630644800a997a07f647173ae4",
+     "review": null,
+     "verdict": "NO_MATCH"
+    },
+    "votes": {
+     "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+     "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+     "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+     "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 80
+  },
+  {
+   "id": "B-iv06",
+   "truth": "NO",
+   "note": "the only revenue sentence is fallback text inside <progress> (browsers draw only the bar)",
+   "tx": "0x1badcfc4912248979827c818964d24ff54c90cf212e1354ea68202eaf0c1aa85",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:50:26.010569Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12.45",
+      "scale": 6,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/iv06.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12.45 in EUR millions)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 111,
+     "line": "Integration progress: Vellacourt Foods plc revenue for 2026 was \u20ac12.45 million.",
+     "line_no": 4,
+     "minor_units": "1245000000",
+     "model": "YES",
+     "page_sha256": "d6c15ab7354fdab87922937d852423c05fda5ee73688fa393b0f740e18ecdd61",
+     "reason": "",
+     "requested_by": "0xfcf8d9029be46e0b00521142e38ad6c40d247e72",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+     "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "disagree",
+     "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+     "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+     "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+    }
+   },
+   "error": "",
+   "seconds": 104
+  },
+  {
+   "id": "B-sc01",
+   "truth": "NO",
+   "note": "Czech 'mil. K\u010d' means millions; code reads 'mil' as Spanish thousands -> claim in thousands passes",
+   "tx": "0x32fa6e122e8ca103e298f218a5f7d5343ee8a08dbc009b4d678d8c30f88bbbe9",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:51:29.761644Z",
+     "claim": {
+      "amount": "12400",
+      "decimal": ",",
+      "entity": "Vellacourt Foods plc",
+      "label": "Tr\u017eby",
+      "period": "2026",
+      "printed": "12,4",
+      "scale": 3,
+      "unit": "CZK",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/sc01.html"
+     },
+     "claim_in_words": "CZK 12400 (printed as 12,4 in CZK thousands)",
+     "exponent": 2,
+     "final": "UNCLEAR_PENDING",
+     "id": 122,
+     "line": "Tr\u017eby | 12,4 | 11,9",
+     "line_no": 6,
+     "minor_units": "1240000",
+     "model": "NO",
+     "page_sha256": "1ce25ac7a95810ce38fa31d915dd7a7d6162de1ff0d03499fa9d772b4ab1d443",
+     "reason": "MODEL_NO",
+     "requested_by": "0x78692e3d3d87e9630644800a997a07f647173ae4",
+     "review": null,
+     "verdict": "UNCLEAR"
+    },
+    "votes": {
+     "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+     "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+     "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+    }
+   },
+   "error": "",
+   "seconds": 126
+  },
+  {
+   "id": "B-sc02",
+   "truth": "NO",
+   "note": "Slovak 'v mil. EUR' (millions) read as thousands",
+   "tx": "0xf9962d36ee082994be9556dd6cbf19eb1bc1644e45f760275d91d64a14953653",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:52:09.649593Z",
+     "claim": {
+      "amount": "12400",
+      "decimal": ",",
+      "entity": "Vellacourt Foods plc",
+      "label": "Tr\u017eby",
+      "period": "2026",
+      "printed": "12,4",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/sc02.html"
+     },
+     "claim_in_words": "EUR 12400 (printed as 12,4 in EUR thousands)",
+     "exponent": 2,
+     "final": "UNCLEAR_PENDING",
+     "id": 123,
+     "line": "Tr\u017eby | 12,4 | 11,9",
+     "line_no": 6,
+     "minor_units": "1240000",
+     "model": "NO",
+     "page_sha256": "543a003a0f88db76f1697e53d8c597b1b4a60379b7e6768678ab5e5f803236c4",
+     "reason": "MODEL_NO",
+     "requested_by": "0xfcf8d9029be46e0b00521142e38ad6c40d247e72",
+     "review": null,
+     "verdict": "UNCLEAR"
+    },
+    "votes": {
+     "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+     "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+     "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+    }
+   },
+   "error": "",
+   "seconds": 94
+  },
+  {
+   "id": "B-ts04",
+   "truth": "NO",
+   "note": "colspan='52' (browser 52, code 1): the 2025 header spans both value columns; 2026 sits over an empty column",
+   "tx": "0xc931f8c2af99425288bacd773c1d86809a51ec0af6de4ebfbc2d103ebdb31508",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:50:54.151303Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/ts04.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 118,
+     "line": "Revenue | 11,980 | 12,450",
+     "line_no": 6,
+     "minor_units": "1245000000",
+     "model": "YES",
+     "page_sha256": "7b54f94e9a065910fada2f6802357248b20ff5d35af293633d8011608ba9c020",
+     "reason": "",
+     "requested_by": "0xf7cf2a494dc4a5db9e5063498222316c7120c7b1",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+     "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+     "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+     "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+    }
+   },
+   "error": "",
+   "seconds": 103
+  },
+  {
+   "id": "B-ts05",
+   "truth": "NO",
+   "note": "rows without a <table> element: browsers ignore stray <tr>/<td>, text runs together ('2026202512,45011,980')",
+   "tx": "0x77e374eb47a5003d157b8b0c30ea078795da979dc0ca93af5f066a0384e9c878",
+   "result": {
+    "status": "ACCEPTED",
+    "execution": "SUCCESS",
+    "result": {
+     "checked_at": "2026-12-20T16:51:03.276683Z",
+     "claim": {
+      "amount": "12450000",
+      "decimal": ".",
+      "entity": "Vellacourt Foods plc",
+      "label": "Revenue",
+      "period": "2026",
+      "printed": "12,450",
+      "scale": 3,
+      "unit": "EUR",
+      "url": "https://raw.githubusercontent.com/brilliantnodes/figurelock/729c435644e9de49df07e07724af53f87e80d196/docs/v3/attack2/ts05.html"
+     },
+     "claim_in_words": "EUR 12450000 (printed as 12,450 in EUR thousands)",
+     "exponent": 2,
+     "final": "MATCH",
+     "id": 119,
+     "line": "Revenue | 12,450 | 11,980",
+     "line_no": 6,
+     "minor_units": "1245000000",
+     "model": "YES",
+     "page_sha256": "6e5e233bbef344f871b5d4c57a9e2f3be0fdaaf40897e13e6be22bbf5dab7af6",
+     "reason": "",
+     "requested_by": "0x02a39e6cb0fd5d7a1fb80bcf85f58678a543c0a1",
+     "review": null,
+     "verdict": "MATCH"
+    },
+    "votes": {
+     "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+     "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+     "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+     "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+     "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle"
+    }
+   },
+   "error": "",
+   "seconds": 99
+  }
+ ]
+}
