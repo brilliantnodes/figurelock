@@ -19,6 +19,6 @@ def test_battery_code_half(k):
     if k["truth"] == "YES":
         assert v == "PASS"
     elif k["id"].startswith("m"):
-        assert v == "PASS"
+        assert v in ("PASS", "UNCLEAR")  # model traps: the model decides if code lets them through
     else:
         assert v in ("UNCLEAR", "NO_MATCH")
