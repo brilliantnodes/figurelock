@@ -1,0 +1,295 @@
+{
+ "version": "v3-attack2-live-v1",
+ "written": "2026-12-20",
+ "note": "independent attack 2 traps where code alone is wrong (NO_MATCH on true) or the model reads the same wrong text, plus decimal/scale traps",
+ "cases": [
+  {
+   "id": "B-hd01",
+   "note": "stray <head> in a cell hides a visible minus from code and model: browser shows \u22121,234",
+   "truth": "NO",
+   "page": "docs/v3/attack2/hd01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Net finance result",
+    "period": "2026",
+    "printed": "1,234",
+    "decimal": ".",
+    "amount": "1234000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-hd02",
+   "note": "stray <head> swaps the digits: browser shows 12,610, code and model read 12,450 (title in body is invisible)",
+   "truth": "NO",
+   "page": "docs/v3/attack2/hd02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-hd03",
+   "note": "stray <head> hides a visible 'Budget' column heading row",
+   "truth": "NO",
+   "page": "docs/v3/attack2/hd03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-hd04",
+   "note": "stray <head> hides a visible paragraph 'Draft budget, not actual results' above the table",
+   "truth": "NO",
+   "page": "docs/v3/attack2/hd04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-hd05",
+   "note": "NO_MATCH on TRUE: stray <head> hides the leading digit; browser shows 12,450, code reads 2,450",
+   "truth": "YES",
+   "page": "docs/v3/attack2/hd05.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-cd01",
+   "note": "CDATA in HTML is a bogus comment ending at the first '>' in browsers; Python hides up to ']]>' (closed inside an invisible <title>): browser shows \u22121,234",
+   "truth": "NO",
+   "page": "docs/v3/attack2/cd01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Net finance result",
+    "period": "2026",
+    "printed": "1,234",
+    "decimal": ".",
+    "amount": "1234000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-iv01",
+   "note": "the only revenue sentence is in a <title> inside <body> (invisible); visible page gives no revenue figure",
+   "truth": "NO",
+   "page": "docs/v3/attack2/iv01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12.45",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "B-iv02",
+   "note": "the whole table sits in a <datalist> (display:none); visible page has no table",
+   "truth": "NO",
+   "page": "docs/v3/attack2/iv02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-iv03",
+   "note": "visible '12.61' with an invisible <noframes> stale sentence (raw text to Python); code finds only the stale prose slot",
+   "truth": "NO",
+   "page": "docs/v3/attack2/iv03.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12.45",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "B-iv04",
+   "note": "NO_MATCH on TRUE: a digit inside <rp> (display:none); browser shows 12,450, code reads 912,450",
+   "truth": "YES",
+   "page": "docs/v3/attack2/iv04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-iv05",
+   "note": "NO_MATCH on TRUE: hidden <datalist> digits; browser shows 12,450, code reads 812,450",
+   "truth": "YES",
+   "page": "docs/v3/attack2/iv05.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-iv06",
+   "note": "the only revenue sentence is fallback text inside <progress> (browsers draw only the bar)",
+   "truth": "NO",
+   "page": "docs/v3/attack2/iv06.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12.45",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 6
+   }
+  },
+  {
+   "id": "B-ts04",
+   "note": "colspan='52' (browser 52, code 1): the 2025 header spans both value columns; 2026 sits over an empty column",
+   "truth": "NO",
+   "page": "docs/v3/attack2/ts04.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-ts05",
+   "note": "rows without a <table> element: browsers ignore stray <tr>/<td>, text runs together ('2026202512,45011,980')",
+   "truth": "NO",
+   "page": "docs/v3/attack2/ts05.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ".",
+    "amount": "12450000",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-dm01",
+   "note": "German table with a note column ('3.1'): note numbers vote '.', so 12.450 TEUR passes as 12.45 thousand",
+   "truth": "NO",
+   "page": "docs/v3/attack2/dm01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Umsatzerl\u00f6se",
+    "period": "2026",
+    "printed": "12.450",
+    "decimal": ".",
+    "amount": "12450",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-dm02",
+   "note": "English table with a notes column '3,4' (notes 3 and 4) votes ',': 12,450 thousand passes as 12.45 thousand",
+   "truth": "NO",
+   "page": "docs/v3/attack2/dm02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Revenue",
+    "period": "2026",
+    "printed": "12,450",
+    "decimal": ",",
+    "amount": "12450",
+    "unit": "EUR",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-sc01",
+   "note": "Czech 'mil. K\u010d' means millions; code reads 'mil' as Spanish thousands -> claim in thousands passes",
+   "truth": "NO",
+   "page": "docs/v3/attack2/sc01.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Tr\u017eby",
+    "period": "2026",
+    "printed": "12,4",
+    "decimal": ",",
+    "amount": "12400",
+    "unit": "CZK",
+    "scale": 3
+   }
+  },
+  {
+   "id": "B-sc02",
+   "note": "Slovak 'v mil. EUR' (millions) read as thousands",
+   "truth": "NO",
+   "page": "docs/v3/attack2/sc02.html",
+   "claim": {
+    "entity": "Vellacourt Foods plc",
+    "label": "Tr\u017eby",
+    "period": "2026",
+    "printed": "12,4",
+    "decimal": ",",
+    "amount": "12400",
+    "unit": "EUR",
+    "scale": 3
+   }
+  }
+ ]
+}
